@@ -1,48 +1,36 @@
 @model UnivManagement.Models.Estudante
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalhes do Estudante";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>Estudante</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nome)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nome)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Email)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Email)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Password)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Password)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Curso)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Curso)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SituacaoProfissional)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SituacaoProfissional)
-        </dd>
-    </dl>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Detalhes do Estudante</h1>
+        <small class="text-muted">Informação completa do registo</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Voltar à lista</a>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.IdAluno">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<hr />
+
+<div class="card shadow-sm col-md-8 col-lg-6">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Nome)</dt>
+            <dd class="col-sm-8">@Model.Nome</dd>
+
+            <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Email)</dt>
+            <dd class="col-sm-8">@Model.Email</dd>
+
+            <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Curso)</dt>
+            <dd class="col-sm-8">@Model.Curso</dd>
+
+            <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.SituacaoProfissional)</dt>
+            <dd class="col-sm-8">@Model.SituacaoProfissional</dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-transparent d-flex gap-2">
+        <a asp-action="Index" class="btn btn-light border">Voltar</a>
+    </div>
 </div>

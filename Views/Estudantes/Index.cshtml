@@ -1,68 +1,62 @@
 @model IEnumerable<UnivManagement.Models.Estudante>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Estudantes";
 }
 
-<h1>Index</h1>
-
-@if (TempData["MensagemSucesso"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show mt-3 mb-3" role="alert">
-        <i class="bi bi-check-circle-fill me-2"></i> @TempData["MensagemSucesso"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Estudantes</h1>
+        <small class="text-muted">Gestão de estudantes registados</small>
     </div>
-}
+    <a asp-action="Create" class="btn btn-primary">+ Novo Estudante</a>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nome)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Password)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Curso)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SituacaoProfissional)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        @if (Model != null && Model.Any())
         {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Nome)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Email)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Password)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Curso)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.SituacaoProfissional)
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.IdAluno">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.IdAluno">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.IdAluno">Delete</a>
-                </td>
-            </tr>
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.Nome)</th>
+                            <th>@Html.DisplayNameFor(model => model.Email)</th>
+                            <th>@Html.DisplayNameFor(model => model.Curso)</th>
+                            <th>@Html.DisplayNameFor(model => model.SituacaoProfissional)</th>
+                            <th class="text-end" style="width: 210px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-medium">@item.Nome</td>
+                                <td>@item.Email</td>
+                                <td>@item.Curso</td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-dark border">
+                                        @item.SituacaoProfissional
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.IdAluno" class="btn btn-outline-info">Detalhes</a>
+                                        <a asp-action="Edit" asp-route-id="@item.IdAluno" class="btn btn-outline-warning">Editar</a>
+                                        <a asp-action="Delete" asp-route-id="@item.IdAluno" class="btn btn-outline-danger">Eliminar</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
-    </tbody>
-</table>
+        else
+        {
+            <div class="p-4 text-center text-muted">
+                Ainda não existem estudantes registados. Clica em <strong>+ Novo Estudante</strong> para adicionar o primeiro.
+            </div>
+        }
+    </div>
+</div>
