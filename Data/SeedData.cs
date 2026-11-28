@@ -14,6 +14,7 @@ namespace UnivManagement.Data
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
+            PopulateNationalities(db);
             PopulateStudents(db);
             PopulateServicosFuncionarios(db);
             PopulateServiceRequestTypes(db);
@@ -360,6 +361,110 @@ namespace UnivManagement.Data
                 }
             );
         }
+
+
+
+
+        private static void PopulateNationalities(UniversityDbContext db)
+        {
+            if (db.Nationality.Any()) return;
+
+            var nationalities = new List<Nationality>
+        {
+            // CPLP & Países Lusófonos
+            new Nationality { Name = "Portuguesa" },
+            new Nationality { Name = "Brasileira" },
+            new Nationality { Name = "Angolana" },
+            new Nationality { Name = "Moçambicana" },
+            new Nationality { Name = "Cabo-verdiana" },
+            new Nationality { Name = "São-tomense" },
+            new Nationality { Name = "Guineense" },
+            new Nationality { Name = "Timorense" },
+            new Nationality { Name = "Guinéu-equatoriana" },
+
+            // Europa
+            new Nationality { Name = "Espanhola" },
+            new Nationality { Name = "Francesa" },
+            new Nationality { Name = "Britânica" },
+            new Nationality { Name = "Alemã" },
+            new Nationality { Name = "Italiana" },
+            new Nationality { Name = "Neerlandesa" },
+            new Nationality { Name = "Belga" },
+            new Nationality { Name = "Suíça" },
+            new Nationality { Name = "Austríaca" },
+            new Nationality { Name = "Sueca" },
+            new Nationality { Name = "Norueguesa" },
+            new Nationality { Name = "Dinamarquesa" },
+            new Nationality { Name = "Finlandesa" },
+            new Nationality { Name = "Irlandesa" },
+            new Nationality { Name = "Polaca" },
+            new Nationality { Name = "Ucraniana" },
+            new Nationality { Name = "Romena" },
+            new Nationality { Name = "Grega" },
+            new Nationality { Name = "Checa" },
+            new Nationality { Name = "Húngara" },
+            new Nationality { Name = "Croata" },
+            new Nationality { Name = "Sérvia" },
+            new Nationality { Name = "Búlgara" },
+            new Nationality { Name = "Russa" },
+            new Nationality { Name = "Turca" },
+
+            // Américas
+            new Nationality { Name = "Norte-americana" }, 
+            new Nationality { Name = "Canadiana" },
+            new Nationality { Name = "Mexicana" },
+            new Nationality { Name = "Argentina" },
+            new Nationality { Name = "Chilena" },
+            new Nationality { Name = "Colombiana" },
+            new Nationality { Name = "Peruana" },
+            new Nationality { Name = "Venezuelana" },
+            new Nationality { Name = "Uruguaia" },
+            new Nationality { Name = "Paraguaia" },
+            new Nationality { Name = "Boliviana" },
+            new Nationality { Name = "Equatoriana" },
+            new Nationality { Name = "Cubana" },
+            new Nationality { Name = "Costa-riquenha" },
+
+            // África
+            new Nationality { Name = "Sul-africana" },
+            new Nationality { Name = "Marroquina" },
+            new Nationality { Name = "Argelina" },
+            new Nationality { Name = "Tunisina" },
+            new Nationality { Name = "Egípcia" },
+            new Nationality { Name = "Nigeriana" },
+            new Nationality { Name = "Senegalesa" },
+            new Nationality { Name = "Queniana" },
+            new Nationality { Name = "Etíope" },
+            new Nationality { Name = "Ganesa" },
+
+            // Ásia & Médio Oriente
+            new Nationality { Name = "Chinesa" },
+            new Nationality { Name = "Japonesa" },
+            new Nationality { Name = "Sul-coreana" },
+            new Nationality { Name = "Indiana" },
+            new Nationality { Name = "Paquistanesa" },
+            new Nationality { Name = "Bangladechiana" },
+            new Nationality { Name = "Filipina" },
+            new Nationality { Name = "Indonésia" },
+            new Nationality { Name = "Tailandesa" },
+            new Nationality { Name = "Vietnamita" },
+            new Nationality { Name = "Malaia" },
+            new Nationality { Name = "Israelita" },
+            new Nationality { Name = "Libanesa" },
+            new Nationality { Name = "Saudita" },
+            new Nationality { Name = "Iraniana" },
+
+            // Oceânia
+            new Nationality { Name = "Australiana" },
+            new Nationality { Name = "Neozelandesa" }
+        };
+
+            db.Nationality.AddRange(nationalities);
+            db.SaveChanges();
+        }
+
+
+
 
         private static void PopulateStudents(UniversityDbContext dbContext)
         {
