@@ -175,6 +175,29 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+
+            // Código de uma pais único
+            modelBuilder.Entity<Models.AcademicManagement.Country>()
+                .HasIndex(c => c.IsoCode)
+                .IsUnique();
+
+            // Nome único de paises
+            modelBuilder.Entity<Models.AcademicManagement.Country>()
+                .HasIndex(c => c.Name)
+                .IsUnique();
+
+            // Cidade única por país
+            modelBuilder.Entity<Models.AcademicManagement.City>()
+                .HasIndex(c => new { c.CountryId, c.Name })
+                .IsUnique();
+
+            // Restrict — apagar um país com cidades dá erro
+            modelBuilder.Entity<Models.AcademicManagement.City>()
+                .HasOne(c => c.Country)
+                .WithMany(co => co.Cities)
+                .HasForeignKey(c => c.CountryId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -233,5 +256,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.Country> Country { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.City> City { get; set; } = default!;
     }
 }

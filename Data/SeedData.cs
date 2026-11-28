@@ -14,6 +14,8 @@ namespace UnivManagement.Data
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
+            PopulateCountries(db);
+            PopulateCities(db);
             PopulateStudents(db);
             PopulateServicosFuncionarios(db);
             PopulateServiceRequestTypes(db);
@@ -467,5 +469,83 @@ namespace UnivManagement.Data
             db.FuncaoDocente.AddRange(funcoes);
             db.SaveChanges();
         }
+
+        private static void PopulateCountries(UniversityDbContext db)
+        {
+            if (db.Country.Any()) return;
+
+            var countries = new List<Country>
+        {
+            new Country { Name = "Portugal",              IsoCode = "pt" },
+            new Country { Name = "Brasil",                IsoCode = "br" },
+            new Country { Name = "Espanha",               IsoCode = "es" },
+            new Country { Name = "Reino Unido",           IsoCode = "gb" },
+            new Country { Name = "Alemanha",              IsoCode = "de" },
+            new Country { Name = "França",                IsoCode = "fr" },
+            new Country { Name = "Itália",                IsoCode = "it" },
+            new Country { Name = "Angola",                IsoCode = "ao" },
+            new Country { Name = "Moçambique",            IsoCode = "mz" },
+            new Country { Name = "Cabo Verde",            IsoCode = "cv" }
+        };
+
+            db.Country.AddRange(countries);
+            db.SaveChanges();
+        }
+
+
+        private static void PopulateCities(UniversityDbContext db)
+        {
+            if (db.City.Any()) return;
+
+            // Vai buscar o ID de Portugal pelo IsoCode (evita depender de IDs fixos)
+            var portugal = db.Country.FirstOrDefault(c => c.IsoCode == "pt");
+            if (portugal == null) return;
+
+            var cities = new List<City>
+        {
+            new City { Name = "Aveiro",           CountryId = portugal.CountryId },
+            new City { Name = "Beja",             CountryId = portugal.CountryId },
+            new City { Name = "Braga",            CountryId = portugal.CountryId },
+            new City { Name = "Bragança",         CountryId = portugal.CountryId },
+            new City { Name = "Castelo Branco",   CountryId = portugal.CountryId },
+            new City { Name = "Coimbra",          CountryId = portugal.CountryId },
+            new City { Name = "Évora",            CountryId = portugal.CountryId },
+            new City { Name = "Faro",             CountryId = portugal.CountryId },
+            new City { Name = "Funchal",          CountryId = portugal.CountryId },
+            new City { Name = "Guarda",           CountryId = portugal.CountryId },
+            new City { Name = "Leiria",           CountryId = portugal.CountryId },
+            new City { Name = "Lisboa",           CountryId = portugal.CountryId },
+            new City { Name = "Ponta Delgada",    CountryId = portugal.CountryId },
+            new City { Name = "Portalegre",       CountryId = portugal.CountryId },
+            new City { Name = "Porto",            CountryId = portugal.CountryId },
+            new City { Name = "Santarém",         CountryId = portugal.CountryId },
+            new City { Name = "Setúbal",          CountryId = portugal.CountryId },
+            new City { Name = "Viana do Castelo", CountryId = portugal.CountryId },
+            new City { Name = "Vila Real",        CountryId = portugal.CountryId },
+            new City { Name = "Viseu",            CountryId = portugal.CountryId },
+            new City { Name = "Almada",           CountryId = portugal.CountryId },
+            new City { Name = "Amadora",          CountryId = portugal.CountryId },
+            new City { Name = "Barcelos",         CountryId = portugal.CountryId },
+            new City { Name = "Cascais",          CountryId = portugal.CountryId },
+            new City { Name = "Covilhã",          CountryId = portugal.CountryId },
+            new City { Name = "Figueira da Foz",  CountryId = portugal.CountryId },
+            new City { Name = "Fundão",           CountryId = portugal.CountryId },
+            new City { Name = "Gouveia",          CountryId = portugal.CountryId },
+            new City { Name = "Guimarães",        CountryId = portugal.CountryId },
+            new City { Name = "Matosinhos",       CountryId = portugal.CountryId },
+            new City { Name = "Oeiras",           CountryId = portugal.CountryId },
+            new City { Name = "Pinhel",           CountryId = portugal.CountryId },
+            new City { Name = "Portimão",         CountryId = portugal.CountryId },
+            new City { Name = "Sabugal",          CountryId = portugal.CountryId },
+            new City { Name = "Seia",             CountryId = portugal.CountryId },
+            new City { Name = "Sintra",           CountryId = portugal.CountryId },
+            new City { Name = "Trancoso",         CountryId = portugal.CountryId },
+            new City { Name = "Vila Nova de Gaia",CountryId = portugal.CountryId }
+        };
+
+            db.City.AddRange(cities);
+            db.SaveChanges();
+        }
+
     }
 }
