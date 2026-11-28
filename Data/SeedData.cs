@@ -544,7 +544,7 @@ namespace UnivManagement.Data
 
         private static void PopulateCourseStates(UniversityDbContext dbContext)
         {
-            if (dbContext.AcademicDegree.Any()) return;
+            if (dbContext.CourseState.Any()) return;
 
             var courseStates = new List<CourseState>
             {
