@@ -14,6 +14,7 @@ namespace UnivManagement.Data
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
+            PopulateCountryPhoneCodes(db);
             PopulateStudents(db);
             PopulateServicosFuncionarios(db);
             PopulateServiceRequestTypes(db);
@@ -360,6 +361,75 @@ namespace UnivManagement.Data
                 }
             );
         }
+
+
+        private static void PopulateCountryPhoneCodes(UniversityDbContext db)
+        {
+            if (db.CountryPhoneCode.Any()) return;
+
+            var countryPhoneCodes = new List<CountryPhoneCode>
+        {
+            // ---------- Países lusófonos ----------
+            new CountryPhoneCode { Name = "Portugal",            Code = "+351", Flag = "pt" },
+            new CountryPhoneCode { Name = "Brasil",              Code = "+55",  Flag = "br" },
+            new CountryPhoneCode { Name = "Angola",              Code = "+244", Flag = "ao" },
+            new CountryPhoneCode { Name = "Moçambique",          Code = "+258", Flag = "mz" },
+            new CountryPhoneCode { Name = "Cabo Verde",          Code = "+238", Flag = "cv" },
+            new CountryPhoneCode { Name = "São Tomé e Príncipe", Code = "+239", Flag = "st" },
+            new CountryPhoneCode { Name = "Guiné-Bissau",        Code = "+245", Flag = "gw" },
+            new CountryPhoneCode { Name = "Timor-Leste",         Code = "+670", Flag = "tl" },
+
+            // ---------- Europa ----------
+            new CountryPhoneCode { Name = "Espanha",             Code = "+34",  Flag = "es" },
+            new CountryPhoneCode { Name = "França",              Code = "+33",  Flag = "fr" },
+            new CountryPhoneCode { Name = "Alemanha",            Code = "+49",  Flag = "de" },
+            new CountryPhoneCode { Name = "Itália",              Code = "+39",  Flag = "it" },
+            new CountryPhoneCode { Name = "Reino Unido",         Code = "+44",  Flag = "gb" },
+            new CountryPhoneCode { Name = "Irlanda",             Code = "+353", Flag = "ie" },
+            new CountryPhoneCode { Name = "Países Baixos",       Code = "+31",  Flag = "nl" },
+            new CountryPhoneCode { Name = "Bélgica",             Code = "+32",  Flag = "be" },
+            new CountryPhoneCode { Name = "Suíça",               Code = "+41",  Flag = "ch" },
+            new CountryPhoneCode { Name = "Áustria",             Code = "+43",  Flag = "at" },
+            new CountryPhoneCode { Name = "Polónia",             Code = "+48",  Flag = "pl" },
+            new CountryPhoneCode { Name = "Suécia",              Code = "+46",  Flag = "se" },
+            new CountryPhoneCode { Name = "Noruega",             Code = "+47",  Flag = "no" },
+            new CountryPhoneCode { Name = "Dinamarca",           Code = "+45",  Flag = "dk" },
+            new CountryPhoneCode { Name = "Roménia",             Code = "+40",  Flag = "ro" },
+            new CountryPhoneCode { Name = "Grécia",              Code = "+30",  Flag = "gr" },
+            new CountryPhoneCode { Name = "Rússia",              Code = "+7",   Flag = "ru" },
+            new CountryPhoneCode { Name = "Ucrânia",             Code = "+380", Flag = "ua" },
+
+            // ---------- Américas ----------
+            new CountryPhoneCode { Name = "Estados Unidos",      Code = "+1",   Flag = "us" },
+            new CountryPhoneCode { Name = "Argentina",           Code = "+54",  Flag = "ar" },
+            new CountryPhoneCode { Name = "México",              Code = "+52",  Flag = "mx" },
+            new CountryPhoneCode { Name = "Colômbia",            Code = "+57",  Flag = "co" },
+            new CountryPhoneCode { Name = "Peru",                Code = "+51",  Flag = "pe" },
+            new CountryPhoneCode { Name = "Chile",               Code = "+56",  Flag = "cl" },
+            new CountryPhoneCode { Name = "Venezuela",           Code = "+58",  Flag = "ve" },
+            new CountryPhoneCode { Name = "Uruguai",             Code = "+598", Flag = "uy" },
+
+            // ---------- África ----------
+            new CountryPhoneCode { Name = "Marrocos",            Code = "+212", Flag = "ma" },
+            new CountryPhoneCode { Name = "África do Sul",       Code = "+27",  Flag = "za" },
+            new CountryPhoneCode { Name = "Nigéria",             Code = "+234", Flag = "ng" },
+            new CountryPhoneCode { Name = "Quénia",              Code = "+254", Flag = "ke" },
+
+            // ---------- Ásia / Oceânia ----------
+            new CountryPhoneCode { Name = "China",               Code = "+86",  Flag = "cn" },
+            new CountryPhoneCode { Name = "Japão",               Code = "+81",  Flag = "jp" },
+            new CountryPhoneCode { Name = "Índia",               Code = "+91",  Flag = "in" },
+            new CountryPhoneCode { Name = "Coreia do Sul",       Code = "+82",  Flag = "kr" },
+            new CountryPhoneCode { Name = "Austrália",           Code = "+61",  Flag = "au" },
+            new CountryPhoneCode { Name = "Nova Zelândia",       Code = "+64",  Flag = "nz" }
+        };
+
+            db.CountryPhoneCode.AddRange(countryPhoneCodes);
+            db.SaveChanges();
+        }
+
+
+
 
         private static void PopulateStudents(UniversityDbContext dbContext)
         {
