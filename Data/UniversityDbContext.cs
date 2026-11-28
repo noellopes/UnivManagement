@@ -186,6 +186,27 @@ namespace UnivManagement.Data
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+            // CourseState usado por um Course não pode ser apagado
+            modelBuilder.Entity<Models.AcademicManagement.Course>()
+                .HasOne(c => c.CourseState)
+                .WithMany()
+                .HasForeignKey(c => c.CourseStateId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // AcademicDegree usado por um Course não pode ser apagado
+            modelBuilder.Entity<Models.AcademicManagement.Course>()
+                .HasOne(c => c.AcademicDegree)
+                .WithMany()
+                .HasForeignKey(c => c.AcademicDegreeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+
+            // StateEnrollment, o name é único
+            modelBuilder.Entity<Models.AcademicManagement.StateEnrollment>()
+                .HasIndex(se => se.Name)
+                .IsUnique();
+
             // Nationality: Name is unique
             modelBuilder.Entity<Models.AcademicManagement.Nationality>()
                 .HasIndex(n => n.Name)
@@ -228,12 +249,12 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.InscrCourse> InscrCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlan> StudyPlan { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanUC> StudyPlanUC { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.Nationality> Nationality { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServicoFuncionario> ServicoFuncionario { get; set; } = default!;
         public DbSet<PossibleStatus> PossibleStatus { get; set; } = default!;
         public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;      
-        public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;     
+        public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;     
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
@@ -251,5 +272,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.AcademicDegree> AcademicDegree { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.StateEnrollment> StateEnrollment { get; set; } = default!;
     }
 }

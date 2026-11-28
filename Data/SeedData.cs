@@ -14,6 +14,8 @@ namespace UnivManagement.Data
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
+            PopulateAcademicDegrees(db);
+            PopulateStateEnrollments(db);
             PopulateNationalities(db);
             PopulateStudents(db);
             PopulateServicosFuncionarios(db);
@@ -539,7 +541,7 @@ namespace UnivManagement.Data
             dbContext.SaveChanges();
         }
 
-        private static void PopulateAcademicDegrees(UniversityDbContext dbContext)
+        private static void PopulateCourseStates(UniversityDbContext dbContext)
         {
             if (dbContext.AcademicDegree.Any()) return;
 
@@ -573,5 +575,44 @@ namespace UnivManagement.Data
             db.FuncaoDocente.AddRange(funcoes);
             db.SaveChanges();
         }
+
+
+        private static void PopulateStateEnrollments(UniversityDbContext db)
+        {
+            if (db.StateEnrollment.Any()) return;
+
+            var stateEnrollments = new List<StateEnrollment>
+    {
+        new StateEnrollment {Name = "PENDING", Description = "Inscrição submetida, a aguardar validação."},
+        new StateEnrollment {Name = "ACTIVE", Description = "Inscrição ativa, aluno a frequentar o curso."},
+        new StateEnrollment {Name = "SUSPENDED", Description = "Inscrição temporariamente suspensa."},
+        new StateEnrollment {Name = "WITHDRAWN", Description = "Aluno desistiu do curso."},
+        new StateEnrollment {Name = "COMPLETED", Description = "Curso concluído com sucesso."},
+        new StateEnrollment {Name = "CANCELLED", Description = "Inscrição cancelada antes do início."}
+
+        };
+
+            db.StateEnrollment.AddRange(stateEnrollments);
+            db.SaveChanges();
+        }
+
+        private static void PopulateAcademicDegrees(UniversityDbContext db)
+        {
+            if (db.AcademicDegree.Any()) return;
+
+            var academicDegrees = new List<AcademicDegree>
+        {
+            new AcademicDegree { Name = "Licenciatura",  Description = "Grau de licenciado (3–4 anos)." },
+            new AcademicDegree { Name = "Mestrado",      Description = "Grau de mestre (2 anos)." },
+            new AcademicDegree { Name = "Doutoramento",  Description = "Grau de doutor." },
+            new AcademicDegree { Name = "Pós-Graduação", Description = "Especialização pós-licenciatura." },
+            new AcademicDegree { Name = "CTeSP",         Description = "Curso Técnico Superior Profissional." }
+        };
+
+            db.AcademicDegree.AddRange(academicDegrees);
+            db.SaveChanges();
+
+        }
+
     }
 }
