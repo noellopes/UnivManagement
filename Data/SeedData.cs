@@ -13,6 +13,7 @@ namespace UnivManagement.Data
             PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
+            PopulateAcademicDegrees(db);
             PopulateCourseStates(db);
             PopulateAcademicDegrees(db);
             PopulateStateEnrollments(db);
@@ -576,43 +577,23 @@ namespace UnivManagement.Data
             db.SaveChanges();
         }
 
-
-        private static void PopulateStateEnrollments(UniversityDbContext db)
-        {
-            if (db.StateEnrollment.Any()) return;
-
-            var stateEnrollments = new List<StateEnrollment>
-    {
-        new StateEnrollment {Name = "PENDING", Description = "Inscrição submetida, a aguardar validação."},
-        new StateEnrollment {Name = "ACTIVE", Description = "Inscrição ativa, aluno a frequentar o curso."},
-        new StateEnrollment {Name = "SUSPENDED", Description = "Inscrição temporariamente suspensa."},
-        new StateEnrollment {Name = "WITHDRAWN", Description = "Aluno desistiu do curso."},
-        new StateEnrollment {Name = "COMPLETED", Description = "Curso concluído com sucesso."},
-        new StateEnrollment {Name = "CANCELLED", Description = "Inscrição cancelada antes do início."}
-
-        };
-
-            db.StateEnrollment.AddRange(stateEnrollments);
-            db.SaveChanges();
-        }
-
         private static void PopulateAcademicDegrees(UniversityDbContext db)
         {
             if (db.AcademicDegree.Any()) return;
 
             var academicDegrees = new List<AcademicDegree>
-        {
-            new AcademicDegree { Name = "Licenciatura",  Description = "Grau de licenciado (3–4 anos)." },
-            new AcademicDegree { Name = "Mestrado",      Description = "Grau de mestre (2 anos)." },
-            new AcademicDegree { Name = "Doutoramento",  Description = "Grau de doutor." },
-            new AcademicDegree { Name = "Pós-Graduação", Description = "Especialização pós-licenciatura." },
-            new AcademicDegree { Name = "CTeSP",         Description = "Curso Técnico Superior Profissional." }
-        };
+            {
+                new AcademicDegree { Name = "CTeSP", Level = 5, Description = "Curso Técnico Superior Profissional." },
+                new AcademicDegree { Name = "Licenciatura", Level = 6, Description = "Licenciatura." },
+                new AcademicDegree { Name = "Mestrado", Level = 7, Description = "Mestrado." },
+                new AcademicDegree { Name = "Doutoramento", Level = 8, Description = "Doutoramento."}
+
+            };
 
             db.AcademicDegree.AddRange(academicDegrees);
             db.SaveChanges();
-
         }
+
 
     }
 }

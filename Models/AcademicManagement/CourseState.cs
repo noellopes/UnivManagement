@@ -19,4 +19,10 @@ namespace UnivManagement.Models.AcademicManagement
         [Display(Name = "Descrição")]
         public string? Description { get; set; }
     }
+}}
+=========
 }
+>>>>>>>>> Temporary merge branch 2
+=========
+}
+>>>>>>>>> Temporary merge branch 2
