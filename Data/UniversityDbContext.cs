@@ -175,6 +175,13 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            // Nationality: Name is unique
+            modelBuilder.Entity<Models.AcademicManagement.Nationality>()
+                .HasIndex(n => n.Name)
+                .IsUnique();
+
+
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -211,6 +218,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.InscrCourse> InscrCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlan> StudyPlan { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanUC> StudyPlanUC { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.Nationality> Nationality { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServicoFuncionario> ServicoFuncionario { get; set; } = default!;
         public DbSet<PossibleStatus> PossibleStatus { get; set; } = default!;
         public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;      
