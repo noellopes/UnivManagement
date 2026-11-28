@@ -191,6 +191,24 @@ namespace UnivManagement.Data
                 .HasIndex(n => n.Name)
                 .IsUnique();
 
+            /* ============================================================
+             * Uma nacionalidade usada por um aluno NÃO pode ser apagada
+             * ============================================================ */
+            modelBuilder.Entity<Models.AcademicManagement.Student>()
+                .HasOne(s => s.Nationality)
+                .WithMany()
+                .HasForeignKey(s => s.NationalityId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            /* ============================================================
+             * Um indicativo usado por um aluno NÃO pode ser apagado
+             * ============================================================ */
+            modelBuilder.Entity<Models.AcademicManagement.Student>()
+                .HasOne(s => s.CountryPhoneCode)
+                .WithMany()
+                .HasForeignKey(s => s.CountryPhoneCodeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
 
         }
 

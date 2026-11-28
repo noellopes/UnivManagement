@@ -1,5 +1,5 @@
-
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models.AcademicManagement;
 using UnivManagement.Data;
@@ -14,14 +14,18 @@ public class StudentController : Controller
     }
 
     // GET: STUDENT
-    public async Task<IActionResult> Index(string? successMessage = null)    
+    public async Task<IActionResult> Index(string? successMessage = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        return View(await _context.Student.ToListAsync());
+        var students = _context.Student
+            .Include(s => s.Nationality)
+            .Include(s => s.CountryPhoneCode);
+
+        return View(await students.ToListAsync());
     }
 
     // GET: STUDENT/Details/5
@@ -33,6 +37,8 @@ public class StudentController : Controller
         }
 
         var student = await _context.Student
+            .Include(s => s.Nationality)
+            .Include(s => s.CountryPhoneCode)
             .FirstOrDefaultAsync(m => m.StudentId == id);
 
         if (student == null)
@@ -52,24 +58,25 @@ public class StudentController : Controller
     public async Task<IActionResult> Create()
     {
         ViewBag.NextNumStudent = await GetNextNumStudentAsync();
+        ViewBag.NationalityId = new SelectList(_context.Nationality, "NationalityId", "Name");
+        ViewBag.CountryPhoneCodeId = new SelectList(_context.CountryPhoneCode, "CountryPhoneCodeId", "Code");
+
         return View();
     }
 
     // POST: STUDENTS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("StudentId,NumStudent,Name,Gender,Nationality,BirthDate,Address,NIF,Email,CountryPhoneCode,Telephone")] Student student)
+    public async Task<IActionResult> Create(
+        [Bind("StudentId,NumStudent,Name,Gender,NationalityId,BirthDate,Street,Apartment,PostalCode,City,Country,NIF,Email,CountryPhoneCodeId,Telephone")]
+        Student student)
     {
-
-
         /* ---------- Verificação de unicidade ---------- */
         if (await _context.Student.AnyAsync(s => s.NumStudent == student.NumStudent))
             ModelState.AddModelError(nameof(Student.NumStudent), "Já existe um aluno com este Número de Aluno.");
 
         /* ---------- NIF — validade primeiro, unicidade depois ---------- */
-        if (!IsValidPortugueseNif(student.NIF))
+        if (!Student.IsValidNif(student.NIF))
             ModelState.AddModelError(nameof(Student.NIF), "O NIF não é um NIF português válido.");
         else if (await _context.Student.AnyAsync(s => s.NIF == student.NIF))
             ModelState.AddModelError(nameof(Student.NIF), "Já existe um aluno com este NIF.");
@@ -79,8 +86,6 @@ public class StudentController : Controller
 
         if (await _context.Student.AnyAsync(s => s.Telephone == student.Telephone))
             ModelState.AddModelError(nameof(Student.Telephone), "Já existe um aluno com este Telefone.");
-        // --------------------- Verificação de unicidade -------------------- */
-
 
         if (ModelState.IsValid)
         {
@@ -100,11 +105,14 @@ public class StudentController : Controller
             }
         }
 
+        /* Repopula a ViewBag */
+        // tenho de por isto porque senão as dropdowns ficam vazias
         ViewBag.NextNumStudent = student.NumStudent;
+        ViewBag.NationalityId = new SelectList(_context.Nationality, "NationalityId", "Name", student.NationalityId);
+        ViewBag.CountryPhoneCodeId = new SelectList(_context.CountryPhoneCode, "CountryPhoneCodeId", "Code", student.CountryPhoneCodeId);
 
         return View(student);
-    
-}
+    }
 
     // GET: STUDENTS/Edit/5
     public async Task<IActionResult> Edit(int? id)
@@ -120,29 +128,33 @@ public class StudentController : Controller
         {
             return View("NotFound");
         }
+
+        /* popula a ViewBag ANTES do null check.
+         * o null check estefica primeiro — para evitar NullReferenceException. */
+        ViewBag.NationalityId = new SelectList(_context.Nationality, "NationalityId", "Name", student.NationalityId);
+        ViewBag.CountryPhoneCodeId = new SelectList(_context.CountryPhoneCode, "CountryPhoneCodeId", "Code", student.CountryPhoneCodeId);
+        
         return View(student);
     }
 
     // POST: STUDENTS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("StudentId,NumStudent,Name,Gender,Nationality,BirthDate,Address,NIF,Email,CountryPhoneCode,Telephone")] Student student)
+    public async Task<IActionResult> Edit(int? id,
+        [Bind("StudentId,NumStudent,Name,Gender,NationalityId,BirthDate,Street,Apartment,PostalCode,City,Country,NIF,Email,CountryPhoneCodeId,Telephone")]
+        Student student)
     {
         if (id != student.StudentId)
         {
             return NotFound();
         }
 
-
-        /* ---------- Verificação de unicidade (excluindo o próprio aluno) ---------- */
+        /* ---------- Verificação de unicidade ---------- */
         if (await _context.Student.AnyAsync(s =>
                 s.NumStudent == student.NumStudent && s.StudentId != student.StudentId))
             ModelState.AddModelError(nameof(Student.NumStudent), "Já existe outro aluno com este Número de Aluno.");
 
-        /* ---------- NIF — validade primeiro, unicidade depois ---------- */
-        if (!IsValidPortugueseNif(student.NIF))
+        if (!Student.IsValidNif(student.NIF))
             ModelState.AddModelError(nameof(Student.NIF), "O NIF não é um NIF português válido.");
         else if (await _context.Student.AnyAsync(s =>
                     s.NIF == student.NIF && s.StudentId != student.StudentId))
@@ -156,9 +168,6 @@ public class StudentController : Controller
                 s.Telephone == student.Telephone && s.StudentId != student.StudentId))
             ModelState.AddModelError(nameof(Student.Telephone), "Já existe outro aluno com este Telefone.");
 
-        // --------------------- Verificação de unicidade (excluindo o próprio aluno) -------------------- */
-
-
         if (ModelState.IsValid)
         {
             try
@@ -168,8 +177,7 @@ public class StudentController : Controller
 
                 return RedirectToAction(
                     nameof(Details),
-                    new { id = student.StudentId,
-                    successMessage = "Dados do aluno atualizados com sucesso." });
+                    new { id = student.StudentId, successMessage = "Dados do aluno atualizados com sucesso." });
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -177,15 +185,19 @@ public class StudentController : Controller
                 {
                     return View("NotFound");
                 }
-                    throw;
-                }
-                catch (DbUpdateException ex) when (IsUniqueViolation(ex))
-                {
-                    ModelState.AddModelError("",
+                throw;
+            }
+            catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+            {
+                ModelState.AddModelError("",
                     "Não foi possível guardar: já existe um registo com um destes valores únicos (Número de Aluno, NIF, Email ou Telefone).");
-
             }
         }
+
+        /* Repopula a ViewBag - sem isto fico com as dropsdwns vazias */
+        ViewBag.NationalityId = new SelectList(_context.Nationality, "NationalityId", "Name", student.NationalityId);
+        ViewBag.CountryPhoneCodeId = new SelectList(_context.CountryPhoneCode, "CountryPhoneCodeId", "Code", student.CountryPhoneCodeId);
+        
         return View(student);
     }
 
@@ -198,12 +210,13 @@ public class StudentController : Controller
         }
 
         var student = await _context.Student
+            .Include(s => s.Nationality)
+            .Include(s => s.CountryPhoneCode)
             .FirstOrDefaultAsync(m => m.StudentId == id);
 
-        // caso registo tenha sido já eliminado.
         if (student == null)
         {
-            return RedirectToAction(nameof(Index), 
+            return RedirectToAction(nameof(Index),
                 new { successMessage = "Aviso: O Aluno já tinha sido eliminado por outro utilizador." });
         }
 
@@ -217,6 +230,12 @@ public class StudentController : Controller
     {
         var student = await _context.Student.FindAsync(id);
 
+        if (student == null)
+        {
+            return RedirectToAction(nameof(Index),
+                new { successMessage = "Aviso: O Aluno já não existe." });
+        }
+
         try
         {
             _context.Student.Remove(student);
@@ -224,7 +243,6 @@ public class StudentController : Controller
         }
         catch (DbUpdateException)
         {
-            // FK violation: o aluno está a ser usado noutro registo
             return RedirectToAction(nameof(Index),
                 new { successMessage = "Aviso: Não foi possível eliminar o aluno. Pode estar a ser utilizado noutro registo." });
         }
@@ -244,58 +262,22 @@ public class StudentController : Controller
             && (sql.Number == 2601 || sql.Number == 2627);
     }
 
-    // <summary>
-    // Calcula o próximo NumStudent disponível (max + 1, entre 1000000 e 2000000).
-    // </summary>
     private async Task<string> GetNextNumStudentAsync()
     {
-        // Buscar todos os NumStudent à BD
         var existing = await _context.Student
             .Select(s => s.NumStudent)
             .ToListAsync();
 
-        // Se não há alunos, começa em 1000000
         if (existing.Count == 0)
             return "1000000";
 
-        // Como o range é 1000000–2000000 (7 dígitos), comparação lexicográfica == numérica
         int max = existing.Max(n => int.TryParse(n, out var v) ? v : 0);
         int next = max + 1;
 
-        // Se chegou ao limite (2000000), não há mais números
         if (next > 2000000)
             throw new InvalidOperationException(
                 "Limite máximo de alunos (2000000) foi atingido. Não é possível criar mais registos.");
 
         return next.ToString();
-    }
-
-    // <summary>
-    // Valida um NIF português:
-    //  - exatamente 9 dígitos
-    //  - prefixo válido (1,2,3,5,7,8,9)
-    //  - dígito de controlo (Módulo 11)
-    // </summary>
-    public static bool IsValidPortugueseNif(string nif)
-    {
-        if (string.IsNullOrWhiteSpace(nif)) return false;
-
-        nif = nif.Trim();
-
-        // 1. Exatamente 9 dígitos
-        if (nif.Length != 9 || !nif.All(char.IsDigit)) return false;
-
-        // 2. Prefixo válido
-        if (nif[0] is not ('1' or '2' or '3' or '5' or '7' or '8' or '9')) return false;
-
-        // 3. Dígito de controlo (Módulo 11)
-        int sum = 0;
-        for (int i = 0; i < 8; i++)
-            sum += (nif[i] - '0') * (9 - i);
-
-        int remainder = sum % 11;
-        int checkDigit = remainder < 2 ? 0 : 11 - remainder;
-
-        return checkDigit == (nif[8] - '0');
     }
 }
