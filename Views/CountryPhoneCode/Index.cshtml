@@ -2,6 +2,32 @@
 
 @{
     ViewData["Title"] = "Indicativos Telefónicos";
+
+    // Helper local — cor do badge conforme a região geográfica (ISO 3166-1 alpha-2)
+    string FlagColor(string? flag) => flag?.ToLower() switch
+    {
+        // ── Europa ──
+        "pt" or "es" or "fr" or "de" or "it" or "gb" or "ie" or "nl" or "be"
+            or "ch" or "at" or "pl" or "se" or "no" or "dk" or "ro" or "gr"
+            or "ru" or "ua" => "text-bg-primary",
+
+        // ── América ──
+        "br" or "us" or "ar" or "mx" or "co" or "pe" or "cl" or "ve" or "uy"
+            => "text-bg-success",
+
+        // ── África ──
+        "ao" or "mz" or "cv" or "st" or "gw" or "ma" or "za" or "ng" or "ke"
+            => "text-bg-warning",
+
+        // ── Ásia ──
+        "tl" or "cn" or "jp" or "in" or "kr" => "text-bg-danger",
+
+        // ── Oceânia ──
+        "au" or "nz" => "text-bg-info",
+
+        // ── Fallback ──
+        _ => "text-bg-secondary"
+    };
 }
 
 @if (ViewBag.SuccessMessage != null)
@@ -38,14 +64,14 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th scope="col" style="width: 60px;">
-                            Bandeira
-                        </th>
                         <th scope="col">
                             @Html.DisplayNameFor(model => model.Name)
                         </th>
                         <th scope="col">
                             @Html.DisplayNameFor(model => model.Code)
+                        </th>
+                        <th scope="col">
+                            @Html.DisplayNameFor(model => model.Flag)
                         </th>
                         <th scope="col" class="text-end">
                             Ações
@@ -59,18 +85,6 @@
                         @foreach (var item in Model)
                         {
                             <tr>
-                                <td>
-                                    @if (string.IsNullOrWhiteSpace(item.Flag))
-                                    {
-                                        <span class="text-muted fst-italic small">—</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="flag-icon flag-icon-@item.Flag fs-5"
-                                              title="@item.Name"
-                                              aria-label="Bandeira de @item.Name"></span>
-                                    }
-                                </td>
                                 <td class="fw-semibold">
                                     @Html.DisplayFor(modelItem => item.Name)
                                 </td>
@@ -78,6 +92,18 @@
                                     <span class="badge text-bg-secondary">
                                         @Html.DisplayFor(modelItem => item.Code)
                                     </span>
+                                </td>
+                                <td>
+                                    @if (string.IsNullOrWhiteSpace(item.Flag))
+                                    {
+                                        <span class="text-muted fst-italic small">—</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge @FlagColor(item.Flag) text-uppercase">
+                                            @Html.DisplayFor(modelItem => item.Flag)
+                                        </span>
+                                    }
                                 </td>
 
                                 <td class="text-end text-nowrap">

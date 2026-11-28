@@ -54,8 +54,9 @@
                 }
                 else
                 {
-                    <span class="flag-icon flag-icon-@Model.Flag me-2 fs-5" aria-hidden="true"></span>
-                    <span class="text-muted small">@Html.DisplayFor(model => model.Flag)</span>
+                    <span class="badge text-bg-light border text-uppercase">
+                        @Html.DisplayFor(model => model.Flag)
+                    </span>
                 }
             </dd>
         </dl>
