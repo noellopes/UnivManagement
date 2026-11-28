@@ -186,19 +186,7 @@ namespace UnivManagement.Data
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
 
-            // CourseState usado por um Course não pode ser apagado
-            modelBuilder.Entity<Models.AcademicManagement.Course>()
-                .HasOne(c => c.CourseState)
-                .WithMany()
-                .HasForeignKey(c => c.CourseStateId)
-                .OnDelete(DeleteBehavior.Restrict);
 
-            // AcademicDegree usado por um Course não pode ser apagado
-            modelBuilder.Entity<Models.AcademicManagement.Course>()
-                .HasOne(c => c.AcademicDegree)
-                .WithMany()
-                .HasForeignKey(c => c.AcademicDegreeId)
-                .OnDelete(DeleteBehavior.Restrict);
 
 
 
