@@ -175,6 +175,18 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            // SchoolCalendar: o código do calendário é único
+            modelBuilder.Entity<SchoolCalendar>()
+                .HasIndex(sc => sc.Code)
+                .IsUnique();
+
+            // SchoolCalendar: impedir apagar um Ano Letivo que já tenha calendários associados
+            modelBuilder.Entity<SchoolCalendar>()
+                .HasOne(sc => sc.AcademicYear)
+                .WithMany()
+                .HasForeignKey(sc => sc.AcademicYearId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
