@@ -176,6 +176,16 @@ namespace UnivManagement.Data
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+            // name unico para cada código de país (CountryPhoneCode):
+            modelBuilder.Entity<Models.AcademicManagement.CountryPhoneCode>()
+                .HasIndex(c => c.Name)
+                .IsUnique();
+
+            // code unico para cada código de país (CountryPhoneCode):
+            modelBuilder.Entity<Models.AcademicManagement.CountryPhoneCode>()
+                .HasIndex(c => c.Code)
+                .IsUnique();
+
             // Nationality: Name is unique
             modelBuilder.Entity<Models.AcademicManagement.Nationality>()
                 .HasIndex(n => n.Name)
@@ -225,7 +235,8 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;     
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
+        public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.CountryPhoneCode> CountryPhoneCode { get; set; } = default!;
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
         public DbSet<Carreira> Carreiras { get; set; }
         public DbSet<Empresa> Empresas { get; set; }
