@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models.AcademicManagement;
 using UnivManagement.Data;
+using UnivManagement.ViewModels;
 
 public class StudentController : Controller
 {
@@ -14,7 +15,7 @@ public class StudentController : Controller
     }
 
     // GET: STUDENT
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
     {
         if (successMessage != null)
         {
@@ -22,10 +23,12 @@ public class StudentController : Controller
         }
 
         var students = _context.Student
-            .Include(s => s.Nationality)
-            .Include(s => s.CountryPhoneCode);
+             .Include(s => s.Nationality)
+             .Include(s => s.CountryPhoneCode);
 
-        return View(await students.ToListAsync());
+        var queryOptions = await QueryOptions<Student>.CreateAsync(students, page);
+
+        return View(queryOptions);
     }
 
     // GET: STUDENT/Details/5
