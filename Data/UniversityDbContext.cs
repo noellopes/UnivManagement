@@ -11,6 +11,11 @@ namespace UnivManagement.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            // AcademicYear: impedir anos letivos duplicados (StartYear + EndYear)
+            modelBuilder.Entity<AcademicYear>()
+                .HasIndex(ay => new { ay.StartYear, ay.EndYear })
+                .IsUnique();
+
             // Biblioteca: impedir associações duplicadas entre obras e autores
             modelBuilder.Entity<ObraAutor>()
                 .HasIndex(la => new { la.ObraId, la.AutorId })

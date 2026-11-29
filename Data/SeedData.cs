@@ -10,6 +10,7 @@ namespace UnivManagement.Data
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
 
+            PopulateAcademicYears(db);
             PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
@@ -22,6 +23,33 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+        }
+
+        private static void PopulateAcademicYears(UniversityDbContext db)
+        {
+            if (db.AcademicYear.Any()) return;
+
+            var academicYears = new List<AcademicYear>
+        {
+            new AcademicYear { StartYear = 2022, EndYear = 2023 },
+            new AcademicYear { StartYear = 2023, EndYear = 2024 },
+            new AcademicYear { StartYear = 2024, EndYear = 2025 },
+            new AcademicYear { StartYear = 2025, EndYear = 2026 },
+            new AcademicYear { StartYear = 2026, EndYear = 2027 },
+            new AcademicYear { StartYear = 2027, EndYear = 2028 },
+            new AcademicYear { StartYear = 2028, EndYear = 2029 },
+            new AcademicYear { StartYear = 2029, EndYear = 2030 },
+            new AcademicYear { StartYear = 2030, EndYear = 2031 },
+            new AcademicYear { StartYear = 2031, EndYear = 2032 },
+            new AcademicYear { StartYear = 2032, EndYear = 2033 },
+            new AcademicYear { StartYear = 2033, EndYear = 2034 },
+            new AcademicYear { StartYear = 2034, EndYear = 2035 },
+            new AcademicYear { StartYear = 2035, EndYear = 2036 },
+            new AcademicYear { StartYear = 2036, EndYear = 2037 }
+        };
+
+            db.AcademicYear.AddRange(academicYears);
+            db.SaveChanges();
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
