@@ -24,6 +24,7 @@ namespace UnivManagement.Data
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
             PopulateSchoolCalendars(db);
+            PopulateSemesters(db);
         }
 
         private static void PopulateAcademicYears(UniversityDbContext db)
@@ -524,6 +525,48 @@ namespace UnivManagement.Data
             db.SaveChanges();
         }
 
+
+        private static void PopulateSemesters(UniversityDbContext db)
+        {
+            if (db.Semester.Any()) return;
+
+            var calCTeSP25_26 = db.SchoolCalendar.FirstOrDefault(sc => sc.Code == "Cad_CTeSP_Licen_25_26");
+            var calMest25_26 = db.SchoolCalendar.FirstOrDefault(sc => sc.Code == "Cad_Mestrado_25_26");
+            var calDout25_26 = db.SchoolCalendar.FirstOrDefault(sc => sc.Code == "Cad_Doutoramento_25_26");
+
+            var calCTeSP26_27 = db.SchoolCalendar.FirstOrDefault(sc => sc.Code == "Cad_CTeSP_Licen_26_27");
+            var calMest26_27 = db.SchoolCalendar.FirstOrDefault(sc => sc.Code == "Cad_Mestrado_26_27");
+            var calDout26_27 = db.SchoolCalendar.FirstOrDefault(sc => sc.Code == "Cad_Doutoramento_26_27");
+
+            if (calCTeSP25_26 == null || calMest25_26 == null || calDout25_26 == null ||
+                calCTeSP26_27 == null || calMest26_27 == null || calDout26_27 == null) return;
+
+            var semesters = new List<Semester>
+            {
+                // ==================== ANO LETIVO 2025 | 2026 ====================
+                new Semester { OrderNum = 1, StartSemester = new DateOnly(2025, 9, 15), EndSemester = new DateOnly(2026, 2, 14), StartFreqExam = new DateOnly(2026, 1, 12), EndFreqExam = new DateOnly(2026, 1, 31), StartResitExam = new DateOnly(2026, 2, 2), EndResitExam = new DateOnly(2026, 2, 14), SchoolCalendarId = calCTeSP25_26.SchoolCalendarId },
+                new Semester { OrderNum = 2, StartSemester = new DateOnly(2026, 2, 16), EndSemester = new DateOnly(2026, 7, 18), StartFreqExam = new DateOnly(2026, 6, 8), EndFreqExam = new DateOnly(2026, 6, 27), StartResitExam = new DateOnly(2026, 6, 29), EndResitExam = new DateOnly(2026, 7, 18), SchoolCalendarId = calCTeSP25_26.SchoolCalendarId },
+
+                new Semester { OrderNum = 1, StartSemester = new DateOnly(2025, 9, 15), EndSemester = new DateOnly(2026, 2, 14), StartFreqExam = new DateOnly(2026, 1, 12), EndFreqExam = new DateOnly(2026, 1, 31), StartResitExam = new DateOnly(2026, 2, 2), EndResitExam = new DateOnly(2026, 2, 14), SchoolCalendarId = calMest25_26.SchoolCalendarId },
+                new Semester { OrderNum = 2, StartSemester = new DateOnly(2026, 2, 16), EndSemester = new DateOnly(2026, 7, 18), StartFreqExam = new DateOnly(2026, 6, 8), EndFreqExam = new DateOnly(2026, 6, 27), StartResitExam = new DateOnly(2026, 6, 29), EndResitExam = new DateOnly(2026, 7, 18), SchoolCalendarId = calMest25_26.SchoolCalendarId },
+
+                new Semester { OrderNum = 1, StartSemester = new DateOnly(2025, 9, 15), EndSemester = new DateOnly(2026, 2, 14), StartFreqExam = new DateOnly(2026, 1, 12), EndFreqExam = new DateOnly(2026, 1, 31), StartResitExam = new DateOnly(2026, 2, 2), EndResitExam = new DateOnly(2026, 2, 14), SchoolCalendarId = calDout25_26.SchoolCalendarId },
+                new Semester { OrderNum = 2, StartSemester = new DateOnly(2026, 2, 16), EndSemester = new DateOnly(2026, 7, 18), StartFreqExam = new DateOnly(2026, 6, 8), EndFreqExam = new DateOnly(2026, 6, 27), StartResitExam = new DateOnly(2026, 6, 29), EndResitExam = new DateOnly(2026, 7, 18), SchoolCalendarId = calDout25_26.SchoolCalendarId },
+
+                // ==================== ANO LETIVO 2026 | 2027 ====================
+                new Semester { OrderNum = 1, StartSemester = new DateOnly(2026, 9, 14), EndSemester = new DateOnly(2027, 2, 13), StartFreqExam = new DateOnly(2027, 1, 11), EndFreqExam = new DateOnly(2027, 1, 30), StartResitExam = new DateOnly(2027, 2, 1), EndResitExam = new DateOnly(2027, 2, 13), SchoolCalendarId = calCTeSP26_27.SchoolCalendarId },
+                new Semester { OrderNum = 2, StartSemester = new DateOnly(2027, 2, 15), EndSemester = new DateOnly(2027, 7, 17), StartFreqExam = new DateOnly(2027, 6, 7), EndFreqExam = new DateOnly(2027, 6, 26), StartResitExam = new DateOnly(2027, 6, 28), EndResitExam = new DateOnly(2027, 7, 17), SchoolCalendarId = calCTeSP26_27.SchoolCalendarId },
+
+                new Semester { OrderNum = 1, StartSemester = new DateOnly(2026, 9, 14), EndSemester = new DateOnly(2027, 2, 13), StartFreqExam = new DateOnly(2027, 1, 11), EndFreqExam = new DateOnly(2027, 1, 30), StartResitExam = new DateOnly(2027, 2, 1), EndResitExam = new DateOnly(2027, 2, 13), SchoolCalendarId = calMest26_27.SchoolCalendarId },
+                new Semester { OrderNum = 2, StartSemester = new DateOnly(2027, 2, 15), EndSemester = new DateOnly(2027, 7, 17), StartFreqExam = new DateOnly(2027, 6, 7), EndFreqExam = new DateOnly(2027, 6, 26), StartResitExam = new DateOnly(2027, 6, 28), EndResitExam = new DateOnly(2027, 7, 17), SchoolCalendarId = calMest26_27.SchoolCalendarId },
+
+                new Semester { OrderNum = 1, StartSemester = new DateOnly(2026, 9, 14), EndSemester = new DateOnly(2027, 2, 13), StartFreqExam = new DateOnly(2027, 1, 11), EndFreqExam = new DateOnly(2027, 1, 30), StartResitExam = new DateOnly(2027, 2, 1), EndResitExam = new DateOnly(2027, 2, 13), SchoolCalendarId = calDout26_27.SchoolCalendarId },
+                new Semester { OrderNum = 2, StartSemester = new DateOnly(2027, 2, 15), EndSemester = new DateOnly(2027, 7, 17), StartFreqExam = new DateOnly(2027, 6, 7), EndFreqExam = new DateOnly(2027, 6, 26), StartResitExam = new DateOnly(2027, 6, 28), EndResitExam = new DateOnly(2027, 7, 17), SchoolCalendarId = calDout26_27.SchoolCalendarId }
+            };
+
+            db.Semester.AddRange(semesters);
+            db.SaveChanges();
+        }
 
 
     }
