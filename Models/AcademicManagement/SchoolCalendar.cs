@@ -57,15 +57,15 @@ public class SchoolCalendar : IValidatableObject
 
     /* ---------- CHAVE ESTRANGEIRA E PROPRIEDADE DE NAVEGAÇÃO ---------- */
 
-    [Range(1, int.MaxValue, ErrorMessage = "O {0} é obrigatório.")]
+    [Required(ErrorMessage = "O {0} é obrigatório.")]
     [Display(Name = "Ano Letivo")]
-    public int AcademicYearId { get; set; }
+    public int? AcademicYearId { get; set; }
 
     public AcademicYear? AcademicYear { get; set; }
 
 
 
-    /* ---------- VALIDAÇÕES dE DATAS ---------- */
+    /* ---------- VALIDAÇÕES DE DATAS ---------- */
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (StartDate.HasValue && EndDate.HasValue && EndDate <= StartDate)
@@ -89,21 +89,20 @@ public class SchoolCalendar : IValidatableObject
                 new[] { nameof(EndInscrPeriod) });
         }
 
-        if (StartDate.HasValue && EndDate.HasValue)
+        // Exames especiais antes do inicio do calendario não pode ser,
+        // mas podem decorrer até 45 dias após o fim (início do ano letivo seguinte)
+        if (StartDate.HasValue && StartSpecialExam.HasValue && StartSpecialExam < StartDate)
         {
-            if (StartSpecialExam.HasValue && (StartSpecialExam < StartDate || StartSpecialExam > EndDate))
-            {
-                yield return new ValidationResult(
-                    "O início dos exames especiais deve estar dentro do período do calendário.",
-                    new[] { nameof(StartSpecialExam) });
-            }
+            yield return new ValidationResult(
+                "O início dos exames especiais não pode ser anterior ao início do calendário.",
+                new[] { nameof(StartSpecialExam) });
+        }
 
-            if (EndSpecialExam.HasValue && (EndSpecialExam < StartDate || EndSpecialExam > EndDate))
-            {
-                yield return new ValidationResult(
-                    "O fim dos exames especiais deve estar dentro do período do calendário.",
-                    new[] { nameof(EndSpecialExam) });
-            }
+        if (EndDate.HasValue && EndSpecialExam.HasValue && EndSpecialExam > EndDate.Value.AddDays(45))
+        {
+            yield return new ValidationResult(
+                "O fim dos exames especiais não pode ultrapassar 45 dias após o fim do calendário.",
+                new[] { nameof(EndSpecialExam) });
         }
     }
 }

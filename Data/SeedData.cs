@@ -23,6 +23,7 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            PopulateSchoolCalendars(db);
         }
 
         private static void PopulateAcademicYears(UniversityDbContext db)
@@ -495,5 +496,35 @@ namespace UnivManagement.Data
             db.FuncaoDocente.AddRange(funcoes);
             db.SaveChanges();
         }
+
+
+        private static void PopulateSchoolCalendars(UniversityDbContext db)
+        {
+            if (db.SchoolCalendar.Any()) return;
+
+            var ay2025_2026 = db.AcademicYear.FirstOrDefault(ay => ay.StartYear == 2025 && ay.EndYear == 2026);
+            var ay2026_2027 = db.AcademicYear.FirstOrDefault(ay => ay.StartYear == 2026 && ay.EndYear == 2027);
+
+            if (ay2025_2026 == null || ay2026_2027 == null) return;
+
+            var schoolCalendars = new List<SchoolCalendar>
+        {
+            // ==================== ANO LETIVO 2025 | 2026 ====================
+            new SchoolCalendar { Code = "Cad_CTeSP_Licen_25_26", TotalSemesters = 2, StartDate = new DateOnly(2025, 9, 1), EndDate = new DateOnly(2026, 9, 15), StartInscrPeriod = new DateOnly(2025, 8, 5), EndInscrPeriod = new DateOnly(2025, 8, 30), StartSpecialExam = new DateOnly(2026, 9, 1), EndSpecialExam = new DateOnly(2026, 9, 11), AcademicYearId = ay2025_2026.AcademicYearId},
+            new SchoolCalendar { Code = "Cad_Mestrado_25_26", TotalSemesters = 2, StartDate = new DateOnly(2025, 9, 1), EndDate = new DateOnly(2026, 9, 15), StartInscrPeriod = new DateOnly(2025, 8, 5), EndInscrPeriod = new DateOnly(2025, 8, 30), StartSpecialExam = new DateOnly(2026, 9, 1), EndSpecialExam = new DateOnly(2026, 9, 11), AcademicYearId = ay2025_2026.AcademicYearId},
+            new SchoolCalendar { Code = "Cad_Doutoramento_25_26", TotalSemesters = 2, StartDate = new DateOnly(2025, 9, 1), EndDate = new DateOnly(2026, 9, 15), StartInscrPeriod = new DateOnly(2025, 8, 5), EndInscrPeriod = new DateOnly(2025, 8, 30), StartSpecialExam = new DateOnly(2026, 9, 1), EndSpecialExam = new DateOnly(2026, 9, 11), AcademicYearId = ay2025_2026.AcademicYearId},
+
+            // ==================== ANO LETIVO 2026 | 2027 ====================
+            new SchoolCalendar { Code = "Cad_CTeSP_Licen_26_27", TotalSemesters = 2, StartDate = new DateOnly(2026, 9, 1), EndDate = new DateOnly(2027, 9, 15), StartInscrPeriod = new DateOnly(2026, 8, 5), EndInscrPeriod = new DateOnly(2026, 8, 30), StartSpecialExam = new DateOnly(2027, 9, 1), EndSpecialExam = new DateOnly(2027, 9, 11), AcademicYearId = ay2026_2027.AcademicYearId},
+            new SchoolCalendar { Code = "Cad_Mestrado_26_27", TotalSemesters = 2, StartDate = new DateOnly(2026, 9, 1), EndDate = new DateOnly(2027, 9, 15), StartInscrPeriod = new DateOnly(2026, 8, 5), EndInscrPeriod = new DateOnly(2026, 8, 30), StartSpecialExam = new DateOnly(2027, 9, 1), EndSpecialExam = new DateOnly(2027, 9, 11), AcademicYearId = ay2026_2027.AcademicYearId},
+            new SchoolCalendar { Code = "Cad_Doutoramento_26_27", TotalSemesters = 2, StartDate = new DateOnly(2026, 9, 1), EndDate = new DateOnly(2027, 9, 15), StartInscrPeriod = new DateOnly(2026, 8, 5), EndInscrPeriod = new DateOnly(2026, 8, 30), StartSpecialExam = new DateOnly(2027, 9, 1), EndSpecialExam = new DateOnly(2027, 9, 11), AcademicYearId = ay2026_2027.AcademicYearId}
+        };
+
+            db.SchoolCalendar.AddRange(schoolCalendars);
+            db.SaveChanges();
+        }
+
+
+
     }
 }
