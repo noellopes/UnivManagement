@@ -1,5 +1,4 @@
-@model IEnumerable<UnivManagement.Models.AcademicManagement.Student>
-
+@model UnivManagement.ViewModels.QueryOptions<UnivManagement.Models.AcademicManagement.Student>
 
 @{
     ViewData["Title"] = "Alunos";
@@ -40,36 +39,11 @@
                 <thead class="table-light">
                     <tr>
                         <th scope="col">
-                            @Html.DisplayNameFor(model => model.NumStudent)
+                            @Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.NumStudent)
                         </th>
                         <th scope="col">
-                            @Html.DisplayNameFor(model => model.Name)
+                            @Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.Name)
                         </th>
-                        @*
-                        <th scope="col">
-                            @Html.DisplayNameFor(model => model.Gender)
-                        </th>
-                        <th scope="col">
-                            @Html.DisplayNameFor(model => model.Nationality)
-                        </th>
-                        <th scope="col">
-                            @Html.DisplayNameFor(model => model.BirthDate)
-                        </th>
-                        *@
-                        <th scope="col">
-                            @Html.DisplayNameFor(model => model.Email)
-                        </th>
-                        <th scope="col">
-                            Telefone
-                        </th>
-						@*
-                        <th scope="col">
-                            @Html.DisplayNameFor(model => model.NIF)
-                        </th>
-                        <th scope="col">
-                            @Html.DisplayNameFor(model => model.Address)
-                        </th>
-                        *@
                         <th scope="col" class="text-end">
                             Ações
                         </th>
@@ -77,9 +51,9 @@
                 </thead>
 
                 <tbody>
-                    @if (Model.Any())
+                    @if (Model.Items.Any())
                     {
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.Items)
                         {
                             <tr>
                                 <td class="fw-semibold">
@@ -88,38 +62,6 @@
                                 <td>
                                     @Html.DisplayFor(modelItem => item.Name)
                                 </td>
-
-                                @*
-                                <td>
-                                    <span class="badge @(item.Gender == "F" ? "text-bg-info" : "text-bg-primary")">
-                                        @Html.DisplayFor(modelItem => item.Gender)
-                                    </span>
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Nationality)
-                                </td>
-                                <td class="text-nowrap">
-                                    @item.BirthDate?.ToString("dd/MM/yyyy")
-                                </td>
-                                *@
-
-                                <td>
-                                    <a href="mailto:@item.Email" class="text-decoration-none">
-                                        @Html.DisplayFor(modelItem => item.Email)
-                                    </a>
-                                </td>
-                                <td class="text-nowrap">
-                                    <span class="text-muted">@item.CountryPhoneCode</span>
-                                    @Html.DisplayFor(modelItem => item.Telephone)
-                                </td>
-                                @*
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.NIF)
-                                </td>
-                                <td class="text-truncate" style="max-width: 200px;" title="@item.Address">
-                                    @Html.DisplayFor(modelItem => item.Address)
-                                </td>
-                                *@
 
                                 <td class="text-end text-nowrap">
                                     <div class="btn-group" role="group" aria-label="Ações para @item.Name">
@@ -150,7 +92,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="10" class="text-center py-5">
+                            <td colspan="3" class="text-center py-5">
                                 <i class="bi bi-inbox fs-2 text-muted d-block mb-2" aria-hidden="true"></i>
                                 <p class="text-muted mb-0">Não existem alunos registados.</p>
                             </td>
@@ -161,15 +103,15 @@
         </div>
     </div>
 
-    @if (Model.Any())
+    @if (Model.Items.Any())
     {
-        <div class="card-footer bg-body text-muted">
+        <div class="card-footer bg-body text-muted d-flex justify-content-between align-items-center flex-wrap gap-2">
             <small>
                 <i class="bi bi-list-ul me-1" aria-hidden="true"></i>
-                Total de alunos: @Model.Count()
+                Total de alunos: @Model.TotalItems
             </small>
+
+            <partial name="_Pagination" model="Model" />
         </div>
     }
 </div>
-
-

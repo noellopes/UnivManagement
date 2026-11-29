@@ -175,6 +175,41 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            // name unico para cada código de país (CountryPhoneCode):
+            modelBuilder.Entity<Models.AcademicManagement.CountryPhoneCode>()
+                .HasIndex(c => c.Name)
+                .IsUnique();
+
+            // code unico para cada código de país (CountryPhoneCode):
+            modelBuilder.Entity<Models.AcademicManagement.CountryPhoneCode>()
+                .HasIndex(c => c.Code)
+                .IsUnique();
+
+            // Nationality: Name is unique
+            modelBuilder.Entity<Models.AcademicManagement.Nationality>()
+                .HasIndex(n => n.Name)
+                .IsUnique();
+
+            /* ============================================================
+             * Uma nacionalidade usada por um aluno NÃO pode ser apagada
+             * ============================================================ */
+            modelBuilder.Entity<Models.AcademicManagement.Student>()
+                .HasOne(s => s.Nationality)
+                .WithMany()
+                .HasForeignKey(s => s.NationalityId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            /* ============================================================
+             * Um indicativo usado por um aluno NÃO pode ser apagado
+             * ============================================================ */
+            modelBuilder.Entity<Models.AcademicManagement.Student>()
+                .HasOne(s => s.CountryPhoneCode)
+                .WithMany()
+                .HasForeignKey(s => s.CountryPhoneCodeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -211,13 +246,15 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.InscrCourse> InscrCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlan> StudyPlan { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanUC> StudyPlanUC { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.Nationality> Nationality { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServicoFuncionario> ServicoFuncionario { get; set; } = default!;
         public DbSet<PossibleStatus> PossibleStatus { get; set; } = default!;
         public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;      
         public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;     
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
+        public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.CountryPhoneCode> CountryPhoneCode { get; set; } = default!;
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
         public DbSet<Carreira> Carreiras { get; set; }
         public DbSet<Empresa> Empresas { get; set; }
