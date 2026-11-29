@@ -20,6 +20,7 @@ public class LessonTypeController : Controller
     }
 
     // GET: LESSONTYPES/Details/5
+    [HttpGet("LessonType/Details/{LessonTypeId}")]
     public async Task<IActionResult> Details(int? lessontypeid)
     {
         if (lessontypeid == null)
@@ -60,6 +61,7 @@ public class LessonTypeController : Controller
     }
 
     // GET: LESSONTYPES/Edit/5
+    [HttpGet("LessonType/Edit/{LessonTypeId}")]
     public async Task<IActionResult> Edit(int? lessontypeid)
     {
         if (lessontypeid == null)
@@ -111,6 +113,7 @@ public class LessonTypeController : Controller
     }
 
     // GET: LESSONTYPES/Delete/5
+    [HttpGet("LessonType/Delete/{LessonTypeId}")]
     public async Task<IActionResult> Delete(int? lessontypeid)
     {
         if (lessontypeid == null)
