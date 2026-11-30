@@ -11,8 +11,10 @@ namespace UnivManagement.Models
         public required string Nome { get; set; }
 
         public bool Ativo { get; set; } = true;
-
+        [Required(ErrorMessage = "A data de criação é " +
+            "obrigatoria. ")]
+        [Display(Name = "Data de Criação")]
         [DataType(DataType.Date)]
-        public DateTime DataCriacao { get; set; } = DateTime.Now;
+        public DateTime? DataCriacao { get; set; } = DateTime.Now;
     }
 }

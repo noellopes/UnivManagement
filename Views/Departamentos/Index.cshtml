@@ -41,7 +41,7 @@
                                 <span class="badge bg-secondary">Inativo</span>
                             }
                         </td>
-                        <td>@item.DataCriacao.ToString("dd/MM/yyyy")</td>
+                        <td>@item.DataCriacao?.ToString("dd/MM/yyyy")</td>
                         <td class="text-end">
                             <a asp-action="Edit" asp-route-id="@item.DepartamentoId" class="btn btn-sm btn-outline-warning">Editar</a>
                             <a asp-action="Details" asp-route-id="@item.DepartamentoId" class="btn btn-sm btn-outline-secondary">Detalhes</a>
