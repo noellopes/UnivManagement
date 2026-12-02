@@ -19,26 +19,84 @@
 
     <div class="mb-4">
         <h2>Os Meus Trabalhos</h2>
+
         <p class="text-muted">
             Consulta e entrega dos trabalhos das tuas unidades curriculares.
         </p>
     </div>
 
-    @if (ViewBag.Erro != null)
+    @if (!studentId.HasValue)
     {
-        <div class="alert alert-warning">
-            @ViewBag.Erro
+        <!-- SELEÇÃO TEMPORÁRIA DE ALUNO -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-primary text-white">
+                Selecionar Aluno - Modo de Teste
+            </div>
+
+            <div class="card-body">
+
+                <div class="alert alert-info">
+                    Seleciona um aluno para consultar
+                    os trabalhos disponíveis.
+                </div>
+
+                <form asp-action="IndexAluno" method="get">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Aluno
+                        </label>
+
+                        <select name="studentId"
+                                asp-items="ViewBag.AlunosTeste"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                -- Selecionar Aluno --
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Consultar Trabalhos
+                    </button>
+
+                </form>
+
+            </div>
         </div>
     }
     else
     {
+        <!-- IDENTIFICAÇÃO DO ALUNO DE TESTE -->
+        <div class="d-flex justify-content-between
+            align-items-center mb-3">
+
+            <span class="badge bg-success fs-6">
+                Aluno selecionado: @studentId
+            </span>
+
+            <a asp-action="IndexAluno"
+               class="btn btn-outline-secondary btn-sm">
+                Trocar Aluno
+            </a>
+
+        </div>
+
         <!-- FILTROS -->
         <div class="card shadow-sm mb-4">
+
             <div class="card-header bg-primary text-white">
                 Filtrar Trabalhos
             </div>
 
             <div class="card-body">
+
                 <form asp-action="IndexAluno" method="get">
 
                     <input type="hidden"
@@ -48,6 +106,7 @@
                     <div class="row g-3 align-items-end">
 
                         <div class="col-md-5">
+
                             <label class="form-label">
                                 Unidade Curricular
                             </label>
@@ -55,136 +114,151 @@
                             <select name="ucId"
                                     asp-items="ViewBag.UnidadesCurriculares"
                                     class="form-select">
+
                                 <option value="">
                                     Todas as UCs
                                 </option>
+
                             </select>
+
                         </div>
 
                         <div class="col-md-4">
+
                             <label class="form-label">
                                 Estado da Entrega
                             </label>
 
                             <select name="estado" class="form-select">
-                                @if (estado == "Todos")
-                                {
-                                    <option value="Todos" selected>Todos</option>
-                                }
-                                else
-                                {
-                                    <option value="Todos">Todos</option>
-                                }
 
-                                @if (estado == "PorEntregar")
-                                {
-                                    <option value="PorEntregar" selected>Por entregar</option>
-                                }
-                                else
-                                {
-                                    <option value="PorEntregar">Por entregar</option>
-                                }
+                                <option value="Todos"
+                                        selected="@(estado == "Todos")">
+                                    Todos
+                                </option>
 
-                                @if (estado == "Submetidos")
-                                {
-                                    <option value="Submetidos" selected>Submetidos</option>
-                                }
-                                else
-                                {
-                                    <option value="Submetidos">Submetidos</option>
-                                }
+                                <option value="PorEntregar"
+                                        selected="@(estado == "PorEntregar")">
+                                    Por entregar
+                                </option>
+
+                                <option value="Submetidos"
+                                        selected="@(estado == "Submetidos")">
+                                    Submetidos
+                                </option>
+
                             </select>
+
                         </div>
 
                         <div class="col-md-3">
+
                             <button type="submit"
                                     class="btn btn-primary w-100">
                                 Filtrar
                             </button>
+
                         </div>
 
                     </div>
+
                 </form>
+
             </div>
         </div>
 
         <!-- LISTA DE TRABALHOS -->
         <div class="card shadow-sm">
+
             <div class="card-header bg-primary text-white">
                 Lista de Trabalhos
             </div>
 
             <div class="card-body">
 
-                <table class="table table-striped table-hover align-middle">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Trabalho</th>
-                            <th>Unidade Curricular</th>
-                            <th>Data Limite</th>
-                            <th>Estado</th>
-                            <th class="text-center">Ações</th>
-                        </tr>
-                    </thead>
+                <div class="table-responsive">
 
-                    <tbody>
-                        @foreach (var trabalho in trabalhos)
-                        {
-                            var submissao = submissoes
-                                .FirstOrDefault(s =>
-                                    s.TrabalhoId == trabalho.TrabalhoId);
+                    <table class="table table-striped
+                        table-hover align-middle">
 
-                            bool submetido = submissao != null;
-
+                        <thead class="table-dark">
                             <tr>
-                                <td>@trabalho.Titulo</td>
-
-                                <td>
-                                    @(trabalho.UC?.Name ?? "Sem UC")
-                                </td>
-
-                                <td>
-                                    @trabalho.DataLimite.ToString("dd/MM/yyyy")
-                                </td>
-
-                                <td>
-                                    @if (submetido)
-                                    {
-                                        <span class="badge bg-success">
-                                            Submetido
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-warning text-dark">
-                                            Por entregar
-                                        </span>
-                                    }
-                                </td>
-
-                                <td class="text-center">
-                                    @if (submetido)
-                                    {
-                                        <a asp-action="Details"
-                                           asp-route-id="@submissao!.SubmissaoTrabalhoId"
-                                           class="btn btn-info btn-sm">
-                                            Consultar
-                                        </a>
-                                    }
-                                    else
-                                    {
-                                        <a asp-action="Create"
-                                           asp-route-trabalhoId="@trabalho.TrabalhoId"
-                                           asp-route-studentId="@studentId"
-                                           class="btn btn-success btn-sm">
-                                            Submeter
-                                        </a>
-                                    }
-                                </td>
+                                <th>Trabalho</th>
+                                <th>Unidade Curricular</th>
+                                <th>Data Limite</th>
+                                <th>Estado</th>
+                                <th class="text-center">Ações</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var trabalho in trabalhos)
+                            {
+                                var submissao = submissoes
+                                    .FirstOrDefault(s =>
+                                        s.TrabalhoId == trabalho.TrabalhoId);
+
+                                bool submetido = submissao != null;
+
+                                <tr>
+
+                                    <td>
+                                        @trabalho.Titulo
+                                    </td>
+
+                                    <td>
+                                        @(trabalho.UC?.Name ?? "Sem UC")
+                                    </td>
+
+                                    <td>
+                                        @trabalho.DataLimite.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @if (submetido)
+                                        {
+                                            <span class="badge bg-success">
+                                                Submetido
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Por entregar
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        @if (submetido)
+                                        {
+                                            <a asp-action="Details"
+                                               asp-route-id="@submissao!.SubmissaoTrabalhoId"
+                                               class="btn btn-info btn-sm">
+                                                Consultar
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="Create"
+                                               asp-route-trabalhoId="@trabalho.TrabalhoId"
+                                               asp-route-studentId="@studentId"
+                                               class="btn btn-success btn-sm">
+                                                Submeter
+                                            </a>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
 
                 @if (!trabalhos.Any())
                 {
