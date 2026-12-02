@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using UnivManagement.Models;
 using UnivManagement.Models.AcademicManagement;
+using UnivManagement.Models.AccommodationManagement;
 
 namespace UnivManagement.Data
 {
@@ -47,6 +48,7 @@ namespace UnivManagement.Data
                 .HasOne(c => c.Type)
                 .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
+
             // ServiceRequestPriority: two priorities cannot have the same name
             modelBuilder.Entity<Models.ServiceRequestPriority>()
                 .HasIndex(p => p.Name)
@@ -146,7 +148,6 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanUC> StudyPlanUC { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServicoFuncionario> ServicoFuncionario { get; set; } = default!;
 
-
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
@@ -160,6 +161,14 @@ namespace UnivManagement.Data
         public DbSet<OrientadorEstagio> OrientadoresEstagio { get; set; }
         public DbSet<Avaliacao> Avaliacoes { get; set; }
         public DbSet<RelatorioEstagio> RelatoriosEstagio { get; set; }
+
+        public DbSet<CourseState> CourseState { get; set; } = default!;
+        public DbSet<EstadoPossivel> EstadoPossivel { get; set; } = default!;
+        public DbSet<FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<PossibleStatus> PossibleStatus { get; set; } = default!;
+        public DbSet<AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
+        public DbSet<HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
+
         public DbSet<Session> ClassSession { get; set; } = default!;
         public DbSet<LessonType> LessonType { get; set; } = default!;
         public DbSet<UnivManagement.Models.Group> ClassGroup { get; set; } = default!;
