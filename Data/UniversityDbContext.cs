@@ -172,5 +172,7 @@ namespace UnivManagement.Data
         public DbSet<Session> ClassSession { get; set; } = default!;
         public DbSet<LessonType> LessonType { get; set; } = default!;
         public DbSet<UnivManagement.Models.Group> ClassGroup { get; set; } = default!;
+        public DbSet<ServiceRequestAttachment> ServiceRequestAttachments { get; set; } = default!;
+        public DbSet<ServiceRequestHistory> ServiceRequestHistories { get; set; } = default!;
     }
 }
