@@ -96,16 +96,22 @@ public class SubmissaoTrabalhoController : Controller
         int? ucId,
         string estado = "Todos")
     {
-        // Aluno selecionado para testes
+        // Se ainda não foi escolhido um aluno,
+        // apresentar a seleção temporária para testes
         if (!studentId.HasValue)
         {
-            ViewBag.Erro =
-                "É necessário selecionar um aluno para consultar os trabalhos.";
+            ViewBag.AlunosTeste = new SelectList(
+                await _context.Student
+                    .OrderBy(a => a.StudentId)
+                    .ToListAsync(),
+                "StudentId",
+                "StudentId"
+            );
 
             ViewBag.Trabalhos = new List<Trabalho>();
             ViewBag.StudentId = null;
-            ViewBag.UcId = ucId;
-            ViewBag.Estado = estado;
+            ViewBag.UcId = null;
+            ViewBag.Estado = "Todos";
 
             ViewBag.UnidadesCurriculares = new SelectList(
                 new List<UC>(),
@@ -116,7 +122,7 @@ public class SubmissaoTrabalhoController : Controller
             return View(new List<SubmissaoTrabalho>());
         }
 
-        // Confirmar que o aluno existe
+        // Verificar se o aluno escolhido existe
         bool alunoExiste = await _context.Student
             .AnyAsync(a => a.StudentId == studentId.Value);
 
@@ -125,12 +131,12 @@ public class SubmissaoTrabalhoController : Controller
             return NotFound();
         }
 
-        // Procurar as inscrições ativas do aluno
+        // Encontrar as inscrições ativas do aluno no curso
         var inscricoesCurso = _context.Set<InscrCourse>()
             .Where(i => i.StudentId == studentId.Value
                      && i.StateInscr == "ONGOING");
 
-        // Procurar as UCs em que o aluno está inscrito
+        // Encontrar as UCs em que o aluno está inscrito
         var ucIds = _context.Set<InscrUC>()
             .Where(i => i.StateInscr == "ONGOING"
                      && inscricoesCurso.Any(c =>
@@ -139,12 +145,12 @@ public class SubmissaoTrabalhoController : Controller
             .Select(i => i.UcId)
             .Distinct();
 
-        // Consultar os trabalhos dessas UCs
+        // Procurar trabalhos dessas UCs
         var trabalhosQuery = _context.Trabalhos
             .Include(t => t.UC)
             .Where(t => ucIds.Contains(t.UcId));
 
-        // Preparar filtro de UCs
+        // Preparar lista de UCs para o filtro
         var unidadesCurriculares = await _context.UC
             .Where(u => ucIds.Contains(u.UcId))
             .OrderBy(u => u.Name)
@@ -157,7 +163,7 @@ public class SubmissaoTrabalhoController : Controller
             ucId
         );
 
-        // Filtrar por UC
+        // Filtrar por Unidade Curricular
         if (ucId.HasValue)
         {
             trabalhosQuery = trabalhosQuery
@@ -168,7 +174,7 @@ public class SubmissaoTrabalhoController : Controller
             .OrderBy(t => t.DataLimite)
             .ToListAsync();
 
-        // Procurar as submissões deste aluno
+        // Obter submissões realizadas pelo aluno
         var submissoes = await _context.SubmissoesTrabalho
             .Include(s => s.Trabalho)
             .Include(s => s.Student)
@@ -195,6 +201,7 @@ public class SubmissaoTrabalhoController : Controller
                 .ToList();
         }
 
+        // Enviar os dados para a View
         ViewBag.Trabalhos = trabalhos;
         ViewBag.StudentId = studentId.Value;
         ViewBag.UcId = ucId;
