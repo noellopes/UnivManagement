@@ -6,10 +6,10 @@
 
 <div class="container mt-4">
     <!-- Alerta de Sucesso baseado na ViewBag -->
-    @if (ViewBag.MensagemSucesso != null)
+    @if (ViewBag.SuccessMessage != null)
     {
         <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> @ViewBag.MensagemSucesso
+            <i class="bi bi-check-circle-fill me-2"></i> @ViewBag.SuccessMessage
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -76,16 +76,16 @@
                                     <td>
                                         <span class="text-muted text-truncate d-inline-block" style="max-width: 150px;">@item.Curriculo</span>
                                     </td>
-                                    <td class="text-end pe-4">
-                                        <div class="btn-group" role="group">
-                                            <a asp-action="Edit" asp-route-idcandidatura="@item.IdCandidatura" class="btn btn-sm btn-outline-secondary" title="Editar">
-                                                <i class="bi bi-pencil"></i> Editar
+                                    <td class="pe-4 py-3 text-end">
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Ações da Candidatura">
+                                            <a asp-action="Edit" asp-route-id="@item.IdCandidatura" class="btn btn-outline-secondary" title="Editar">
+                                                <i class="bi bi-pencil-fill"></i>
                                             </a>
-                                            <a asp-action="Details" asp-route-idcandidatura="@item.IdCandidatura" class="btn btn-sm btn-outline-info" title="Detalhes">
-                                                <i class="bi bi-info-circle"></i> Detalhes
+                                            <a asp-action="Details" asp-route-id="@item.IdCandidatura" class="btn btn-outline-secondary" title="Detalhes">
+                                                <i class="bi bi-eye-fill"></i>
                                             </a>
-                                            <a asp-action="Delete" asp-route-idcandidatura="@item.IdCandidatura" class="btn btn-sm btn-outline-danger" title="Eliminar">
-                                                <i class="bi bi-trash"></i> Eliminar
+                                            <a asp-action="Delete" asp-route-id="@item.IdCandidatura" class="btn btn-outline-danger" title="Eliminar">
+                                                <i class="bi bi-trash-fill"></i>
                                             </a>
                                         </div>
                                     </td>

@@ -31,20 +31,11 @@ public class CandidaturasController : Controller
     }
 
     // GET: Candidaturas
-    public async Task<IActionResult> Index(string? mensagem)
+    public async Task<IActionResult> Index(string? successMessage = null)
     {
-        // Define a mensagem apenas se vier explicitamente no URL
-        if (mensagem == "criado")
+        if (successMessage != null)
         {
-            ViewBag.MensagemSucesso = "Candidatura criada com sucesso!";
-        }
-        else if (mensagem == "editado")
-        {
-            ViewBag.MensagemSucesso = "Candidatura atualizada com sucesso!";
-        }
-        else if (mensagem == "eliminado")
-        {
-            ViewBag.MensagemSucesso = "Candidatura eliminada com sucesso!";
+            ViewBag.SuccessMessage = successMessage;
         }
 
         var candidaturas = await _context.Candidaturas
@@ -55,10 +46,10 @@ public class CandidaturasController : Controller
         return View(candidaturas);
     }
 
-    // GET: Candidaturas/Details
-    public async Task<IActionResult> Details(int? idcandidatura)
+    // GET: Candidaturas/Details/5
+    public async Task<IActionResult> Details(int? id, string? successMessage = null)
     {
-        if (idcandidatura == null)
+        if (id == null)
         {
             return NotFound();
         }
@@ -66,11 +57,16 @@ public class CandidaturasController : Controller
         var candidatura = await _context.Candidaturas
             .Include(c => c.Estudante)
             .Include(c => c.Oferta)
-            .FirstOrDefaultAsync(c => c.IdCandidatura == idcandidatura);
+            .FirstOrDefaultAsync(c => c.IdCandidatura == id);
 
         if (candidatura == null)
         {
             return NotFound();
+        }
+
+        if (successMessage != null)
+        {
+            ViewBag.SuccessMessage = successMessage;
         }
 
         ViewBag.NomeAluno = candidatura.Estudante != null
@@ -123,22 +119,22 @@ public class CandidaturasController : Controller
             _context.Candidaturas.Add(candidatura);
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index), new { mensagem = "criado" }); ;
+            return RedirectToAction(nameof(Details), new { id = candidatura.IdCandidatura, successMessage = "Candidatura criada com sucesso." });
         }
 
         await CarregarListas();
         return View(candidatura);
     }
 
-    // GET: Candidaturas/Edit
-    public async Task<IActionResult> Edit(int? idcandidatura)
+    // GET: Candidaturas/Edit/5
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (idcandidatura == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var candidatura = await _context.Candidaturas.FindAsync(idcandidatura);
+        var candidatura = await _context.Candidaturas.FindAsync(id);
 
         if (candidatura == null)
         {
@@ -149,22 +145,22 @@ public class CandidaturasController : Controller
         return View(candidatura);
     }
 
-    // POST: Candidaturas/Edit
+    // POST: Candidaturas/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
-        int? idcandidatura,
+        int? id,
         int IdAluno,
         int IdOferta,
         DateTime DataCandidatura,
         string Curriculo)
     {
-        if (idcandidatura == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var candidatura = await _context.Candidaturas.FindAsync(idcandidatura);
+        var candidatura = await _context.Candidaturas.FindAsync(id);
 
         if (candidatura == null)
         {
@@ -203,17 +199,17 @@ public class CandidaturasController : Controller
                 }
             }
 
-            return RedirectToAction(nameof(Index), new { mensagem = "editado" });
+            return RedirectToAction(nameof(Index), new { successMessage = "Candidatura atualizada com sucesso." });
         }
 
         await CarregarListas();
         return View(candidatura);
     }
 
-    // GET: Candidaturas/Delete
-    public async Task<IActionResult> Delete(int? idcandidatura)
+    // GET: Candidaturas/Delete/5
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (idcandidatura == null)
+        if (id == null)
         {
             return NotFound();
         }
@@ -221,22 +217,23 @@ public class CandidaturasController : Controller
         var candidatura = await _context.Candidaturas
             .Include(c => c.Estudante)
             .Include(c => c.Oferta)
-            .FirstOrDefaultAsync(c => c.IdCandidatura == idcandidatura);
+            .FirstOrDefaultAsync(c => c.IdCandidatura == id);
 
         if (candidatura == null)
         {
-            return NotFound();
+            return RedirectToAction(nameof(Index),
+                new { successMessage = "Sucesso: A candidatura já foi eliminada por outro utilizador." });
         }
 
         return View(candidatura);
     }
 
-    // POST: Candidaturas/Delete
+    // POST: Candidaturas/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? idcandidatura)
+    public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var candidatura = await _context.Candidaturas.FindAsync(idcandidatura);
+        var candidatura = await _context.Candidaturas.FindAsync(id);
 
         if (candidatura != null)
         {
@@ -244,11 +241,12 @@ public class CandidaturasController : Controller
             await _context.SaveChangesAsync();
         }
 
-        return RedirectToAction(nameof(Index), new { mensagem = "eliminado" });
+        return RedirectToAction(nameof(Index),
+            new { successMessage = "Candidatura eliminada com sucesso." });
     }
 
-    private bool CandidaturaExists(int? idcandidatura)
+    private bool CandidaturaExists(int? id)
     {
-        return _context.Candidaturas.Any(c => c.IdCandidatura == idcandidatura);
+        return _context.Candidaturas.Any(c => c.IdCandidatura == id);
     }
 }
