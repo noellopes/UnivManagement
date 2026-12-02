@@ -9,15 +9,18 @@
     <h2 class="mb-4">Detalhes da Submissão</h2>
 
     <div class="card shadow-sm">
+
         <div class="card-header bg-primary text-white">
-            Área do Docente - Informações da Entrega
+            Informações da Entrega
         </div>
 
         <div class="card-body">
+
             <dl class="row">
+
                 <dt class="col-sm-4">Trabalho</dt>
                 <dd class="col-sm-8">
-                    @Model.Trabalho?.Titulo
+                    @(Model.Trabalho?.Titulo ?? "Sem trabalho")
                 </dd>
 
                 <dt class="col-sm-4">Aluno responsável</dt>
@@ -32,19 +35,52 @@
 
                 <dt class="col-sm-4">Data de Entrega</dt>
                 <dd class="col-sm-8">
-                    @Model.DataEntrega.ToString("dd/MM/yyyy")
+                    @Model.DataEntrega.ToString("dd/MM/yyyy HH:mm")
                 </dd>
 
                 <dt class="col-sm-4">Ficheiro entregue</dt>
                 <dd class="col-sm-8">
-                    @Model.CaminhoFicheiro
+                    @if (string.IsNullOrEmpty(Model.CaminhoFicheiro))
+                    {
+                        <span class="text-muted">
+                            Sem ficheiro anexado
+                        </span>
+                    }
+                    else
+                    {
+                        @Model.CaminhoFicheiro
+                    }
                 </dd>
+
             </dl>
 
-            <a asp-action="IndexDocente"
-               class="btn btn-secondary">
-                Voltar à Lista
-            </a>
+            <hr class="my-4" />
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a asp-controller="Feedback"
+                   asp-action="Create"
+                   asp-route-submissaoTrabalhoId="@Model.SubmissaoTrabalhoId"
+                   class="btn btn-success">
+                    <i class="bi bi-clipboard-check me-1"></i>
+                    Avaliar Submissão
+                </a>
+
+                <a asp-controller="Feedback"
+                   asp-action="IndexDocente"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-chat-square-text me-1"></i>
+                    Consultar Feedbacks
+                </a>
+
+                <a asp-action="IndexDocente"
+                   class="btn btn-secondary">
+                    Voltar à Lista
+                </a>
+
+            </div>
+
         </div>
     </div>
+
 </div>
