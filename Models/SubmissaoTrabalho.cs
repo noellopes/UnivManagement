@@ -29,8 +29,7 @@ namespace UnivManagement.Models
         [Display(Name = "Data de Entrega")]
         public DateTime DataEntrega { get; set; }
 
-        [Required(ErrorMessage = "Por favor, indique o {0}.")]
         [Display(Name = "Ficheiro entregue")]
-        public required string CaminhoFicheiro { get; set; }
+        public string? CaminhoFicheiro { get; set; }
     }
 }
