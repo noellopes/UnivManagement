@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using System.Text.RegularExpressions;
 using UnivManagement.Models;
-using UnivManagement.Models.AccommodationManagement;
 using UnivManagement.Models.AcademicManagement;
 
 namespace UnivManagement.Data
@@ -37,32 +37,6 @@ namespace UnivManagement.Data
                 .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ServiceRequestAttachment: a request cannot have two attachments with the same file name
-            modelBuilder.Entity<Models.ServiceRequestAttachment>()
-                .HasIndex(a => new { a.ServiceRequestId, a.FileName })
-                .IsUnique();
-
-            // ServiceRequestAttachment: when a request is deleted, its attachments are deleted with it
-            modelBuilder.Entity<Models.ServiceRequestAttachment>()
-                .HasOne(a => a.ServiceRequest)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Cascade);
-            // ServiceRequestHistory: the history belongs to its request and is deleted with it
-            modelBuilder.Entity<Models.ServiceRequestHistory>()
-                .HasOne(h => h.ServiceRequest)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Cascade);
-
-            // ServiceRequestHistory: a status that appears in the history cannot be deleted
-            modelBuilder.Entity<Models.ServiceRequestHistory>()
-                .HasOne(h => h.OldStatus)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Restrict);
-
-            modelBuilder.Entity<Models.ServiceRequestHistory>()
-                .HasOne(h => h.NewStatus)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Restrict);
             // ServiceRequestCatalogItem: two services cannot have the same name
             modelBuilder.Entity<Models.ServiceRequestCatalogItem>()
                 .HasIndex(c => c.Name)
@@ -108,35 +82,6 @@ namespace UnivManagement.Data
                 .HasIndex(u => u.Code)
                 .IsUnique();
 
-            // AccommodationContract: relação com ContractStatus sem eliminação em cascata:
-            modelBuilder.Entity<Models.AccommodationManagement.AccommodationContract>()
-                .HasOne(c => c.Status)
-                .WithMany(s => s.AccommodationContracts)
-                .HasForeignKey(c => c.ContractStatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // AccommodationContract: precisão dos valores monetários:
-            modelBuilder.Entity<Models.AccommodationManagement.AccommodationContract>()
-                .Property(c => c.MonthlyRent)
-                .HasPrecision(10, 2);
-
-            modelBuilder.Entity<Models.AccommodationManagement.AccommodationContract>()
-                .Property(c => c.Deposit)
-                .HasPrecision(10, 2);
-
-            // ContractStatus: atributo Name é único e dados iniciais (seed):
-            modelBuilder.Entity<Models.AccommodationManagement.ContractStatus>()
-                .HasIndex(s => s.Name)
-                .IsUnique();
-
-            modelBuilder.Entity<Models.AccommodationManagement.ContractStatus>().HasData(
-                new Models.AccommodationManagement.ContractStatus { ContractStatusId = 1, Name = "Pendente" },
-                new Models.AccommodationManagement.ContractStatus { ContractStatusId = 2, Name = "Ativo" },
-                new Models.AccommodationManagement.ContractStatus { ContractStatusId = 3, Name = "Terminado" },
-                new Models.AccommodationManagement.ContractStatus { ContractStatusId = 4, Name = "Expirado" });
-        
-        
-
             // Room: número único por residência:
             modelBuilder.Entity<Models.AccommodationManagement.Room>()
                 .HasIndex(r => new { r.ResidenceId, r.Number })
@@ -152,10 +97,6 @@ namespace UnivManagement.Data
                 .HasIndex(s => s.Name)
                 .IsUnique();
 
-            // CourseState: Name do tipo curso é único
-            modelBuilder.Entity<Models.AcademicManagement.CourseState>()
-                .HasIndex(cs => cs.Name)
-                .IsUnique();
             // StateInscrUc: cada estado de uma inscrição de UC é unico
             modelBuilder.Entity<StateInscrUc>()
                 .HasIndex(s => s.Name)
@@ -168,26 +109,19 @@ namespace UnivManagement.Data
             modelBuilder.Entity<InscrUC>()
                 .Property(i => i.Grade)
                 .HasPrecision(4, 2);
-
-            // ApplicationStatusHistory: prevent deleting an application that already has status history
-            modelBuilder.Entity<Models.AccommodationManagement.ApplicationStatusHistory>()
-                    .HasOne(h => h.AccommodationApplication)
-                    .WithMany()
-                    .HasForeignKey(h => h.AccommodationApplicationId)
-                    .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
-        public DbSet<TipoObra> Tipos { get; set;  } = default!;
+        public DbSet<TipoObra> Tipos { get; set; } = default!;
         public DbSet<Exemplar> Exemplares { get; set; } = default!;
         public DbSet<Autor> Autores { get; set; } = default!;
-        public DbSet<ObraAutor> ObrasAutores { get; set; } = default!;     
+        public DbSet<ObraAutor> ObrasAutores { get; set; } = default!;
         public DbSet<UnivManagement.Models.ReservaSala> Reserva { get; set; } = default!;
+        public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;
+        public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestType> ServiceRequestTypes { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestStatus> ServiceRequestStatuses { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequest> ServiceRequests { get; set; } = default!;
-        public DbSet<UnivManagement.Models.ServiceRequestAttachment> ServiceRequestAttachments { get; set; } = default!;
-        public DbSet<UnivManagement.Models.ServiceRequestHistory> ServiceRequestHistories { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestAssignment> ServiceRequestAssignments { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestComment> ServiceRequestComments { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestCatalogItem> ServiceRequestCatalogItems { get; set; } = default!;
@@ -201,7 +135,6 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AccommodationManagement.StayRecord> StayRecord { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationPayment> AccommodationPayment { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationContract> AccommodationContract { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AccommodationManagement.ContractStatus> ContractStatus { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.ApplicationStatusHistory> ApplicationStatusHistory { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationApplication> AccommodationApplication { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.Room> Room { get; set; } = default!;
@@ -212,12 +145,10 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlan> StudyPlan { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanUC> StudyPlanUC { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServicoFuncionario> ServicoFuncionario { get; set; } = default!;
-        public DbSet<PossibleStatus> PossibleStatus { get; set; } = default!;
-        public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;      
-        public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;     
+
+
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
+        public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
         public DbSet<Carreira> Carreiras { get; set; }
         public DbSet<Empresa> Empresas { get; set; }
@@ -228,10 +159,9 @@ namespace UnivManagement.Data
         public DbSet<GestorEstagio> GestoresEstagio { get; set; }
         public DbSet<OrientadorEstagio> OrientadoresEstagio { get; set; }
         public DbSet<Avaliacao> Avaliacoes { get; set; }
-        public DbSet<RelatorioEstagio> RelatoriosEstagio { get; set; }        
-        public DbSet<EstadoPossivel> EstadoPossivel { get; set; } = default!;
-        public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
-        public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<RelatorioEstagio> RelatoriosEstagio { get; set; }
+        public DbSet<Session> ClassSession { get; set; } = default!;
+        public DbSet<LessonType> LessonType { get; set; } = default!;
+        public DbSet<UnivManagement.Models.Group> ClassGroup { get; set; } = default!;
     }
 }
