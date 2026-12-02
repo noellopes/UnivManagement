@@ -26,10 +26,12 @@
                     <span asp-validation-for="Designacao" class="text-danger small"></span>
                 </div>
 
-                <div class="form-check form-switch mb-4">
-                    <input asp-for="RequerComputadores" class="form-check-input" />
-                    <label asp-for="RequerComputadores" class="form-check-label fw-semibold"></label>
-                    <span asp-validation-for="RequerComputadores" class="text-danger small d-block"></span>
+                <div class="mb-4">
+                    <label asp-for="TipoEquipamento" class="form-label fw-semibold"></label>
+                    <select asp-for="TipoEquipamento" class="form-select"
+                            asp-items="Html.GetEnumSelectList<UnivManagement.Models.TipoEquipamento>()">
+                    </select>
+                    <span asp-validation-for="TipoEquipamento" class="text-danger small"></span>
                 </div>
 
                 <div class="d-flex justify-content-end gap-2 pt-3 border-top">

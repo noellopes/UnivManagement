@@ -49,7 +49,7 @@ public class RoomTypeController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("RoomTypeId,Designacao,RequerComputadores")] RoomType roomtype)
+    public async Task<IActionResult> Create([Bind("RoomTypeId,Designacao,TipoEquipamento")] RoomType roomtype)
     {
         if (ModelState.IsValid)
         {
@@ -82,7 +82,7 @@ public class RoomTypeController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? roomtypeid, [Bind("RoomTypeId,Designacao,RequerComputadores")] RoomType roomtype)
+    public async Task<IActionResult> Edit(int? roomtypeid, [Bind("RoomTypeId,Designacao,TipoEquipamento")] RoomType roomtype)
     {
         if (roomtypeid != roomtype.RoomTypeId)
         {

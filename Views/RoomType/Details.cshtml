@@ -20,19 +20,30 @@
                 <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Designacao)</dt>
                 <dd class="col-sm-8 fw-semibold">@Html.DisplayFor(model => model.Designacao)</dd>
 
-                <dt class="col-sm-4 text-muted mt-2">@Html.DisplayNameFor(model => model.RequerComputadores)</dt>
+                <dt class="col-sm-4 text-muted mt-2">@Html.DisplayNameFor(model => model.TipoEquipamento)</dt>
                 <dd class="col-sm-8 mt-2">
-                    @if (Model.RequerComputadores)
+                    @switch (Model.TipoEquipamento)
                     {
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">
-                            <i class="bi bi-pc-display me-1"></i>Sim
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
-                            Não
-                        </span>
+                        case UnivManagement.Models.TipoEquipamento.Informatica:
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                <i class="bi bi-pc-display me-1"></i>@Html.DisplayFor(model => model.TipoEquipamento)
+                            </span>
+                            break;
+                        case UnivManagement.Models.TipoEquipamento.Saude:
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                <i class="bi bi-heart-pulse me-1"></i>@Html.DisplayFor(model => model.TipoEquipamento)
+                            </span>
+                            break;
+                        case UnivManagement.Models.TipoEquipamento.Artes:
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                <i class="bi bi-palette me-1"></i>@Html.DisplayFor(model => model.TipoEquipamento)
+                            </span>
+                            break;
+                        default:
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                @Html.DisplayFor(model => model.TipoEquipamento)
+                            </span>
+                            break;
                     }
                 </dd>
             </dl>

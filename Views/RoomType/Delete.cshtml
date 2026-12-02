@@ -25,9 +25,9 @@
                 <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Designacao)</dt>
                 <dd class="col-sm-8 fw-semibold">@Html.DisplayFor(model => model.Designacao)</dd>
 
-                <dt class="col-sm-4 text-muted mt-2">@Html.DisplayNameFor(model => model.RequerComputadores)</dt>
+                <dt class="col-sm-4 text-muted mt-2">@Html.DisplayNameFor(model => model.TipoEquipamento)</dt>
                 <dd class="col-sm-8 mt-2">
-                    @(Model.RequerComputadores ? "Sim" : "Não")
+                    @Html.DisplayFor(model => model.TipoEquipamento)
                 </dd>
             </dl>
 
