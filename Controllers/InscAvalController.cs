@@ -74,6 +74,14 @@ public class InscAvalController : Controller
             ModelState.AddModelError("InscrUcId", "Este aluno já está inscrito nesta avaliação.");
         }
 
+        // Verificar se a avaliacao e da mesma UC da inscricao
+        var avaliacao = _context.AvaliacoesUC.FirstOrDefault(a => a.AvaliacaoUCId == novaInscAval.AvaliacaoUCId);
+        var inscricao = _context.InscrUC.FirstOrDefault(i => i.InscrUCId == novaInscAval.InscrUcId);
+        if (avaliacao != null && inscricao != null && avaliacao.UcId != inscricao.UcId)
+        {
+            ModelState.AddModelError("AvaliacaoUCId", "Esta avaliação não é da UC escolhida.");
+        }
+
         if (ModelState.IsValid)
         {
             novaInscAval.Pago = false;
@@ -206,24 +214,43 @@ public class InscAvalController : Controller
             .Include(a => a.TipoAvaliacao)
             .OrderBy(a => a.Data)
             .ToList()
-            .Select(a => new
+            .Select(a => new OpcaoLista
             {
-                a.AvaliacaoUCId,
-                Texto = TextoDaAvaliacao(a)
+                Id = a.AvaliacaoUCId,
+                UcId = a.UcId,
+                Texto = TextoDaAvaliacao(a),
+                NomeUc = NomeDaUc(a.UcId),
+                Epoca = a.TipoAvaliacao != null ? a.TipoAvaliacao.TipoProva : ("Avaliação " + a.AvaliacaoUCId)
             })
             .ToList();
 
         var inscricoes = _context.InscrUC
             .ToList()
-            .Select(i => new
+            .Select(i => new OpcaoLista
             {
-                i.InscrUCId,
-                Texto = TextoDaInscricao(i)
+                Id = i.InscrUCId,
+                UcId = i.UcId,
+                Texto = TextoDaInscricao(i),
+                NomeUc = NomeDaUc(i.UcId)
             })
             .ToList();
 
-        ViewData["AvaliacaoUCId"] = new SelectList(avaliacoes, "AvaliacaoUCId", "Texto", avaliacaoEscolhida);
-        ViewData["InscrUcId"] = new SelectList(inscricoes, "InscrUCId", "Texto", inscricaoEscolhida);
+        ViewBag.ListaAvaliacoes = avaliacoes;
+        ViewBag.ListaInscricoes = inscricoes;
+        ViewData["AvaliacaoUCId"] = new SelectList(avaliacoes, "Id", "Texto", avaliacaoEscolhida);
+        ViewData["InscrUcId"] = new SelectList(inscricoes, "Id", "Texto", inscricaoEscolhida);
+    }
+
+    // Nome da UC, ou o numero se nao existir
+    private string NomeDaUc(int ucId)
+    {
+        var uc = _context.UC.FirstOrDefault(u => u.UcId == ucId);
+        if (uc != null)
+        {
+            return uc.Name;
+        }
+
+        return "UC " + ucId;
     }
 
     // Texto da avaliação: tipo, nome da UC e data
@@ -260,4 +287,14 @@ public class InscAvalController : Controller
 
         return "Nº " + inscricao.InscrUCId;
     }
+}
+
+// Opcao das listas do formulario, com a UC para filtrar as avaliacoes
+public class OpcaoLista
+{
+    public int Id { get; set; }
+    public int UcId { get; set; }
+    public string Texto { get; set; } = "";
+    public string NomeUc { get; set; } = "";
+    public string Epoca { get; set; } = "";
 }
