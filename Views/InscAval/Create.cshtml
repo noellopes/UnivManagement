@@ -13,21 +13,42 @@
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="mb-3">
-                <label asp-for="AvaliacaoUCId" class="form-label"></label>
-                <select asp-for="AvaliacaoUCId" class="form-select" asp-items="ViewBag.AvaliacaoUCId">
-                    <option value="">-- Escolha a avaliação --</option>
-                </select>
-                <span asp-validation-for="AvaliacaoUCId" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="InscrUcId" class="form-label"></label>
-                <select asp-for="InscrUcId" class="form-select" asp-items="ViewBag.InscrUcId">
-                    <option value="">-- Escolha a inscrição --</option>
+                <label asp-for="InscrUcId" class="form-label">UC</label>
+                <select asp-for="InscrUcId" class="form-select">
+                    <option value="">-- Escolha a UC --</option>
+                    @foreach (var inscricao in ViewBag.ListaInscricoes)
+                    {
+                        if (Model != null && Model.InscrUcId == inscricao.Id)
+                        {
+                            <option value="@inscricao.Id" data-uc="@inscricao.UcId" selected>@inscricao.NomeUc</option>
+                        }
+                        else
+                        {
+                            <option value="@inscricao.Id" data-uc="@inscricao.UcId">@inscricao.NomeUc</option>
+                        }
+                    }
                 </select>
                 <span asp-validation-for="InscrUcId" class="text-danger"></span>
             </div>
 
+            <div class="mb-3">
+                <label asp-for="AvaliacaoUCId" class="form-label">Época de avaliação</label>
+                <select asp-for="AvaliacaoUCId" class="form-select">
+                    <option value="">-- Escolha a época --</option>
+                    @foreach (var avaliacao in ViewBag.ListaAvaliacoes)
+                    {
+                        if (Model != null && Model.AvaliacaoUCId == avaliacao.Id)
+                        {
+                            <option value="@avaliacao.Id" data-uc="@avaliacao.UcId" selected>@avaliacao.Epoca</option>
+                        }
+                        else
+                        {
+                            <option value="@avaliacao.Id" data-uc="@avaliacao.UcId">@avaliacao.Epoca</option>
+                        }
+                    }
+                </select>
+                <span asp-validation-for="AvaliacaoUCId" class="text-danger"></span>
+            </div>
 
             <button type="submit" class="btn btn-primary">Concluir</button>
             <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
@@ -37,4 +58,40 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        // Mostrar so as avaliacoes da UC da inscricao escolhida
+        function filtrarAvaliacoes() {
+            var uc = $("#InscrUcId option:selected").attr("data-uc");
+
+            $("#AvaliacaoUCId option").each(function () {
+                if ($(this).val() === "") {
+                    return;
+                }
+
+                if ($(this).attr("data-uc") === uc) {
+                    $(this).show();
+                    $(this).prop("disabled", false);
+                }
+                else {
+                    $(this).hide();
+                    $(this).prop("disabled", true);
+                }
+            });
+
+            var atual = $("#AvaliacaoUCId option:selected");
+            if (atual.val() !== "" && atual.attr("data-uc") !== uc) {
+                $("#AvaliacaoUCId").val("");
+            }
+        }
+
+        $(document).ready(function () {
+            filtrarAvaliacoes();
+
+            $("#InscrUcId").change(function () {
+                $("#AvaliacaoUCId").val("");
+                filtrarAvaliacoes();
+            });
+        });
+    </script>
 }
