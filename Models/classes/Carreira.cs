@@ -16,6 +16,5 @@ namespace UnivManagement.Models
         public string EmpresaAtual { get; set; } = string.Empty;
         public string Competencias { get; set; } = string.Empty;
         public string Certificacoes { get; set; } = string.Empty;
-        public string HistoricoProfissional { get; set; } = string.Empty;
     }
 }

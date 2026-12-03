@@ -268,7 +268,7 @@ namespace UnivManagement.Data
                 context.SaveChanges();
             }
 
-            // 5. Criar Candidatura inicial (caso não exista)
+            // 5. Criar Candidatura iniciais (caso não exista)
             if (!context.Candidaturas.Any())
             {
                 var ofertas = context.Ofertas.Take(5).ToList();
@@ -358,6 +358,105 @@ namespace UnivManagement.Data
                             Curriculo = "CV_Joao_Carvalho.pdf"
                         }
                     );
+                    context.SaveChanges();
+                }
+            }
+
+            // 5. Criar Carreiras iniciais (caso não exista)
+            if (!context.Carreiras.Any())
+            {
+                var alunos = context.Estudantes
+                    .OrderBy(e => e.IdAluno)
+                    .Take(10)
+                    .ToList();
+
+                if (alunos.Count >= 10)
+                {
+                    var carreiras = new List<Carreira>
+                    {
+                        new Carreira
+                        {
+                            IdAluno = alunos[0].IdAluno,
+                            CargoAtual = "Junior .NET Developer",
+                            EmpresaAtual = "TechNova Soluções",
+                            Competencias = "C#, ASP.NET Core, Entity Framework, SQL Server",
+                            Certificacoes = "Microsoft Certified: Azure Fundamentals"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[1].IdAluno,
+                            CargoAtual = "Network Support Technician",
+                            EmpresaAtual = "NetGuard Telecom",
+                            Competencias = "TCP/IP, OSPF, ACLs, Cisco Packet Tracer, Linux",
+                            Certificacoes = "Cisco CCNA"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[2].IdAluno,
+                            CargoAtual = "Android Mobile Developer",
+                            EmpresaAtual = "AppCraft Studio",
+                            Competencias = "Kotlin, Jetpack Compose, REST APIs, Git",
+                            Certificacoes = "Associate Android Developer"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[3].IdAluno,
+                            CargoAtual = "Database Administrator",
+                            EmpresaAtual = "DataCore Systems",
+                            Competencias = "SQL Server, PostgreSQL, T-SQL, Backup & Tuning",
+                            Certificacoes = "Microsoft Certified: Azure Database Administrator"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[4].IdAluno,
+                            CargoAtual = "Embedded Systems Engineer",
+                            EmpresaAtual = "IoTForge Labs",
+                            Competencias = "C, C++, ESP32, Arduino, I2C/SPI, RTOS",
+                            Certificacoes = "ARM Accredited Engineer"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[5].IdAluno,
+                            CargoAtual = "Full-Stack Web Developer",
+                            EmpresaAtual = "WebPulse Digital",
+                            Competencias = "C#, ASP.NET Core MVC, JavaScript, HTML5, CSS3",
+                            Certificacoes = "Meta Front-End Developer"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[6].IdAluno,
+                            CargoAtual = "Junior Data Analyst",
+                            EmpresaAtual = "InsightMetric",
+                            Competencias = "Python, SQL, Power BI, Pandas, Estatística",
+                            Certificacoes = "Google Data Analytics"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[7].IdAluno,
+                            CargoAtual = "QA & Test Automation Engineer",
+                            EmpresaAtual = "QualiSoft",
+                            Competencias = "xUnit, Selenium, Playwright, CI/CD, GitHub Actions",
+                            Certificacoes = "ISTQB Certified Tester Foundation Level"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[8].IdAluno,
+                            CargoAtual = "Cloud & DevOps Trainee",
+                            EmpresaAtual = "CloudScale Iberia",
+                            Competencias = "Docker, Linux, Bash, Git, Azure DevOps",
+                            Certificacoes = "AWS Certified Cloud Practitioner"
+                        },
+                        new Carreira
+                        {
+                            IdAluno = alunos[9].IdAluno,
+                            CargoAtual = "Software Engineer",
+                            EmpresaAtual = "Inovatech Sistemas",
+                            Competencias = "C#, Java, UML, Scrum, Arquitetura em Camadas",
+                            Certificacoes = "Professional Scrum Master I"
+                        }
+                    };
+
+                    context.Carreiras.AddRange(carreiras);
                     context.SaveChanges();
                 }
             }
