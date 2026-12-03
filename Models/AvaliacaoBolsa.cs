@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace UnivManagement.Models
 {
+    [Table("AvaliacaoBolsa")]
     public class AvaliacaoBolsa
     {
         [Key]
