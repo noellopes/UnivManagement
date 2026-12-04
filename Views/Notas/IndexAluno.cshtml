@@ -1,0 +1,40 @@
+@model IEnumerable<UnivManagement.Models.Nota>
+
+@{
+    ViewData["Title"] = "Notas";
+}
+
+<h1>Notas</h1>
+
+<p>
+    <a asp-controller="Avaliacoes_Menu" asp-action="PainelAluno">Voltar ao Painel do Aluno</a>
+</p>
+
+@if (!Model.Any())
+{
+    <p>Ainda não há notas lançadas.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>UC</th>
+                <th>Tipo de avaliação</th>
+                <th>Aluno</th>
+                <th>Nota</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@ViewBag.NomesUcs[item.NotaId]</td>
+                    <td>@ViewBag.TiposAvaliacao[item.NotaId]</td>
+                    <td>@ViewBag.NomesAlunos[item.NotaId]</td>
+                    <td>@Html.DisplayFor(modelItem => item.Valor)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

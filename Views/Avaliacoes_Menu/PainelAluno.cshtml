@@ -51,11 +51,16 @@
                         <i class="bi bi-award me-2 text-success"></i>Notas e Exames
                     </h5>
                     <p class="card-text text-muted flex-grow-1">
-                        Consultar informações de exames realizados e as respetivas notas obtidas.
+                        Consultar as notas e inscrever-se nos exames.
                     </p>
-                    <a asp-controller="Notas" asp-action="Index" class="btn btn-outline-success w-100 mt-3">
-                        Consultar Notas e Exames
-                    </a>
+                    <div class="col-12">
+                        <a asp-controller="Notas" asp-action="IndexAluno" class="btn btn-outline-success w-100 mt-3">
+                            Consultar Notas e Exames
+                        </a>
+                        <a asp-controller="InscAval" asp-action="Create" class="btn btn-outline-success w-100 mt-3">
+                            Inscrever-me nos exames
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
