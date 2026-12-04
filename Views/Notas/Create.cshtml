@@ -5,44 +5,61 @@
 }
 
 <h1>Lançar nota</h1>
+<p>@ViewBag.NomeUc</p>
 <hr />
 
 <div class="row">
     <div class="col-md-6">
         <form asp-action="Create">
+            <input type="hidden" name="ucId" value="@ViewBag.UcId" />
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="mb-3">
-                <label asp-for="AvaliacaoUCId" class="form-label"></label>
-                <select asp-for="AvaliacaoUCId" class="form-select" asp-items="ViewBag.AvaliacaoUCId">
-                    <option value="">-- Escolha a avaliação --</option>
+                <label class="form-label" for="TipoAvaliacaoId">Tipo de avaliação</label>
+                <select name="TipoAvaliacaoId" id="TipoAvaliacaoId" class="form-select">
+                    <option value="">-- Escolha o tipo de avaliação --</option>
+                    @foreach (var opcao in ViewBag.ListaTipos)
+                    {
+                        if (ViewBag.TipoAvaliacaoId == opcao.Id)
+                        {
+                            <option value="@opcao.Id" selected>@opcao.Texto</option>
+                        }
+                        else
+                        {
+                            <option value="@opcao.Id">@opcao.Texto</option>
+                        }
+                    }
                 </select>
-                <span asp-validation-for="AvaliacaoUCId" class="text-danger"></span>
+                <span class="text-danger">@Html.ValidationMessage("TipoAvaliacaoId")</span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="InscrUcId" class="form-label"></label>
-                <select asp-for="InscrUcId" class="form-select" asp-items="ViewBag.InscrUcId">
-                    <option value="">-- Escolha a inscrição --</option>
+                <label class="form-label" for="StudentId">Aluno</label>
+                <select name="StudentId" id="StudentId" class="form-select">
+                    <option value="">-- Escolha o aluno --</option>
+                    @foreach (var opcao in ViewBag.ListaAlunos)
+                    {
+                        if (ViewBag.StudentId == opcao.Id)
+                        {
+                            <option value="@opcao.Id" selected>@opcao.Texto</option>
+                        }
+                        else
+                        {
+                            <option value="@opcao.Id">@opcao.Texto</option>
+                        }
+                    }
                 </select>
-                <span asp-validation-for="InscrUcId" class="text-danger"></span>
+                <span class="text-danger">@Html.ValidationMessage("StudentId")</span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Data" class="form-label"></label>
-                <input asp-for="Data" class="form-control" />
-                <span asp-validation-for="Data" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Valor" class="form-label"></label>
+                <label asp-for="Valor" class="form-label">Nota a dar</label>
                 <input asp-for="Valor" class="form-control" />
                 <span asp-validation-for="Valor" class="text-danger"></span>
-                <div class="form-text">Com 9,5 ou mais o aluno fica aprovado automaticamente.</div>
             </div>
 
             <button type="submit" class="btn btn-primary">Guardar</button>
-            <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            <a asp-action="Index" asp-route-ucId="@ViewBag.UcId" class="btn btn-secondary">Cancelar</a>
         </form>
     </div>
 </div>

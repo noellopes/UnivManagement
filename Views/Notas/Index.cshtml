@@ -1,49 +1,86 @@
 ﻿@model IEnumerable<UnivManagement.Models.Nota>
 
 @{
-    ViewData["Title"] = "Notas";
+    if (ViewBag.UcId == null || ViewBag.UcId == 0)
+    {
+        ViewData["Title"] = "Escolha a UC";
+    }
+    else
+    {
+        ViewData["Title"] = "Notas";
+    }
 }
 
-<h1>Notas</h1>
-
-<p>
-    <a asp-action="Create" class="btn btn-primary">Lançar nova nota</a>
-    <a asp-controller="InscAval" asp-action="Index" class="btn btn-outline-primary">Inscrições em Avaliações</a>
-</p>
-
-@if (!Model.Any())
+@if (ViewBag.UcId == null || ViewBag.UcId == 0)
 {
-    <p>Ainda não há notas lançadas.</p>
+    <h1>Escolha a UC</h1>
+
+    @if (ViewBag.ListaUcs == null || ViewBag.ListaUcs.Count == 0)
+    {
+        <p>Ainda não há unidades curriculares.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Unidade curricular</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var uc in ViewBag.ListaUcs)
+                {
+                    <tr>
+                        <td>@uc.Texto</td>
+                        <td>
+                            <a asp-action="Index" asp-route-ucId="@uc.Id" class="btn btn-sm btn-primary">Ver notas</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Avaliação</th>
-                <th>Inscrição na UC</th>
-                <th>Data</th>
-                <th>Nota</th>
-                <th>Aprovado</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
+    <h1>Notas de @ViewBag.NomeUc</h1>
+
+    <p>
+        <a asp-action="Create" asp-route-ucId="@ViewBag.UcId" class="btn btn-primary">Lançar nova nota</a>
+        <a asp-action="Index" class="btn btn-secondary">Voltar às UCs</a>
+    </p>
+
+    @if (!Model.Any())
+    {
+        <p>Ainda não há notas lançadas nesta UC.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
                 <tr>
-                    <td>@item.AvaliacaoUC?.TipoAvaliacao?.TipoProva - UC @item.AvaliacaoUC?.UcId</td>
-                    <td>Nº @item.InscrUcId</td>
-                    <td>@Html.DisplayFor(modelItem => item.Data)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Valor)</td>
-                    <td>@(item.Aprovado ? "Sim" : "Não")</td>
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@item.NotaId" class="btn btn-sm btn-warning">Editar</a>
-                        <a asp-action="Details" asp-route-id="@item.NotaId" class="btn btn-sm btn-info">Detalhes</a>
-                        <a asp-action="Delete" asp-route-id="@item.NotaId" class="btn btn-sm btn-danger">Apagar</a>
-                    </td>
+                    <th>Tipo de avaliação</th>
+                    <th>Aluno</th>
+                    <th>Nota</th>
+                    <th></th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@ViewBag.TiposAvaliacao[item.NotaId]</td>
+                        <td>@ViewBag.NomesAlunos[item.NotaId]</td>
+                        <td>@Html.DisplayFor(modelItem => item.Valor)</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-warning">Editar</a>
+                            <a asp-action="Details" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-info">Detalhes</a>
+                            <a asp-action="Delete" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-danger">Apagar</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 }
