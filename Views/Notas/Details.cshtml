@@ -5,28 +5,20 @@
 }
 
 <h1>Detalhes da nota</h1>
+<p>@ViewBag.NomeUc</p>
 <hr />
 
     <dl class="row">
-        <dt class="col-sm-3">Avaliação</dt>
-        <dd class="col-sm-9">@Model.AvaliacaoUC?.TipoAvaliacao?.TipoProva - UC @Model.AvaliacaoUC?.UcId</dd>
+        <dt class="col-sm-3">Tipo de avaliação</dt>
+        <dd class="col-sm-9">@ViewBag.TipoAvaliacao</dd>
 
-        <dt class="col-sm-3">Data da avaliação</dt>
-        <dd class="col-sm-9">@Model.AvaliacaoUC?.Data.ToString("dd/MM/yyyy")</dd>
-
-        <dt class="col-sm-3">Inscrição na UC</dt>
-        <dd class="col-sm-9">Nº @Model.InscrUcId</dd>
-
-        <dt class="col-sm-3">Data da nota</dt>
-        <dd class="col-sm-9">@Html.DisplayFor(model => model.Data)</dd>
+        <dt class="col-sm-3">Aluno</dt>
+        <dd class="col-sm-9">@ViewBag.NomeAluno</dd>
 
         <dt class="col-sm-3">Nota</dt>
         <dd class="col-sm-9">@Html.DisplayFor(model => model.Valor)</dd>
-
-        <dt class="col-sm-3">Aprovado</dt>
-        <dd class="col-sm-9">@(Model.Aprovado ? "Sim" : "Não")</dd>
     </dl>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model.NotaId" class="btn btn-warning">Editar</a>
-    <a asp-action="Index" class="btn btn-secondary">Voltar à lista</a>
+    <a asp-action="Edit" asp-route-id="@Model.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-warning">Editar</a>
+    <a asp-action="Index" asp-route-ucId="@ViewBag.UcId" class="btn btn-secondary">Voltar à lista</a>
 </div>
