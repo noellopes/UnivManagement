@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
@@ -6,51 +5,33 @@ using UnivManagement.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
-// University database connection
-var universityConnectionString =
-    builder.Configuration.GetConnectionString("UniversityConnection")
-    ?? throw new InvalidOperationException(
-        "Connection string 'UniversityConnection' not found.");
-
+var connectionString = builder.Configuration.GetConnectionString("UniversityConnection") ?? throw new InvalidOperationException("Connection string 'UniversityConnection' not found.");
 builder.Services.AddDbContext<UniversityDbContext>(options =>
-    options.UseSqlServer(universityConnectionString));
+    options.UseSqlServer(connectionString));
 
-// Users database connection
-var usersConnectionString =
-    builder.Configuration.GetConnectionString("UsersConnection")
-    ?? throw new InvalidOperationException(
-        "Connection string 'UsersConnection' not found.");
-
+connectionString = builder.Configuration.GetConnectionString("UsersConnection") ?? throw new InvalidOperationException("Connection string 'UsersConnection' not found.");
 builder.Services.AddDbContext<ApplicationUsersDbContext>(options =>
-    options.UseSqlServer(usersConnectionString));
+    options.UseSqlServer(connectionString));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options =>
-    options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<ApplicationUsersDbContext>();
-
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
+if (app.Environment.IsDevelopment()) {
     app.UseMigrationsEndPoint();
 
-    using (var servicesScope = app.Services.CreateScope())
-    {
-        var db = servicesScope.ServiceProvider
-            .GetService<UniversityDbContext>();
-
+    using (var servicesScope = app.Services.CreateScope()) {
+        var db = servicesScope.ServiceProvider.GetService<UniversityDbContext>();
         SeedData.Populate(db);
     }
-}
-else
-{
+} else {
     app.UseExceptionHandler("/Home/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
