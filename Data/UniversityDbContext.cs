@@ -105,12 +105,6 @@ namespace UnivManagement.Data {
         public DbSet<Avaliacao> Avaliacoes { get; set; }
         public DbSet<RelatorioEstagio> RelatoriosEstagio { get; set; }
 
-        public DbSet<TipoBolsa> TipoBolsa { get; set; } = default!;
-       
-
-    //public DbSet<UnivManagement.Models.TipoDocumento> TipoDocumento { get; set; } = default!;
-
-        
-
+        public DbSet<TipoBolsa> TipoBolsa { get; set; } = default!;   
     }
 }
