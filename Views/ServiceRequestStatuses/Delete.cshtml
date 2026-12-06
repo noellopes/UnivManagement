@@ -36,10 +36,10 @@
                 <dd class="col-sm-9">@Html.DisplayFor(model => model.DisplayOrder)</dd>
 
                 <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IsFinal)</dt>
-                <dd class="col-sm-9">@Html.DisplayFor(model => model.IsFinal)</dd>
+                <dd class="col-sm-9">@(Model.IsFinal ? "Yes" : "No")</dd>
 
                 <dt class="col-sm-3">@Html.DisplayNameFor(model => model.RequiresNote)</dt>
-                <dd class="col-sm-9">@Html.DisplayFor(model => model.RequiresNote)</dd>
+                <dd class="col-sm-9">@(Model.RequiresNote ? "Yes" : "No")</dd>
             </dl>
         </div>
     </div>
