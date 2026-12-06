@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Data;
+using UnivManagement.ViewModels;
 
 public class TipoBolsaController : Controller
 {
@@ -13,15 +14,19 @@ public class TipoBolsaController : Controller
     }
 
     // GET: TIPOBOLSAS
-    public async Task<IActionResult> Index(string? successMessage, string? successType)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null, string? successType = null)
     {
         ViewBag.SuccessMessage = successMessage;
         ViewBag.SuccessType = successType;
-        return View(await _context.TipoBolsa.ToListAsync());
+
+        var tiposBolsa = _context.TipoBolsa.OrderBy(t => t.Nome);
+        var queryOptions = await QueryOptions<TipoBolsa>.CreateAsync(tiposBolsa, page);
+
+        return View(queryOptions);
     }
 
     // GET: TIPOBOLSAS/Details/5
-    public async Task<IActionResult> Details(int? id)
+    public async Task<IActionResult> Details(int? id, string? successMessage = null, string? successType = null)
     {
         if (id == null)
         {
@@ -32,8 +37,11 @@ public class TipoBolsaController : Controller
             .FirstOrDefaultAsync(m => m.TipoBolsaId == id);
         if (tipobolsa == null)
         {
-            return NotFound();
+            return View("NotFound");
         }
+
+        ViewBag.SuccessMessage = successMessage;
+        ViewBag.SuccessType = successType;
 
         return View(tipobolsa);
     }
@@ -61,7 +69,7 @@ public class TipoBolsaController : Controller
         {
             _context.Add(tipobolsa);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index), new { successMessage = "Tipo de bolsa criado com sucesso.", successType = "success" });
+            return RedirectToAction(nameof(Details), new { id = tipobolsa.TipoBolsaId, successMessage = "Tipo de bolsa criado com sucesso.", successType = "success" });
         }
         return View(tipobolsa);
     }
@@ -77,7 +85,7 @@ public class TipoBolsaController : Controller
         var tipobolsa = await _context.TipoBolsa.FindAsync(id);
         if (tipobolsa == null)
         {
-            return NotFound();
+            return View("NotFound");
         }
         return View(tipobolsa);
     }
@@ -118,7 +126,7 @@ public class TipoBolsaController : Controller
                     throw;
                 }
             }
-            return RedirectToAction(nameof(Index), new { successMessage = "Tipo de bolsa atualizado com sucesso.", successType = "warning" });
+            return RedirectToAction(nameof(Details), new { id = tipobolsa.TipoBolsaId, successMessage = "Tipo de bolsa atualizado com sucesso.", successType = "warning" });
         }
         return View(tipobolsa);
     }
@@ -135,7 +143,7 @@ public class TipoBolsaController : Controller
             .FirstOrDefaultAsync(m => m.TipoBolsaId == id);
         if (tipobolsa == null)
         {
-            return NotFound();
+            return RedirectToAction(nameof(Index), new { successMessage = "O tipo de bolsa já tinha sido eliminado por outro utilizador.", successType = "danger" });
         }
 
         return View(tipobolsa);
@@ -150,9 +158,9 @@ public class TipoBolsaController : Controller
         if (tipobolsa != null)
         {
             _context.TipoBolsa.Remove(tipobolsa);
+            await _context.SaveChangesAsync();
         }
 
-        await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index), new { successMessage = "Tipo de bolsa eliminado com sucesso.", successType = "danger" });
     }
 

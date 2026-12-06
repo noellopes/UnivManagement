@@ -11,6 +11,14 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
+        @if (ViewBag.SuccessMessage != null)
+        {
+            <div class="alert alert-@ViewBag.SuccessType alert-dismissible fade show" role="alert">
+                @ViewBag.SuccessMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        }
+
         <div class="card shadow-sm" style="border-top: 4px solid #6c757d;">
             <div class="card-body">
                 <dl class="row mb-0">
