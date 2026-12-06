@@ -1,7 +1,8 @@
-@model IEnumerable<ServiceRequestAttachment>
+@model QueryOptions<ServiceRequestAttachment>
 
 @{
     ViewData["Title"] = "Attachments";
+    var items = Model.Items;
 }
 
 <div class="container py-4">
@@ -26,21 +27,21 @@
         <a asp-action="Create" class="btn btn-primary">New attachment</a>
     </header>
 
-    @if (Model != null && Model.Any())
+    @if (items.Any())
     {
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>@Html.DisplayNameFor(model => model.FileName)</th>
+                        <th>File name</th>
                         <th>Request</th>
-                        <th>@Html.DisplayNameFor(model => model.SizeInKb)</th>
-                        <th>@Html.DisplayNameFor(model => model.UploadedAt)</th>
+                        <th>Size (KB)</th>
+                        <th>Uploaded at</th>
                         <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in Model)
+                    @foreach (var item in items)
                     {
                         <tr>
                             <td class="fw-semibold">@Html.DisplayFor(modelItem => item.FileName)</td>

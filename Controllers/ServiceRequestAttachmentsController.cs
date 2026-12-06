@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using UnivManagement.Models;
 using UnivManagement.Data;
+using UnivManagement.ViewModels;
 
 public class ServiceRequestAttachmentsController : Controller
 {
@@ -14,16 +15,22 @@ public class ServiceRequestAttachmentsController : Controller
     }
 
     // GET: SERVICEREQUESTATTACHMENTS
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
-        return View(await _context.ServiceRequestAttachments
+
+        var query = _context.ServiceRequestAttachments
             .Include(a => a.ServiceRequest)
             .OrderByDescending(a => a.UploadedAt)
-            .ToListAsync());
+            .ThenBy(a => a.ServiceRequestAttachmentId)
+            .AsQueryable();
+
+        var model = await QueryOptions<ServiceRequestAttachment>.CreateAsync(query, page);
+
+        return View(model);
     }
 
     // GET: SERVICEREQUESTATTACHMENTS/Details/5
