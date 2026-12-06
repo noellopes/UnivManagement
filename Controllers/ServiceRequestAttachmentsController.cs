@@ -15,7 +15,7 @@ public class ServiceRequestAttachmentsController : Controller
     }
 
     // GET: SERVICEREQUESTATTACHMENTS
-    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
+    public async Task<IActionResult> Index(int? requestId, int page = 1, string? successMessage = null)
     {
         if (successMessage != null)
         {
@@ -27,6 +27,18 @@ public class ServiceRequestAttachmentsController : Controller
             .OrderByDescending(a => a.UploadedAt)
             .ThenBy(a => a.ServiceRequestAttachmentId)
             .AsQueryable();
+
+        // When a request is given, only its attachments are listed
+        if (requestId != null)
+        {
+            query = query.Where(a => a.ServiceRequestId == requestId);
+
+            ViewBag.RequestId = requestId;
+            ViewBag.RequestTitle = await _context.ServiceRequests
+                .Where(r => r.ServiceRequestId == requestId)
+                .Select(r => r.Title)
+                .FirstOrDefaultAsync();
+        }
 
         var model = await QueryOptions<ServiceRequestAttachment>.CreateAsync(query, page);
 

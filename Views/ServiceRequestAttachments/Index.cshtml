@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Attachments";
     var items = Model.Items;
+    int? requestId = ViewBag.RequestId;
+    string? requestTitle = ViewBag.RequestTitle;
 }
 
 <div class="container py-4">
@@ -22,7 +24,17 @@
     <header class="d-flex flex-wrap justify-content-between align-items-center my-4">
         <div>
             <h1 class="display-6 mb-0">Attachments</h1>
-            <p class="text-body-secondary mb-0">Documents attached to the service requests.</p>
+            @if (requestId != null)
+            {
+                <p class="text-body-secondary mb-0">
+                    Attachments of the request <strong>@(requestTitle ?? "#" + requestId)</strong>.
+                    <a asp-action="Index">Show all</a>
+                </p>
+            }
+            else
+            {
+                <p class="text-body-secondary mb-0">Documents attached to the service requests.</p>
+            }
         </div>
         <a asp-action="Create" class="btn btn-primary">New attachment</a>
     </header>
@@ -70,7 +82,7 @@
     else
     {
         <div class="alert alert-info" role="alert">
-            There are no attachments yet. Create the first one.
+            @(requestId != null ? "This request has no attachments yet." : "There are no attachments yet. Create the first one.")
         </div>
     }
 </div>
