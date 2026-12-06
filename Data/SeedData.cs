@@ -10,6 +10,7 @@ namespace UnivManagement.Data
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
 
+            PopulateAcademicYears(db);
             PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
@@ -22,6 +23,34 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            PopulateSchoolCalendars(db);
+        }
+
+        private static void PopulateAcademicYears(UniversityDbContext db)
+        {
+            if (db.AcademicYear.Any()) return;
+
+            var academicYears = new List<AcademicYear>
+        {
+            new AcademicYear { StartYear = 2022, EndYear = 2023 },
+            new AcademicYear { StartYear = 2023, EndYear = 2024 },
+            new AcademicYear { StartYear = 2024, EndYear = 2025 },
+            new AcademicYear { StartYear = 2025, EndYear = 2026 },
+            new AcademicYear { StartYear = 2026, EndYear = 2027 },
+            new AcademicYear { StartYear = 2027, EndYear = 2028 },
+            new AcademicYear { StartYear = 2028, EndYear = 2029 },
+            new AcademicYear { StartYear = 2029, EndYear = 2030 },
+            new AcademicYear { StartYear = 2030, EndYear = 2031 },
+            new AcademicYear { StartYear = 2031, EndYear = 2032 },
+            new AcademicYear { StartYear = 2032, EndYear = 2033 },
+            new AcademicYear { StartYear = 2033, EndYear = 2034 },
+            new AcademicYear { StartYear = 2034, EndYear = 2035 },
+            new AcademicYear { StartYear = 2035, EndYear = 2036 },
+            new AcademicYear { StartYear = 2036, EndYear = 2037 }
+        };
+
+            db.AcademicYear.AddRange(academicYears);
+            db.SaveChanges();
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
@@ -467,5 +496,35 @@ namespace UnivManagement.Data
             db.FuncaoDocente.AddRange(funcoes);
             db.SaveChanges();
         }
+
+
+        private static void PopulateSchoolCalendars(UniversityDbContext db)
+        {
+            if (db.SchoolCalendar.Any()) return;
+
+            var ay2025_2026 = db.AcademicYear.FirstOrDefault(ay => ay.StartYear == 2025 && ay.EndYear == 2026);
+            var ay2026_2027 = db.AcademicYear.FirstOrDefault(ay => ay.StartYear == 2026 && ay.EndYear == 2027);
+
+            if (ay2025_2026 == null || ay2026_2027 == null) return;
+
+            var schoolCalendars = new List<SchoolCalendar>
+        {
+            // ==================== ANO LETIVO 2025 | 2026 ====================
+            new SchoolCalendar { Code = "Cad_CTeSP_Licen_25_26", TotalSemesters = 2, StartDate = new DateOnly(2025, 9, 1), EndDate = new DateOnly(2026, 9, 15), StartInscrPeriod = new DateOnly(2025, 8, 5), EndInscrPeriod = new DateOnly(2025, 8, 30), StartSpecialExam = new DateOnly(2026, 9, 1), EndSpecialExam = new DateOnly(2026, 9, 11), AcademicYearId = ay2025_2026.AcademicYearId},
+            new SchoolCalendar { Code = "Cad_Mestrado_25_26", TotalSemesters = 2, StartDate = new DateOnly(2025, 9, 1), EndDate = new DateOnly(2026, 9, 15), StartInscrPeriod = new DateOnly(2025, 8, 5), EndInscrPeriod = new DateOnly(2025, 8, 30), StartSpecialExam = new DateOnly(2026, 9, 1), EndSpecialExam = new DateOnly(2026, 9, 11), AcademicYearId = ay2025_2026.AcademicYearId},
+            new SchoolCalendar { Code = "Cad_Doutoramento_25_26", TotalSemesters = 2, StartDate = new DateOnly(2025, 9, 1), EndDate = new DateOnly(2026, 9, 15), StartInscrPeriod = new DateOnly(2025, 8, 5), EndInscrPeriod = new DateOnly(2025, 8, 30), StartSpecialExam = new DateOnly(2026, 9, 1), EndSpecialExam = new DateOnly(2026, 9, 11), AcademicYearId = ay2025_2026.AcademicYearId},
+
+            // ==================== ANO LETIVO 2026 | 2027 ====================
+            new SchoolCalendar { Code = "Cad_CTeSP_Licen_26_27", TotalSemesters = 2, StartDate = new DateOnly(2026, 9, 1), EndDate = new DateOnly(2027, 9, 15), StartInscrPeriod = new DateOnly(2026, 8, 5), EndInscrPeriod = new DateOnly(2026, 8, 30), StartSpecialExam = new DateOnly(2027, 9, 1), EndSpecialExam = new DateOnly(2027, 9, 11), AcademicYearId = ay2026_2027.AcademicYearId},
+            new SchoolCalendar { Code = "Cad_Mestrado_26_27", TotalSemesters = 2, StartDate = new DateOnly(2026, 9, 1), EndDate = new DateOnly(2027, 9, 15), StartInscrPeriod = new DateOnly(2026, 8, 5), EndInscrPeriod = new DateOnly(2026, 8, 30), StartSpecialExam = new DateOnly(2027, 9, 1), EndSpecialExam = new DateOnly(2027, 9, 11), AcademicYearId = ay2026_2027.AcademicYearId},
+            new SchoolCalendar { Code = "Cad_Doutoramento_26_27", TotalSemesters = 2, StartDate = new DateOnly(2026, 9, 1), EndDate = new DateOnly(2027, 9, 15), StartInscrPeriod = new DateOnly(2026, 8, 5), EndInscrPeriod = new DateOnly(2026, 8, 30), StartSpecialExam = new DateOnly(2027, 9, 1), EndSpecialExam = new DateOnly(2027, 9, 11), AcademicYearId = ay2026_2027.AcademicYearId}
+        };
+
+            db.SchoolCalendar.AddRange(schoolCalendars);
+            db.SaveChanges();
+        }
+
+
+
     }
 }
