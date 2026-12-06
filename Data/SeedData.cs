@@ -34,19 +34,53 @@ namespace UnivManagement.Data
             db.SaveChanges();
 
             // An attachment belongs to a request, so without requests there is nothing to attach
-            var requests = db.ServiceRequests.OrderBy(r => r.ServiceRequestId).Take(2).ToList();
+            var requests = db.ServiceRequests
+                .Include(r => r.Type)
+                .OrderBy(r => r.ServiceRequestId)
+                .ToList();
             if (requests.Count == 0) return;
 
-            var first = requests[0].ServiceRequestId;
-            var second = requests[requests.Count - 1].ServiceRequestId;
+            var attachments = new List<ServiceRequestAttachment>();
 
-            var attachments = new List<ServiceRequestAttachment> {
-                new ServiceRequestAttachment { ServiceRequestId = first, FileName = "enrolment-form.pdf", SizeInKb = 240, Description = "Signed enrolment form." },
-                new ServiceRequestAttachment { ServiceRequestId = first, FileName = "student-card.jpg", SizeInKb = 850, Description = "Front of the student card." },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "payment-receipt.pdf", SizeInKb = 120, Description = "Receipt of the transcript fee." },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "id-document.png", SizeInKb = 1500 },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "justification.docx", SizeInKb = 64, Description = "Why the document is needed." }
-            };
+            // Adds an attachment uploaded some hours after the request was created
+            void Add(ServiceRequest request, int hoursAfter, string fileName, int sizeInKb, string? description = null)
+            {
+                attachments.Add(new ServiceRequestAttachment
+                {
+                    ServiceRequestId = request.ServiceRequestId,
+                    FileName = fileName,
+                    SizeInKb = sizeInKb,
+                    Description = description,
+                    UploadedAt = request.CreatedAt.AddHours(hoursAfter)
+                });
+            }
+
+            // The documents that usually go with each type of request (1 to 3 per request)
+            foreach (var request in requests)
+            {
+                switch (request.Type?.Name)
+                {
+                    case "Certificate":
+                        Add(request, 1, "student-card.jpg", 850, "Front of the student card.");
+                        Add(request, 2, "enrolment-form.pdf", 240, "Signed enrolment form.");
+                        break;
+                    case "Official document":
+                        Add(request, 1, "id-document.png", 1500);
+                        Add(request, 3, "payment-receipt.pdf", 120, "Receipt of the fee.");
+                        Add(request, 4, "justification.docx", 64, "Why the document is needed.");
+                        break;
+                    case "Student support":
+                        Add(request, 1, "study-plan.pdf", 310, "Current study plan.");
+                        Add(request, 2, "questions.txt", 3, "What the student would like to talk about.");
+                        break;
+                    case "Maintenance":
+                        Add(request, 1, "broken-equipment.jpg", 2200, "Photo of the problem.");
+                        break;
+                    default:
+                        Add(request, 1, "proof-of-address.pdf", 180, "Document that supports the request.");
+                        break;
+                }
+            }
 
             db.ServiceRequestAttachments.AddRange(attachments);
             db.SaveChanges();
