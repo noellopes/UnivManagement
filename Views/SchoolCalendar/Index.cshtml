@@ -1,0 +1,125 @@
+@model UnivManagement.ViewModels.QueryOptions<UnivManagement.Models.AcademicManagement.SchoolCalendar>
+
+@{
+    ViewData["Title"] = "Calendários Escolares";
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        @ViewBag.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Calendários Escolares</h1>
+        <p class="text-muted mb-0">Gestão dos calendários escolares por ano letivo</p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+        Novo Calendário Escolar
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-calendar3 me-2" aria-hidden="true"></i>
+            Lista de Calendários Escolares
+        </h2>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Código do Calendário</th>
+                        <th scope="col">Ano Letivo</th>
+                        <th scope="col">Total de Semestres</th>
+                        <th scope="col">Período do Calendário</th>
+                        <th scope="col">Período de Inscrições</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @Html.DisplayFor(modelItem => item.Code)
+                                </td>
+                                <td>
+                                    @if (item.AcademicYear != null)
+                                    {
+                                        <span class="badge text-bg-secondary">
+                                            @item.AcademicYear.StartYear | @item.AcademicYear.EndYear
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.TotalSemesters)
+                                </td>
+                                <td>
+                                    @item.StartDate?.ToString("dd/MM/yyyy") &ndash; @item.EndDate?.ToString("dd/MM/yyyy")
+                                </td>
+                                <td>
+                                    @item.StartInscrPeriod?.ToString("dd/MM/yyyy") &ndash; @item.EndInscrPeriod?.ToString("dd/MM/yyyy")
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <div class="btn-group" role="group" aria-label="Ações para @item.Code">
+                                        <a asp-action="Edit" asp-route-id="@item.SchoolCalendarId"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Editar" aria-label="Editar @item.Code">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Details" asp-route-id="@item.SchoolCalendarId"
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="Detalhes" aria-label="Detalhes de @item.Code">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Delete" asp-route-id="@item.SchoolCalendarId"
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Eliminar" aria-label="Eliminar @item.Code">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="bi bi-inbox fs-2 text-muted d-block mb-2" aria-hidden="true"></i>
+                                <p class="text-muted mb-0">Não existem calendários escolares registados.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <small class="text-muted">
+                <i class="bi bi-list-ul me-1" aria-hidden="true"></i>
+                Total de calendários escolares: @Model.TotalItems
+            </small>
+
+            <partial name="_Pagination" model="Model" />
+        </div>
+    }
+</div>

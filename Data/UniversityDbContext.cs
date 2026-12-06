@@ -11,6 +11,11 @@ namespace UnivManagement.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            // AcademicYear: impedir anos letivos duplicados (StartYear + EndYear)
+            modelBuilder.Entity<AcademicYear>()
+                .HasIndex(ay => new { ay.StartYear, ay.EndYear })
+                .IsUnique();
+
             // Biblioteca: impedir associações duplicadas entre obras e autores
             modelBuilder.Entity<ObraAutor>()
                 .HasIndex(la => new { la.ObraId, la.AutorId })
@@ -175,6 +180,32 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            // SchoolCalendar: o código do calendário é único
+            modelBuilder.Entity<SchoolCalendar>()
+                .HasIndex(sc => sc.Code)
+                .IsUnique();
+
+            // SchoolCalendar: impedir apagar um Ano Letivo que já tenha calendários associados
+            modelBuilder.Entity<SchoolCalendar>()
+                .HasOne(sc => sc.AcademicYear)
+                .WithMany()
+                .HasForeignKey(sc => sc.AcademicYearId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+
+            // Semester: não pode haver dois semestres com o mesmo OrderNum no mesmo Calendário Escolar
+            modelBuilder.Entity<Semester>()
+                .HasIndex(s => new { s.SchoolCalendarId, s.OrderNum })
+                .IsUnique();
+
+            // Semester: impedir apagar um Calendário Escolar que já tenha semestres associados
+            modelBuilder.Entity<Semester>()
+                .HasOne(s => s.SchoolCalendar)
+                .WithMany()
+                .HasForeignKey(s => s.SchoolCalendarId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -218,6 +249,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;     
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
+        public DbSet<UnivManagement.Models.AcademicManagement.Semester> Semester { get; set; } = default!;
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
         public DbSet<Carreira> Carreiras { get; set; }
         public DbSet<Empresa> Empresas { get; set; }

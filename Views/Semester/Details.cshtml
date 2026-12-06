@@ -1,0 +1,116 @@
+@model UnivManagement.Models.AcademicManagement.Semester
+
+@{
+    ViewData["Title"] = "Detalhes do Semestre";
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        @ViewBag.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Detalhes do Semestre</h1>
+    <p class="text-muted mb-0">Consulte a informação do semestre selecionado.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-calendar-range me-2" aria-hidden="true"></i>
+            Dados do Semestre
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.SchoolCalendarId)
+            </dt>
+            <dd class="col-sm-8 col-md-9 fw-semibold">
+                @if (Model.SchoolCalendar != null)
+                {
+                    <span>@Model.SchoolCalendar.Code</span>
+                    if (Model.SchoolCalendar.AcademicYear != null)
+                    {
+                        <span class="badge text-bg-secondary ms-1">
+                            @Model.SchoolCalendar.AcademicYear.StartYear | @Model.SchoolCalendar.AcademicYear.EndYear
+                        </span>
+                    }
+                }
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.OrderNum)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                <span class="badge text-bg-primary">@(Model.OrderNum).º Semestre</span>
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.StartSemester)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @Model.StartSemester?.ToString("dd/MM/yyyy")
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.EndSemester)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @Model.EndSemester?.ToString("dd/MM/yyyy")
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.StartFreqExam)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @Model.StartFreqExam?.ToString("dd/MM/yyyy")
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.EndFreqExam)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @Model.EndFreqExam?.ToString("dd/MM/yyyy")
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.StartResitExam)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @Model.StartResitExam?.ToString("dd/MM/yyyy")
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.EndResitExam)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @Model.EndResitExam?.ToString("dd/MM/yyyy")
+            </dd>
+        </dl>
+    </div>
+
+    <div class="card-footer bg-body">
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                Voltar à Lista
+            </a>
+
+            <a asp-action="Edit" asp-route-id="@Model?.SemesterId" class="btn btn-primary">
+                <i class="bi bi-pencil me-2" aria-hidden="true"></i>
+                Editar
+            </a>
+
+            <a asp-action="Delete" asp-route-id="@Model?.SemesterId" class="btn btn-danger">
+                <i class="bi bi-trash me-2" aria-hidden="true"></i>
+                Eliminar
+            </a>
+        </div>
+    </div>
+</div>
