@@ -10,7 +10,6 @@ namespace UnivManagement.Data
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
 
-            PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
@@ -22,6 +21,8 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            // Attachments go last because they belong to the requests
+            PopulateServiceRequestAttachments(db);
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
@@ -29,31 +30,13 @@ namespace UnivManagement.Data
             // If there are already attachments, do nothing (so the data is not duplicated on every start)
             if (db.ServiceRequestAttachments.Any()) return;
 
-            // An attachment belongs to a request: if there are none yet, create two sample ones
-            if (!db.ServiceRequests.Any())
-            {
-                var type = db.ServiceRequestTypes.OrderBy(t => t.ServiceRequestTypeId).FirstOrDefault();
-                if (type == null)
-                {
-                    type = new ServiceRequestType { Name = "Certificate" };
-                    db.ServiceRequestTypes.Add(type);
-                }
+            // The requests are added by the methods called before this one: save them so they have their ids
+            db.SaveChanges();
 
-                var status = db.ServiceRequestStatuses.OrderBy(s => s.DisplayOrder).FirstOrDefault();
-                if (status == null)
-                {
-                    status = new ServiceRequestStatus { Name = "Pending", DisplayOrder = 1, Color = "warning" };
-                    db.ServiceRequestStatuses.Add(status);
-                }
-
-                db.ServiceRequests.AddRange(
-                    new ServiceRequest { Title = "Enrolment certificate for 2026", Type = type, Status = status, RequesterName = "Ana Silva", RequesterEmail = "ana.silva@example.com" },
-                    new ServiceRequest { Title = "Grades transcript", Type = type, Status = status, RequesterName = "Rui Costa", RequesterEmail = "rui.costa@example.com" }
-                );
-                db.SaveChanges();
-            }
-
+            // An attachment belongs to a request, so without requests there is nothing to attach
             var requests = db.ServiceRequests.OrderBy(r => r.ServiceRequestId).Take(2).ToList();
+            if (requests.Count == 0) return;
+
             var first = requests[0].ServiceRequestId;
             var second = requests[requests.Count - 1].ServiceRequestId;
 
@@ -66,6 +49,7 @@ namespace UnivManagement.Data
             };
 
             db.ServiceRequestAttachments.AddRange(attachments);
+            db.SaveChanges();
         }
 
         private static void PopulateEstadoPossivel(UniversityDbContext db)
