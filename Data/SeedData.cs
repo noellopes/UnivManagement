@@ -143,6 +143,10 @@ namespace UnivManagement.Data
             // If there are already services, do nothing (so the data is not duplicated on every start)
             if (db.ServiceRequestCatalogItems.Any()) return;
 
+            // The request types are added by the method called before this one but not saved yet:
+            // save them so the query below finds them and they are not created twice
+            db.SaveChanges();
+
             // Request types: reuse the ones that exist (by name) and create only the missing ones
             var types = db.ServiceRequestTypes.ToDictionary(t => t.Name, t => t.ServiceRequestTypeId, StringComparer.OrdinalIgnoreCase);
             var typeNames = new[] { "Certificate", "Official document", "Student support", "Maintenance" };
