@@ -2,29 +2,22 @@
 
 namespace UnivManagement.Models.AcademicManagement;
 
-/*
-AcademicYear:
-* AcademicYearId    int
-* StartYear         int     (value between 2000 and 9999)
-* EndYear           int     (value between 2000 and 9999)
-*/
-
 /// <summary>
-/// Academic Year model class from Academic Management domain.
+/// Academic year model class from Academic Management domain.
+/// Represents a consecutive academic year interval, e.g. 2024/2025.
 /// </summary>
 public class AcademicYear {
-    /* ID: */
     public int AcademicYearId { get; set; }
 
     /* START YEAR: */
     [Required(ErrorMessage = "O {0} é obrigatório.")]
     [Range(2000, 9999, ErrorMessage = "O {0} deve estar entre {1} e {2}.")]
-    [Display(Name = "Ano de Início")]
+    [Display(Name = "Início")]
     public int StartYear { get; set; }
 
     /* END YEAR: */
     [Required(ErrorMessage = "O {0} é obrigatório. | The {0} is required.")]
     [Range(2000, 9999, ErrorMessage = "O {0} deve estar entre {1} e {2}.")]
-    [Display(Name = "Ano de Fim")]
+    [Display(Name = "Fim")]
     public int EndYear { get; set; }
 }
