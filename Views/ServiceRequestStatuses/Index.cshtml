@@ -48,8 +48,8 @@
                             <td>@Html.DisplayFor(modelItem => item.DisplayOrder)</td>
                             <td><span class="badge text-bg-@item.Color">@item.Name</span></td>
                             <td>@Html.DisplayFor(modelItem => item.Description)</td>
-                            <td>@Html.DisplayFor(modelItem => item.IsFinal)</td>
-                            <td>@Html.DisplayFor(modelItem => item.RequiresNote)</td>
+                            <td>@(item.IsFinal ? "Yes" : "No")</td>
+                            <td>@(item.RequiresNote ? "Yes" : "No")</td>
                             <td class="text-end text-nowrap">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Status actions">
                                     <a asp-action="Details" asp-route-id="@item.ServiceRequestStatusId" class="btn btn-outline-secondary" title="Details"><i class="bi bi-eye-fill"></i></a>
