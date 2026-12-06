@@ -1,7 +1,8 @@
-@model IEnumerable<ServiceRequestPriority>
+@model QueryOptions<ServiceRequestPriority>
 
 @{
     ViewData["Title"] = "Priorities";
+    var items = Model.Items;
 }
 
 <div class="container py-4">
@@ -26,21 +27,21 @@
         <a asp-action="Create" class="btn btn-primary">New priority</a>
     </header>
 
-    @if (Model != null && Model.Any())
+    @if (items.Any())
     {
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>@Html.DisplayNameFor(model => model.Name)</th>
-                        <th>@Html.DisplayNameFor(model => model.Level)</th>
+                        <th>Name</th>
+                        <th>Level</th>
                         <th>Response days</th>
-                        <th>@Html.DisplayNameFor(model => model.Color)</th>
+                        <th>Color</th>
                         <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in Model)
+                    @foreach (var item in items)
                     {
                         <tr>
                             <td class="fw-semibold">@Html.DisplayFor(modelItem => item.Name)</td>

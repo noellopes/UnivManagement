@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers
 {
@@ -15,18 +16,21 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestPriorities
-        public async Task<IActionResult> Index(string? successMessage = null)
+        public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
         {
             if (successMessage != null)
             {
                 ViewBag.SuccessMessage = successMessage;
             }
 
-            var priorities = _context.ServiceRequestPriorities
+            var query = _context.ServiceRequestPriorities
                 .OrderBy(p => p.Level)
-                .ThenBy(p => p.ServiceRequestPriorityId);
+                .ThenBy(p => p.ServiceRequestPriorityId)
+                .AsQueryable();
 
-            return View(await priorities.ToListAsync());
+            var model = await QueryOptions<ServiceRequestPriority>.CreateAsync(query, page);
+
+            return View(model);
         }
 
         // GET: ServiceRequestPriorities/Details/5
