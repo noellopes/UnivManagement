@@ -22,7 +22,11 @@ namespace UnivManagement.Controllers
                 ViewBag.SuccessMessage = successMessage;
             }
 
-            return View(await _context.ServiceRequestPriorities.ToListAsync());
+            var priorities = _context.ServiceRequestPriorities
+                .OrderBy(p => p.Level)
+                .ThenBy(p => p.ServiceRequestPriorityId);
+
+            return View(await priorities.ToListAsync());
         }
 
         // GET: ServiceRequestPriorities/Details/5
