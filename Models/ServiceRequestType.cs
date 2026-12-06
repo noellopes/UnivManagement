@@ -13,5 +13,8 @@ namespace UnivManagement.Models
 
         [StringLength(500, ErrorMessage = "The {0} cannot exceed {1} characters.")]
         public string? Description { get; set; }
+
+        [Display(Name = "Who can request it")]
+        public RequesterRole AllowedRole { get; set; }
     }
 }
