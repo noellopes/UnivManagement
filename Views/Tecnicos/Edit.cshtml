@@ -49,6 +49,14 @@
                                   class="text-danger small"></span>
                         </div>
 
+                        <div class="mb-3">
+                            <label asp-for="Telefone" class="form-label text-dark">Telefone</label>
+                            <input asp-for="Telefone"
+                                   class="form-control" />
+                            <span asp-validation-for="Telefone"
+                                  class="text-danger small"></span>
+                        </div>
+
                         <div class="mb-4">
                             <label asp-for="DepartamentoId" class="form-label text-dark">Departamento</label>
                             <select asp-for="DepartamentoId"

@@ -1,0 +1,240 @@
+@model UnivManagement.Models.Tecnico
+
+@{
+    ViewData["Title"] = "Detalhes do técnico";
+    var successMessage = TempData["SuccessMessage"] ?? ViewBag.SuccessMessage;
+    var errorMessage = TempData["ErrorMessage"] ?? ViewBag.ErrorMessage;
+}
+
+<div class="container py-4">
+    @if (successMessage != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+            @successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    }
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    }
+
+    <!-- Main Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1" style="color: #174966;">Detalhes do técnico</h1>
+            <p class="text-muted small mb-0">
+                Consultar os dados completos, pareceres emitidos e operações deste técnico.
+            </p>
+        </div>
+        <div class="mt-2 mt-sm-0">
+            <a asp-action="Index"
+               class="btn btn-outline-secondary bg-white text-dark border px-3 py-2"
+               style="border-radius: 6px;">
+                Voltar à lista
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <!-- Dados do Técnico -->
+            <div class="card border-0 shadow-sm bg-white mb-4" style="border-top: 3px solid #e5a93b !important; border-radius: 8px;">
+                <div class="card-body p-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="small text-muted fw-semibold mb-1">Nome</div>
+                            <div class="text-dark fw-semibold">@Html.DisplayFor(model => model.Nome)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="small text-muted fw-semibold mb-1">Departamento</div>
+                            <div class="text-dark">@Html.DisplayFor(model => model.Departamento!.Nome)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="small text-muted fw-semibold mb-1">Email</div>
+                            <div class="text-dark">@Html.DisplayFor(model => model.Email)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="small text-muted fw-semibold mb-1">Telefone</div>
+                            <div class="text-dark">@Html.DisplayFor(model => model.Telefone)</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Edit"
+                           asp-route-id="@Model.TecnicoId"
+                           class="btn text-white px-3 py-2"
+                           style="background-color: #174966; border-color: #174966; border-radius: 6px;">
+                            Editar
+                        </a>
+
+                        <a asp-action="ConsultarCandidaturas"
+                           asp-route-id="@Model.TecnicoId"
+                           class="btn text-white px-3 py-2"
+                           style="background-color: #e5a93b; border-color: #e5a93b; border-radius: 6px;">
+                            Consultar Candidaturas (@Model.Avaliacoes.Count)
+                        </a>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary bg-white text-dark border px-3 py-2"
+                           style="border-radius: 6px;">
+                            Voltar à lista
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Candidaturas Avaliadas por este Técnico -->
+            <div class="card border-0 shadow-sm bg-white mb-4" style="border-top: 3px solid #e5a93b !important; border-radius: 8px;">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3" style="color: #174966;">
+                        Candidaturas Avaliadas (@Model.Avaliacoes.Count)
+                    </h2>
+
+                    @if (!Model.Avaliacoes.Any())
+                    {
+                        <p class="text-muted small mb-0">Este técnico ainda não registou avaliações.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr class="border-bottom">
+                                        <th class="fw-bold text-dark">Candidatura</th>
+                                        <th class="fw-bold text-dark">Data</th>
+                                        <th class="fw-bold text-dark">Resultado</th>
+                                        <th class="fw-bold text-dark">Parecer Técnico</th>
+                                        <th class="fw-bold text-dark">Observações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var av in Model.Avaliacoes.OrderByDescending(a => a.DataAvaliacao))
+                                    {
+                                        var badgeClass = av.Resultado == "Aprovado" ? "bg-success"
+                                                       : av.Resultado == "Rejeitado" ? "bg-danger"
+                                                       : "bg-warning text-dark";
+                                        <tr>
+                                            <td class="fw-semibold text-dark">#@av.CandidaturaBolsaId</td>
+                                            <td class="text-muted small text-nowrap">@av.DataAvaliacao.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td><span class="badge @badgeClass">@av.Resultado</span></td>
+                                            <td class="small text-dark">@av.Parecer</td>
+                                            <td class="small text-muted">@(string.IsNullOrWhiteSpace(av.Observacoes) ? "—" : av.Observacoes)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Operações do Diagrama de Classes -->
+            <div class="card border-0 shadow-sm bg-white mb-4" style="border-top: 3px solid #174966 !important; border-radius: 8px;">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3" style="color: #174966;">Operações do Técnico (Diagrama de Classes)</h2>
+
+                    <!-- 1. Avaliar Candidatura -->
+                    <div class="mb-4 pb-4 border-bottom">
+                        <h3 class="h6 fw-semibold text-dark mb-3">1. Avaliar Candidatura (Emitir Parecer Técnico)</h3>
+                        <form asp-action="AvaliarCandidatura" method="post">
+                            <input type="hidden" name="tecnicoId" value="@Model.TecnicoId" />
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-dark">ID da Candidatura</label>
+                                    <input type="number" name="candidaturaBolsaId" class="form-control" required min="1" placeholder="Ex.: 2001" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-dark">Resultado</label>
+                                    <select name="resultado" class="form-select" required>
+                                        <option value="">-- Selecione o resultado --</option>
+                                        <option value="Aprovado">Aprovado</option>
+                                        <option value="Rejeitado">Rejeitado</option>
+                                        <option value="Em Análise">Em Análise</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small text-dark">Parecer Técnico</label>
+                                    <textarea name="parecer" class="form-control" rows="2" maxlength="2000" required placeholder="Fundamentação do parecer técnico..."></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small text-dark">Observações (opcional)</label>
+                                    <input type="text" name="observacoes" class="form-control" maxlength="1000" placeholder="Observações adicionais..." />
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-sm text-white px-3 py-2" style="background-color: #174966; border-radius: 6px;">
+                                        Registar Parecer
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 2. Validar Documento -->
+                    <div class="mb-4 pb-4 border-bottom">
+                        <h3 class="h6 fw-semibold text-dark mb-3">2. Validar Documento</h3>
+                        <form asp-action="ValidarDocumento" method="post">
+                            <input type="hidden" name="tecnicoId" value="@Model.TecnicoId" />
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <label class="form-label small text-dark">ID do Documento</label>
+                                    <input type="number" name="documentoId" class="form-control" required min="1" placeholder="Ex.: 5010" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-dark">Validação</label>
+                                    <select name="valido" class="form-select">
+                                        <option value="true">Válido</option>
+                                        <option value="false">Inválido</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-dark">Motivo (se inválido)</label>
+                                    <input type="text" name="motivoRejeicao" class="form-control" placeholder="Obrigatório se inválido" />
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-3 py-2" style="border-radius: 6px;">
+                                        Guardar Validação
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 3. Alterar Estado da Candidatura -->
+                    <div>
+                        <h3 class="h6 fw-semibold text-dark mb-3">3. Alterar Estado da Candidatura</h3>
+                        <form asp-action="AlterarEstadoCandidatura" method="post">
+                            <input type="hidden" name="tecnicoId" value="@Model.TecnicoId" />
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-5">
+                                    <label class="form-label small text-dark">ID da Candidatura</label>
+                                    <input type="number" name="candidaturaBolsaId" class="form-control" required min="1" placeholder="Ex.: 1003" />
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small text-dark">Novo Estado</label>
+                                    <select name="novoEstado" class="form-select" required>
+                                        <option value="">-- Selecione o estado --</option>
+                                        <option value="Em Análise">Em Análise</option>
+                                        <option value="Aprovado">Aprovado</option>
+                                        <option value="Rejeitado">Rejeitado</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100 py-2" style="border-radius: 6px;">
+                                        Atualizar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

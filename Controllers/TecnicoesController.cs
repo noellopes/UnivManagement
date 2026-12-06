@@ -6,102 +6,80 @@ using UnivManagement.Models;
 
 namespace UnivManagement.Controllers
 {
-    public class TecnicoesController : Controller
+    public class TecnicosController : Controller
     {
         private readonly UniversityDbContext _context;
 
-        public TecnicoesController(UniversityDbContext context)
+        public TecnicosController(UniversityDbContext context)
         {
             _context = context;
         }
 
-        // GET: Tecnicoes
-        public async Task<IActionResult> Index(string? successMessage = null)
+        // GET: Tecnicos
+        public async Task<IActionResult> Index()
         {
-            if (successMessage != null)
-            {
-                ViewBag.SuccessMessage = successMessage;
-            }
-
-            var tecnicos = _context.Tecnicos.Include(t => t.Departamento);
+            var tecnicos = _context.Tecnicos
+                .Include(t => t.Departamento)
+                .Include(t => t.Avaliacoes);
             return View(await tecnicos.ToListAsync());
         }
 
-        // GET: Tecnicoes/Details/5
-        public async Task<IActionResult> Details(int? id, string? successMessage = null)
+        // GET: Tecnicos/Details/5
+        public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return View("NotFound");
-            }
+            if (id == null) return NotFound();
 
             var tecnico = await _context.Tecnicos
                 .Include(t => t.Departamento)
+                .Include(t => t.Avaliacoes.OrderByDescending(a => a.DataAvaliacao))
                 .FirstOrDefaultAsync(m => m.TecnicoId == id);
 
-            if (tecnico == null)
-            {
-                return View("NotFound");
-            }
-
-            if (successMessage != null)
-            {
-                ViewBag.SuccessMessage = successMessage;
-            }
+            if (tecnico == null) return View("NotFound");
 
             return View(tecnico);
         }
 
-        // GET: Tecnicoes/Create
+        // GET: Tecnicos/Create
         public IActionResult Create()
         {
-            ViewBag.DepartamentoId = new SelectList(_context.Departamentos, "DepartamentoId", "Nome");
+            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome");
             return View();
         }
 
-        // POST: Tecnicoes/Create
+        // POST: Tecnicos/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("TecnicoId,Nome,Email,DepartamentoId")] Tecnico tecnico)
+        public async Task<IActionResult> Create([Bind("TecnicoId,Nome,Email,Telefone,DepartamentoId")] Tecnico tecnico)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(tecnico);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Details), new { id = tecnico.TecnicoId, successMessage = "Técnico criado com sucesso." });
+                TempData["SuccessMessage"] = "Técnico criado com sucesso.";
+                return RedirectToAction(nameof(Index));
             }
-
-            ViewBag.DepartamentoId = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", tecnico.DepartamentoId);
+            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", tecnico.DepartamentoId);
             return View(tecnico);
         }
 
-        // GET: Tecnicoes/Edit/5
+        // GET: Tecnicos/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return View("NotFound");
-            }
+            if (id == null) return NotFound();
 
             var tecnico = await _context.Tecnicos.FindAsync(id);
-            if (tecnico == null)
-            {
-                return View("NotFound");
-            }
+            if (tecnico == null) return View("NotFound");
 
-            ViewBag.DepartamentoId = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", tecnico.DepartamentoId);
+            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", tecnico.DepartamentoId);
             return View(tecnico);
         }
 
-        // POST: Tecnicoes/Edit/5
+        // POST: Tecnicos/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int? id, [Bind("TecnicoId,Nome,Email,DepartamentoId")] Tecnico tecnico)
+        public async Task<IActionResult> Edit(int id, [Bind("TecnicoId,Nome,Email,Telefone,DepartamentoId")] Tecnico tecnico)
         {
-            if (id != tecnico.TecnicoId)
-            {
-                return View("NotFound");
-            }
+            if (id != tecnico.TecnicoId) return NotFound();
 
             if (ModelState.IsValid)
             {
@@ -109,65 +87,156 @@ namespace UnivManagement.Controllers
                 {
                     _context.Update(tecnico);
                     await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Dados do técnico atualizados com sucesso.";
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!TecnicoExists(tecnico.TecnicoId))
-                    {
+                    if (!_context.Tecnicos.Any(e => e.TecnicoId == tecnico.TecnicoId))
                         return View("NotFound");
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    throw;
                 }
-
-                return RedirectToAction(nameof(Details), new { id = tecnico.TecnicoId, successMessage = "Técnico atualizado com sucesso." });
+                return RedirectToAction(nameof(Index));
             }
-
-            ViewBag.DepartamentoId = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", tecnico.DepartamentoId);
+            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", tecnico.DepartamentoId);
             return View(tecnico);
         }
 
-        // GET: Tecnicoes/Delete/5
+        // GET: Tecnicos/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return View("NotFound");
-            }
+            if (id == null) return NotFound();
 
             var tecnico = await _context.Tecnicos
                 .Include(t => t.Departamento)
                 .FirstOrDefaultAsync(m => m.TecnicoId == id);
 
-            if (tecnico == null)
-            {
-                return View("NotFound");
-            }
+            if (tecnico == null) return View("NotFound");
 
             return View(tecnico);
         }
 
-        // POST: Tecnicoes/Delete/5
+        // POST: Tecnicos/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int? id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var tecnico = await _context.Tecnicos.FindAsync(id);
             if (tecnico != null)
             {
                 _context.Tecnicos.Remove(tecnico);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index), new { successMessage = "Técnico eliminado com sucesso." });
+                TempData["SuccessMessage"] = "Técnico eliminado com sucesso.";
             }
-
             return RedirectToAction(nameof(Index));
         }
 
-        private bool TecnicoExists(int? id)
+        // ============================================================
+        // AÇÕES DO DIAGRAMA DE CLASSES DO TÉCNICO DE BOLSAS
+        // ============================================================
+
+        // GET: Tecnicos/ConsultarCandidaturas/5
+        public async Task<IActionResult> ConsultarCandidaturas(int? id)
         {
-            return _context.Tecnicos.Any(e => e.TecnicoId == id);
+            if (id == null) return NotFound();
+
+            var tecnico = await _context.Tecnicos
+                .Include(t => t.Departamento)
+                .Include(t => t.Avaliacoes)
+                .FirstOrDefaultAsync(t => t.TecnicoId == id);
+
+            if (tecnico == null) return View("NotFound");
+
+            var candidaturasAvaliadas = tecnico.ConsultarCandidaturas();
+            ViewBag.TecnicoNome = tecnico.Nome;
+            ViewBag.TecnicoId = tecnico.TecnicoId;
+
+            return View("~/Views/AvaliacaoBolsas/Index.cshtml", candidaturasAvaliadas);
+        }
+
+        // POST: Tecnicos/AvaliarCandidatura
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AvaliarCandidatura(
+            int tecnicoId,
+            int candidaturaBolsaId,
+            string resultado,
+            string parecer,
+            string? observacoes)
+        {
+            var tecnico = await _context.Tecnicos
+                .Include(t => t.Avaliacoes)
+                .FirstOrDefaultAsync(t => t.TecnicoId == tecnicoId);
+
+            if (tecnico == null) return View("NotFound");
+
+            try
+            {
+                var avaliacao = tecnico.AvaliarCandidatura(candidaturaBolsaId, resultado, parecer, observacoes);
+                _context.AvaliacaoBolsas.Add(avaliacao);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = $"Parecer técnico registado com sucesso para a candidatura #{candidaturaBolsaId} ({resultado}).";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Details), new { id = tecnicoId });
+        }
+
+        // POST: Tecnicos/ValidarDocumento
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ValidarDocumento(
+            int tecnicoId,
+            int documentoId,
+            bool valido,
+            string? motivoRejeicao)
+        {
+            var tecnico = await _context.Tecnicos.FindAsync(tecnicoId);
+            if (tecnico == null) return View("NotFound");
+
+            try
+            {
+                tecnico.ValidarDocumento(documentoId, valido, motivoRejeicao);
+                TempData["SuccessMessage"] = valido
+                    ? $"Documento #{documentoId} validado com sucesso."
+                    : $"Documento #{documentoId} marcado como inválido (Motivo: {motivoRejeicao}).";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Details), new { id = tecnicoId });
+        }
+
+        // POST: Tecnicos/AlterarEstadoCandidatura
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AlterarEstadoCandidatura(
+            int tecnicoId,
+            int candidaturaBolsaId,
+            string novoEstado)
+        {
+            var tecnico = await _context.Tecnicos
+                .Include(t => t.Avaliacoes)
+                .FirstOrDefaultAsync(t => t.TecnicoId == tecnicoId);
+
+            if (tecnico == null) return View("NotFound");
+
+            try
+            {
+                tecnico.AlterarEstadoCandidatura(candidaturaBolsaId, novoEstado);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = $"Estado da candidatura #{candidaturaBolsaId} alterado para '{novoEstado}'.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Details), new { id = tecnicoId });
         }
     }
 }
