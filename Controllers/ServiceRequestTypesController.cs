@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers
 {
@@ -15,13 +16,15 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestTypes
-        public async Task<IActionResult> Index(string? msg = null)
+        public async Task<IActionResult> Index(int page = 1, string? msg = null)
         {
             if (msg != null)
             {
                 ViewBag.SuccessMessage = msg;
             }
-            return View(await _context.ServiceRequestTypes.ToListAsync());
+            var types = _context.ServiceRequestTypes.OrderBy(t => t.Name);
+            var queryOptions = await QueryOptions<ServiceRequestType>.CreateAsync(types, page);
+            return View(queryOptions);
         }
 
         // GET: ServiceRequestTypes/Create
@@ -33,7 +36,7 @@ namespace UnivManagement.Controllers
         // POST: ServiceRequestTypes/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Name,Description")] ServiceRequestType serviceRequestType)
+        public async Task<IActionResult> Create([Bind("Name,Description,AllowedRole")] ServiceRequestType serviceRequestType)
         {
             if (await _context.ServiceRequestTypes.AnyAsync(t => t.Name == serviceRequestType.Name))
             {
@@ -93,7 +96,7 @@ namespace UnivManagement.Controllers
         // POST: ServiceRequestTypes/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ServiceRequestTypeId,Name,Description")] ServiceRequestType serviceRequestType)
+        public async Task<IActionResult> Edit(int id, [Bind("ServiceRequestTypeId,Name,Description,AllowedRole")] ServiceRequestType serviceRequestType)
         {
             if (id != serviceRequestType.ServiceRequestTypeId)
             {
