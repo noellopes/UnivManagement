@@ -29,13 +29,16 @@
 
                             <!-- Responsável -->
                             <div class="col-md-6">
-                                <label asp-for="Responsavel"
-                                       class="form-label fw-semibold">
-                                </label>
-                                <input asp-for="Responsavel"
-                                       class="form-control"
-                                       placeholder="Nome do responsável" />
-                                <span asp-validation-for="Responsavel"
+                                <label asp-for="StudentId"
+                                       class="form-label fw-semibold"></label>
+
+                                <select asp-for="StudentId"
+                                        class="form-select"
+                                        asp-items="ViewBag.StudentId">
+                                    <option value="">-- Selecione o responsável --</option>
+                                </select>
+
+                                <span asp-validation-for="StudentId"
                                       class="text-danger small"></span>
                             </div>
 
@@ -87,8 +90,6 @@
                                 <span asp-validation-for="DataFim"
                                       class="text-danger small"></span>
                             </div>
-
-                            
 
                         </div>
 

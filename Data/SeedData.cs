@@ -29,11 +29,18 @@ namespace UnivManagement.Data
         {
             if (db.Reserva.Any()) return;
 
+            PopulateStudents(db);
+
+            var students = db.Student.ToDictionary(
+                s => s.Name, s => s.StudentId);
+
+            if (students.Count == 0) return;
+
             var reservas = new List<ReservaSala>
     {
         new ReservaSala
         {
-            Responsavel = "João Silva",
+            StudentId = students["Ana Silva"],
             Motivo = "Reunião de docentes",
             DataInicio = new DateTime(2026, 12, 1, 9, 0, 0),
             DataFim = new DateTime(2026, 12, 1, 11, 0, 0),
@@ -42,7 +49,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Maria Santos",
+            StudentId = students["Bruno Costa"],
             Motivo = "Apresentação de projeto",
             DataInicio = new DateTime(2026, 12, 1, 11, 0, 0),
             DataFim = new DateTime(2026, 12, 1, 12, 30, 0),
@@ -51,7 +58,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Pedro Costa",
+            StudentId = students["Carla Mendes"],
             Motivo = "Aula de substituição",
             DataInicio = new DateTime(2026, 12, 2, 10, 0, 0),
             DataFim = new DateTime(2026, 12, 2, 12, 0, 0),
@@ -60,7 +67,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Ana Rodrigues",
+            StudentId = students["David Johnson"],
             Motivo = "Workshop de programação",
             DataInicio = new DateTime(2026, 12, 2, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 2, 16, 0, 0),
@@ -69,7 +76,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Miguel Ferreira",
+            StudentId = students["Eva Rodrigues"],
             Motivo = "Reunião de curso",
             DataInicio = new DateTime(2026, 12, 3, 9, 0, 0),
             DataFim = new DateTime(2026, 12, 3, 10, 0, 0),
@@ -78,7 +85,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Beatriz Almeida",
+            StudentId = students["Pedro Silva"],
             Motivo = "Sessão de estudo",
             DataInicio = new DateTime(2026, 12, 3, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 3, 16, 0, 0),
@@ -87,7 +94,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Ricardo Gomes",
+            StudentId = students["João Pereira"],
             Motivo = "Formação em cibersegurança",
             DataInicio = new DateTime(2026, 12, 4, 10, 0, 0),
             DataFim = new DateTime(2026, 12, 4, 12, 0, 0),
@@ -96,7 +103,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Inês Martins",
+            StudentId = students["Maria Santos"],
             Motivo = "Reunião de estudantes",
             DataInicio = new DateTime(2026, 12, 4, 15, 0, 0),
             DataFim = new DateTime(2026, 12, 4, 17, 0, 0),
@@ -105,7 +112,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Tiago Lopes",
+            StudentId = students["Miguel Ferreira"],
             Motivo = "Defesa de projeto",
             DataInicio = new DateTime(2026, 12, 7, 9, 0, 0),
             DataFim = new DateTime(2026, 12, 7, 11, 0, 0),
@@ -114,7 +121,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Carolina Ribeiro",
+            StudentId = students["Sofia Oliveira"],
             Motivo = "Aula prática",
             DataInicio = new DateTime(2026, 12, 7, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 7, 16, 0, 0),
@@ -123,7 +130,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "André Sousa",
+            StudentId = students["Tiago Almeida"],
             Motivo = "Palestra de inteligência artificial",
             DataInicio = new DateTime(2026, 12, 8, 10, 0, 0),
             DataFim = new DateTime(2026, 12, 8, 12, 0, 0),
@@ -132,7 +139,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Sofia Pereira",
+            StudentId = students["Beatriz Costa"],
             Motivo = "Orientação de estágio",
             DataInicio = new DateTime(2026, 12, 9, 11, 0, 0),
             DataFim = new DateTime(2026, 12, 9, 12, 0, 0),
@@ -141,7 +148,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Diogo Fernandes",
+            StudentId = students["Ricardo Rodrigues"],
             Motivo = "Reunião de investigação",
             DataInicio = new DateTime(2026, 12, 9, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 9, 16, 0, 0),
@@ -150,7 +157,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Mariana Rocha",
+            StudentId = students["Inês Martins"],
             Motivo = "Apresentação de trabalhos",
             DataInicio = new DateTime(2026, 12, 10, 9, 0, 0),
             DataFim = new DateTime(2026, 12, 10, 11, 0, 0),
@@ -159,7 +166,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Bruno Oliveira",
+            StudentId = students["André Sousa"],
             Motivo = "Formação de docentes",
             DataInicio = new DateTime(2026, 12, 10, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 10, 16, 0, 0),
@@ -168,7 +175,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Laura Mendes",
+            StudentId = students["Mariana Fernandes"],
             Motivo = "Preparação de exame",
             DataInicio = new DateTime(2026, 12, 11, 10, 0, 0),
             DataFim = new DateTime(2026, 12, 11, 12, 0, 0),
@@ -177,7 +184,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Francisco Nunes",
+            StudentId = students["Filipe Gonçalves"],
             Motivo = "Reunião do núcleo de estudantes",
             DataInicio = new DateTime(2026, 12, 11, 15, 0, 0),
             DataFim = new DateTime(2026, 12, 11, 17, 0, 0),
@@ -186,7 +193,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Marta Correia",
+            StudentId = students["Catarina Gomes"],
             Motivo = "Seminário académico",
             DataInicio = new DateTime(2026, 12, 14, 9, 0, 0),
             DataFim = new DateTime(2026, 12, 14, 12, 0, 0),
@@ -195,7 +202,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Rui Carvalho",
+            StudentId = students["Rui Lopes"],
             Motivo = "Workshop de redes",
             DataInicio = new DateTime(2026, 12, 14, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 14, 16, 0, 0),
@@ -204,7 +211,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Catarina Pinto",
+            StudentId = students["Joana Marques"],
             Motivo = "Sessão de tutoria",
             DataInicio = new DateTime(2026, 12, 15, 10, 0, 0),
             DataFim = new DateTime(2026, 12, 15, 11, 0, 0),
@@ -213,7 +220,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Luís Teixeira",
+            StudentId = students["Nuno Alves"],
             Motivo = "Jornadas de Engenharia Informática",
             DataInicio = new DateTime(2026, 12, 15, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 15, 18, 0, 0),
@@ -222,7 +229,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Sara Monteiro",
+            StudentId = students["Rita Ribeiro"],
             Motivo = "Reunião pedagógica",
             DataInicio = new DateTime(2026, 12, 16, 9, 0, 0),
             DataFim = new DateTime(2026, 12, 16, 11, 0, 0),
@@ -231,7 +238,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Daniel Marques",
+            StudentId = students["Diogo Pinto"],
             Motivo = "Demonstração de software",
             DataInicio = new DateTime(2026, 12, 16, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 16, 16, 0, 0),
@@ -240,7 +247,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Patrícia Dias",
+            StudentId = students["Teresa Carvalho"],
             Motivo = "Apresentação de estágio",
             DataInicio = new DateTime(2026, 12, 17, 10, 0, 0),
             DataFim = new DateTime(2026, 12, 17, 12, 0, 0),
@@ -249,7 +256,7 @@ namespace UnivManagement.Data
         },
         new ReservaSala
         {
-            Responsavel = "Gonçalo Reis",
+            StudentId = students["Pedro Teixeira"],
             Motivo = "Reunião de planeamento",
             DataInicio = new DateTime(2026, 12, 17, 14, 0, 0),
             DataFim = new DateTime(2026, 12, 17, 16, 0, 0),

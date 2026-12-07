@@ -62,7 +62,7 @@
                     <thead class="table-light">
                         <tr>
                             <th class="py-3">
-                                @Html.DisplayNameFor(model => reservas.First().Responsavel)
+                                @Html.DisplayNameFor(model => reservas.First().StudentId)
                             </th>
 
                             <th class="py-3">
@@ -98,7 +98,7 @@
 
                                 <!-- Responsável -->
                                 <td class="fw-semibold">
-                                    @Html.DisplayFor(model => item.Responsavel)
+                                    @Html.DisplayFor(model => item.Student!.Name)
                                 </td>
 
                                 <!-- Motivo -->
@@ -183,6 +183,7 @@
             @if (!reservas.Any())
             {
                 <div class="text-center py-5">
+
                     <div class="fs-1 mb-3">📭</div>
 
                     <h5 class="fw-semibold">
@@ -197,6 +198,7 @@
                        class="btn btn-primary px-4">
                         + Criar Reserva
                     </a>
+
                 </div>
             }
 
