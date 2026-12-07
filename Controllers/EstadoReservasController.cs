@@ -1,0 +1,148 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using UnivManagement.Data;
+using UnivManagement.Models;
+
+namespace UnivManagement.Controllers
+{
+    public class EstadoReservasController : Controller
+    {
+        private readonly UniversityDbContext _context;
+
+        public EstadoReservasController(UniversityDbContext context)
+        {
+            _context = context;
+        }
+
+        // GET: EstadoReservas
+        public async Task<IActionResult> Index()
+        {
+            return View(await _context.EstadoReserva.ToListAsync());
+        }
+
+        // GET: EstadoReservas/Details/5
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var estadoReserva = await _context.EstadoReserva
+                .FirstOrDefaultAsync(m => m.EstadoReservaId == id);
+            if (estadoReserva == null)
+            {
+                return NotFound();
+            }
+
+            return View(estadoReserva);
+        }
+
+        // GET: EstadoReservas/Create
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: EstadoReservas/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("EstadoReservaId,Nome")] EstadoReserva estadoReserva)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Add(estadoReserva);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            return View(estadoReserva);
+        }
+
+        // GET: EstadoReservas/Edit/5
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var estadoReserva = await _context.EstadoReserva.FindAsync(id);
+            if (estadoReserva == null)
+            {
+                return NotFound();
+            }
+            return View(estadoReserva);
+        }
+
+        // POST: EstadoReservas/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("EstadoReservaId,Nome")] EstadoReserva estadoReserva)
+        {
+            if (id != estadoReserva.EstadoReservaId)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.Update(estadoReserva);
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!EstadoReservaExists(estadoReserva.EstadoReservaId))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+                return RedirectToAction(nameof(Index));
+            }
+            return View(estadoReserva);
+        }
+
+        // GET: EstadoReservas/Delete/5
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var estadoReserva = await _context.EstadoReserva
+                .FirstOrDefaultAsync(m => m.EstadoReservaId == id);
+            if (estadoReserva == null)
+            {
+                return NotFound();
+            }
+
+            return View(estadoReserva);
+        }
+
+        // POST: EstadoReservas/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var estadoReserva = await _context.EstadoReserva.FindAsync(id);
+            if (estadoReserva != null)
+            {
+                _context.EstadoReserva.Remove(estadoReserva);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private bool EstadoReservaExists(int id)
+        {
+            return _context.EstadoReserva.Any(e => e.EstadoReservaId == id);
+        }
+    }
+}
