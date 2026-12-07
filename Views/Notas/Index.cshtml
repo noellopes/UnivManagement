@@ -51,36 +51,48 @@ else
         <a asp-action="Index" class="btn btn-secondary">Voltar às UCs</a>
     </p>
 
-    @if (!Model.Any())
+    @if (ViewBag.Grupos == null || ViewBag.Grupos.Count == 0)
     {
         <p>Ainda não há notas lançadas nesta UC.</p>
     }
     else
     {
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Tipo de avaliação</th>
-                    <th>Aluno</th>
-                    <th>Nota</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@ViewBag.TiposAvaliacao[item.NotaId]</td>
-                        <td>@ViewBag.NomesAlunos[item.NotaId]</td>
-                        <td>@Html.DisplayFor(modelItem => item.Valor)</td>
-                        <td>
-                            <a asp-action="Edit" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-warning">Editar</a>
-                            <a asp-action="Details" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-info">Detalhes</a>
-                            <a asp-action="Delete" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-danger">Apagar</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        @foreach (GrupoNotas grupo in ViewBag.Grupos)
+        {
+            <h2>@grupo.Titulo</h2>
+
+            @if (grupo.Notas == null || grupo.Notas.Count == 0)
+            {
+                <p>Ainda não há notas nesta época.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tipo de avaliação</th>
+                            <th>Aluno</th>
+                            <th>Nota</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in grupo.Notas)
+                        {
+                            <tr>
+                                <td>@ViewBag.TiposAvaliacao[item.NotaId]</td>
+                                <td>@ViewBag.NomesAlunos[item.NotaId]</td>
+                                <td>@Html.DisplayFor(modelItem => item.Valor)</td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-warning">Editar</a>
+                                    <a asp-action="Details" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-info">Detalhes</a>
+                                    <a asp-action="Delete" asp-route-id="@item.NotaId" asp-route-ucId="@ViewBag.UcId" class="btn btn-sm btn-danger">Apagar</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
     }
 }

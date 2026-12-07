@@ -53,25 +53,66 @@ public class NotasController : Controller
             n => n.NotaId,
             n => TipoDaAvaliacao(n.AvaliacaoUCId));
 
+        var epocaIds = _context.AvaliacoesUC
+            .Where(a => a.UcId == ucId)
+            .OrderBy(a => a.Data)
+            .Select(a => a.AvaliacaoUCId)
+            .ToList();
+
+        var grupos = new List<GrupoNotas>();
+
+        foreach (var epocaId in epocaIds)
+        {
+            grupos.Add(new GrupoNotas
+            {
+                Titulo = TipoDaAvaliacao(epocaId),
+                Notas = notas.Where(n => n.AvaliacaoUCId == epocaId).ToList()
+            });
+        }
+
+        ViewBag.Grupos = grupos;
+
         return View(notas);
     }
 
     // GET: Notas/IndexAluno
-    public async Task<IActionResult> IndexAluno()
+    public async Task<IActionResult> IndexAluno(int? ucId)
     {
+        if (ucId == null || ucId == 0)
+        {
+            ViewBag.UcId = 0;
+            ViewBag.ListaUcs = ListaDasUcs();
+            return View(new List<Nota>());
+        }
+
+        if (!UcExiste(ucId.Value))
+        {
+            return RedirectToAction(nameof(IndexAluno));
+        }
+
+        var avaliacoesDaUc = _context.AvaliacoesUC
+            .Where(a => a.UcId == ucId)
+            .Select(a => a.AvaliacaoUCId)
+            .ToList();
+
+        var inscricoesDaUc = _context.InscrUC
+            .Where(i => i.UcId == ucId)
+            .Select(i => i.InscrUCId)
+            .ToList();
+
         var notas = await _context.Notas
             .Include(n => n.InscrUC)
+            .Where(n => avaliacoesDaUc.Contains(n.AvaliacaoUCId) || inscricoesDaUc.Contains(n.InscrUcId))
             .ToListAsync();
 
+        ViewBag.UcId = ucId.Value;
+        ViewBag.NomeUc = NomeDaUc(ucId.Value);
         ViewBag.NomesAlunos = notas.ToDictionary(
             n => n.NotaId,
             n => NomeDoAluno(n.InscrUC));
         ViewBag.TiposAvaliacao = notas.ToDictionary(
             n => n.NotaId,
             n => TipoDaAvaliacao(n.AvaliacaoUCId));
-        ViewBag.NomesUcs = notas.ToDictionary(
-            n => n.NotaId,
-            n => NomeDaUcDaNota(n));
 
         return View(notas);
     }
@@ -528,4 +569,10 @@ public class OpcaoNota
 {
     public int Id { get; set; }
     public string Texto { get; set; } = "";
+}
+
+public class GrupoNotas
+{
+    public string Titulo { get; set; } = "";
+    public List<Nota> Notas { get; set; } = new List<Nota>();
 }
