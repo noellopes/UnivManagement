@@ -24,26 +24,6 @@ namespace UnivManagement.Controllers
             return View(criterios);
         }
 
-        // GET: CriterioAvaliacao/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var criterioAvaliacao = await _context.CriterioAvaliacao
-                .Include(c => c.UC)
-                .FirstOrDefaultAsync(m => m.CriterioAvaliacaoId == id);
-
-            if (criterioAvaliacao == null)
-            {
-                return NotFound();
-            }
-
-            return View(criterioAvaliacao);
-        }
-
         // GET: CriterioAvaliacao/Create
         public IActionResult Create()
         {
@@ -54,10 +34,10 @@ namespace UnivManagement.Controllers
         // POST: CriterioAvaliacao/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("CriterioAvaliacaoId,UcId,PesoTrab")] CriterioAvaliacao criterioAvaliacao)
+        public async Task<IActionResult> Create([Bind("CriterioAvaliacaoId,UcId,PesoAvaliacaoContinua,PesoExame,PesoExameRecurso,PesoExameEpocaEspecial")] CriterioAvaliacao criterioAvaliacao)
         {
             bool jaExisteCriterioParaUc = await _context.CriterioAvaliacao
-        .AnyAsync(c => c.UcId == criterioAvaliacao.UcId);
+                .AnyAsync(c => c.UcId == criterioAvaliacao.UcId);
 
             if (jaExisteCriterioParaUc)
             {
@@ -96,7 +76,7 @@ namespace UnivManagement.Controllers
         // POST: CriterioAvaliacao/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("CriterioAvaliacaoId,UcId,PesoTrab")] CriterioAvaliacao criterioAvaliacao)
+        public async Task<IActionResult> Edit(int id, [Bind("CriterioAvaliacaoId,UcId,PesoAvaliacaoContinua,PesoExame,PesoExameRecurso,PesoExameEpocaEspecial")] CriterioAvaliacao criterioAvaliacao)
         {
             if (id != criterioAvaliacao.CriterioAvaliacaoId)
             {

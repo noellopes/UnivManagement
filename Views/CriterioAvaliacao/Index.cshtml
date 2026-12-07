@@ -1,7 +1,7 @@
 @model IEnumerable<UnivManagement.Models.CriterioAvaliacao>
 
 @{
-    ViewData["Title"] = "Critérios de Avaliação";
+    ViewData["Title"] = "Critérios de Avaliação (Docente)";
 }
 
 <h1>Critérios de Avaliação</h1>
@@ -10,40 +10,58 @@
     <a asp-action="Create" class="btn btn-primary">Novo Critério</a>
 </p>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.UcId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UC)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PesoTrab)
-            </th>
-            <th>Ações</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
+@if (!Model.Any())
+{
+    <p>Ainda não existem critérios de avaliação registados.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
             <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.UcId)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.UC.Name)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.PesoTrab)
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.CriterioAvaliacaoId">Editar</a> |
-                    <a asp-action="Details" asp-route-id="@item.CriterioAvaliacaoId">Detalhes</a> |
-                    <a asp-action="Delete" asp-route-id="@item.CriterioAvaliacaoId">Eliminar</a>
-                </td>
+                <th>
+                    Unidade Curricular
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.PesoAvaliacaoContinua)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.PesoExame)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.PesoExameRecurso)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.PesoExameEpocaEspecial)
+                </th>
+                <th>Ações</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @item.UC?.Name
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PesoAvaliacaoContinua)%
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PesoExame)%
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PesoExameRecurso)%
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PesoExameEpocaEspecial)%
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.CriterioAvaliacaoId" class="btn btn-sm btn-warning">Editar</a> |
+                        <a asp-action="Delete" asp-route-id="@item.CriterioAvaliacaoId" class="btn btn-sm btn-danger">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -5,15 +5,14 @@
 
     var valoresPeso = new List<string>
     {
-        "0,10", "0,15", "0,20", "0,25", "0,30",
-        "0,35", "0,40", "0,45", "0,50", "0,55",
-        "0,60", "0,65", "0,70", "0,75", "0,80"
+        "0", "5", "10", "15", "20", "25", "30", "35", "40", "45",
+        "50", "55", "60", "65", "70", "75", "80", "85", "90", "95", "100"
     };
 
     var listaPesos = new List<SelectListItem>();
     foreach (var valor in valoresPeso)
     {
-        listaPesos.Add(new SelectListItem { Text = valor, Value = valor });
+        listaPesos.Add(new SelectListItem { Text = valor + "%", Value = valor });
     }
 }
 
@@ -22,28 +21,54 @@
 <h4>Critério de Avaliação</h4>
 <hr />
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-5">
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="CriterioAvaliacaoId" />
 
             <div class="form-group mb-3">
                 <label asp-for="UcId" class="control-label">Unidade Curricular</label>
-                <select asp-for="UcId" class="form-control" asp-items="ViewBag.UcId"></select>
+                <select asp-for="UcId" class="form-select" asp-items="ViewBag.UcId">
+                    <option value="">-- Selecione uma UC --</option>
+                </select>
                 <span asp-validation-for="UcId" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="PesoTrab" class="control-label">Peso do Trabalho</label>
-                <select asp-for="PesoTrab" class="form-control" asp-items="listaPesos">
+                <label asp-for="PesoAvaliacaoContinua" class="control-label"></label>
+                <select asp-for="PesoAvaliacaoContinua" class="form-select" asp-items="listaPesos">
                     <option value="">-- Selecione o peso --</option>
                 </select>
-                <span asp-validation-for="PesoTrab" class="text-danger"></span>
+                <span asp-validation-for="PesoAvaliacaoContinua" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PesoExame" class="control-label"></label>
+                <select asp-for="PesoExame" class="form-select" asp-items="listaPesos">
+                    <option value="">-- Selecione o peso --</option>
+                </select>
+                <span asp-validation-for="PesoExame" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PesoExameRecurso" class="control-label"></label>
+                <select asp-for="PesoExameRecurso" class="form-select" asp-items="listaPesos">
+                    <option value="">-- Selecione o peso --</option>
+                </select>
+                <span asp-validation-for="PesoExameRecurso" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-4">
+                <label asp-for="PesoExameEpocaEspecial" class="control-label"></label>
+                <select asp-for="PesoExameEpocaEspecial" class="form-select" asp-items="listaPesos">
+                    <option value="">-- Selecione o peso --</option>
+                </select>
+                <span asp-validation-for="PesoExameEpocaEspecial" class="text-danger"></span>
             </div>
 
             <div class="form-group">
                 <input type="submit" value="Guardar" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary ms-2">Voltar à Lista</a>
+                <a asp-action="IndexDocente" class="btn btn-secondary ms-2">Voltar à Lista</a>
             </div>
         </form>
     </div>
