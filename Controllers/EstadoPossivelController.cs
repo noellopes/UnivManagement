@@ -19,7 +19,7 @@ public class EstadoPossivelController : Controller
         ViewBag.SuccessMessage = successMessage;
         ViewBag.SuccessType = successType;
 
-        var estados = _context.EstadoPossivel.OrderBy(e => e.NomeEstado);
+        var estados = _context.EstadoPossivel.OrderBy(e => e.Ordem);
         var queryOptions = await QueryOptions<EstadoPossivel>.CreateAsync(estados, page);
 
         return View(queryOptions);
@@ -55,11 +55,17 @@ public class EstadoPossivelController : Controller
     // POST: EstadoPossivel/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("EstadoPossivelId,NomeEstado,Descricao")] EstadoPossivel estadopossivel)
+    public async Task<IActionResult> Create([Bind("EstadoPossivelId,Ordem,NomeEstado,Descricao")] EstadoPossivel estadopossivel)
     {
         if (_context.EstadoPossivel.Any(e => e.NomeEstado == estadopossivel.NomeEstado))
         {
             ViewBag.Erro = "Já existe um estado com este nome.";
+            return View(estadopossivel);
+        }
+
+        if (_context.EstadoPossivel.Any(e => e.Ordem == estadopossivel.Ordem))
+        {
+            ViewBag.Erro = "Já existe um estado com esta ordem.";
             return View(estadopossivel);
         }
 
@@ -96,7 +102,7 @@ public class EstadoPossivelController : Controller
     // POST: EstadoPossivel/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("EstadoPossivelId,NomeEstado,Descricao")] EstadoPossivel estadopossivel)
+    public async Task<IActionResult> Edit(int id, [Bind("EstadoPossivelId,Ordem,NomeEstado,Descricao")] EstadoPossivel estadopossivel)
     {
         if (id != estadopossivel.EstadoPossivelId)
         {
@@ -107,6 +113,13 @@ public class EstadoPossivelController : Controller
                                           && e.EstadoPossivelId != estadopossivel.EstadoPossivelId))
         {
             ViewBag.Erro = "Já existe um estado com este nome.";
+            return View(estadopossivel);
+        }
+
+        if (_context.EstadoPossivel.Any(e => e.Ordem == estadopossivel.Ordem
+                                          && e.EstadoPossivelId != estadopossivel.EstadoPossivelId))
+        {
+            ViewBag.Erro = "Já existe um estado com esta ordem.";
             return View(estadopossivel);
         }
 

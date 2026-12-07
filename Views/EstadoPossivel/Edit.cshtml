@@ -27,6 +27,13 @@
                     <input type="hidden" asp-for="EstadoPossivelId" />
 
                     <div class="mb-3">
+                        <label asp-for="Ordem" class="form-label">Ordem</label>
+                        <input asp-for="Ordem" type="number" min="1" class="form-control" />
+                        <div class="form-text">Número da posição deste estado no percurso da candidatura (não pode repetir).</div>
+                        <span asp-validation-for="Ordem" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
                         <label asp-for="NomeEstado" class="form-label">Nome do estado</label>
                         <input asp-for="NomeEstado" class="form-control" />
                         <span asp-validation-for="NomeEstado" class="text-danger small"></span>

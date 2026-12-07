@@ -7,7 +7,7 @@
 <div class="d-flex justify-content-between align-items-start mb-3">
     <div>
         <h1 style="color: #1d4e6b;">Estados possíveis</h1>
-        <p class="text-muted mb-0">Gerir os estados por onde uma candidatura pode passar.</p>
+        <p class="text-muted mb-0">Gerir os estados por onde uma candidatura passa, pela ordem indicada.</p>
     </div>
     <a asp-action="Create" class="btn btn-success">
         + Adicionar estado
@@ -27,6 +27,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
+                    <th scope="col">Ordem</th>
                     <th scope="col">Nome do estado</th>
                     <th scope="col">Descrição</th>
                     <th scope="col" class="text-end">Ações</th>
@@ -36,12 +37,13 @@
                 @if (!Model.Items.Any())
                 {
                     <tr>
-                        <td colspan="3" class="text-center text-muted">Não existem estados possíveis.</td>
+                        <td colspan="4" class="text-center text-muted">Não existem estados possíveis.</td>
                     </tr>
                 }
                 @foreach (var item in Model.Items)
                 {
                     <tr>
+                        <td class="fw-semibold">@item.Ordem</td>
                         <td class="fw-semibold">@item.NomeEstado</td>
                         <td class="text-muted">@item.Descricao</td>
                         <td class="text-end text-nowrap">
