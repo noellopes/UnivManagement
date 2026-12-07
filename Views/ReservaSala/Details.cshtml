@@ -11,6 +11,7 @@
             @if (ViewBag.SuccessMessage != null)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
+
                     <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
 
                     @ViewBag.SuccessMessage
@@ -20,6 +21,7 @@
                             data-bs-dismiss="alert"
                             aria-label="Fechar">
                     </button>
+
                 </div>
             }
 
@@ -45,10 +47,11 @@
                         <!-- Responsável -->
                         <div class="col-md-6">
                             <label class="form-label fw-semibold text-muted">
-                                @Html.DisplayNameFor(model => model.Responsavel)
+                                @Html.DisplayNameFor(model => model.StudentId)
                             </label>
+
                             <div class="form-control bg-light">
-                                @Html.DisplayFor(model => model.Responsavel)
+                                @Html.DisplayFor(model => model.Student!.Name)
                             </div>
                         </div>
 
@@ -57,6 +60,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.SalaFk)
                             </label>
+
                             <div class="form-control bg-light">
                                 @Html.DisplayFor(model => model.SalaFk)
                             </div>
@@ -67,6 +71,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.Motivo)
                             </label>
+
                             <div class="form-control bg-light"
                                  style="min-height: 70px; white-space: pre-wrap;">
                                 @Html.DisplayFor(model => model.Motivo)
@@ -78,6 +83,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.DataInicio)
                             </label>
+
                             <div class="form-control bg-light">
                                 @Html.DisplayFor(model => model.DataInicio)
                             </div>
@@ -88,6 +94,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.DataFim)
                             </label>
+
                             <div class="form-control bg-light">
                                 @Html.DisplayFor(model => model.DataFim)
                             </div>
@@ -98,6 +105,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.Estado)
                             </label>
+
                             <div>
                                 <span class="badge bg-secondary fs-6 px-3 py-2">
                                     @Html.DisplayFor(model => model.Estado)
@@ -118,7 +126,7 @@
                         </a>
 
                         <a asp-action="Edit"
-                           asp-route-ReservaSalaId="@Model?.ReservaSalaId"
+                           asp-route-id="@Model?.ReservaSalaId"
                            class="btn btn-primary px-4">
                             ✏️ Editar Reserva
                         </a>

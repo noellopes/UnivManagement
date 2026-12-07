@@ -1,5 +1,5 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using UnivManagement.Models.AcademicManagement;
 
 namespace UnivManagement.Models
 {
@@ -7,10 +7,10 @@ namespace UnivManagement.Models
     {
         public int ReservaSalaId { get; set; }
 
-        [Required(ErrorMessage = "Por favor, insira o {0}.")]
-        [StringLength(200, ErrorMessage = "O campo {0} não pode exceder {1} carateres.")]
         [Display(Name = "Responsável")]
-        public required string Responsavel { get; set; }
+        public int StudentId { get; set; }
+
+        public Student? Student { get; set; }
 
         [Required(ErrorMessage = "Por favor, insira o {0}.")]
         [StringLength(300, ErrorMessage = "O campo {0} não pode exceder {1} carateres.")]
