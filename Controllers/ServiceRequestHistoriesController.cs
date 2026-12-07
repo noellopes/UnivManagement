@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers {
+    // The history is a log: entries can be listed, read and added (notes), but never edited or deleted
     public class ServiceRequestHistoriesController : Controller
     {
         private readonly UniversityDbContext _context;
@@ -15,23 +16,41 @@ namespace UnivManagement.Controllers {
         }
 
         // GET: ServiceRequestHistories
-        public async Task<IActionResult> Index(string? msg = null)
+        // GET: ServiceRequestHistories?requestId=5 (only the history of one request)
+        public async Task<IActionResult> Index(int? requestId, int page = 1, string? msg = null)
         {
             if (msg != null)
             {
                 ViewBag.SuccessMessage = msg;
             }
 
-            var histories = _context.ServiceRequestHistories
+            IQueryable<ServiceRequestHistory> histories = _context.ServiceRequestHistories
                 .Include(h => h.ServiceRequest)
                 .Include(h => h.OldStatus)
                 .Include(h => h.NewStatus);
 
-            return View(await histories.ToListAsync());
+            if (requestId != null)
+            {
+                var request = await _context.ServiceRequests.FindAsync(requestId);
+                if (request == null)
+                {
+                    return NotFound();
+                }
+
+                ViewBag.RequestId = request.ServiceRequestId;
+                ViewBag.RequestTitle = request.Title;
+                histories = histories.Where(h => h.ServiceRequestId == requestId);
+            }
+
+            var queryOptions = await QueryOptions<ServiceRequestHistory>.CreateAsync(
+                histories.OrderByDescending(h => h.ChangedAt).ThenByDescending(h => h.ServiceRequestHistoryId),
+                page);
+
+            return View(queryOptions);
         }
 
         // GET: ServiceRequestHistories/Details/5
-        public async Task<IActionResult> Details(int? id, string? msg = null)
+        public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
             {
@@ -49,146 +68,63 @@ namespace UnivManagement.Controllers {
                 return View("NotFound");
             }
 
-            if (msg != null)
-            {
-                ViewBag.SuccessMessage = msg;
-            }
-
             return View(serviceRequestHistory);
         }
 
-        // GET: ServiceRequestHistories/Create
-        public async Task<IActionResult> Create()
+        // GET: ServiceRequestHistories/Create?requestId=5
+        public async Task<IActionResult> Create(int? requestId)
         {
-            await LoadListsAsync();
-            return View();
+            if (requestId == null)
+            {
+                return NotFound();
+            }
+
+            var request = await _context.ServiceRequests.FindAsync(requestId);
+            if (request == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.RequestTitle = request.Title;
+            return View(new ServiceRequestHistory
+            {
+                ServiceRequestId = request.ServiceRequestId,
+                Action = "Note added",
+                Author = string.Empty
+            });
         }
 
         // POST: ServiceRequestHistories/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ServiceRequestId,OldStatusId,NewStatusId,Action,Note")] ServiceRequestHistory serviceRequestHistory)
+        public async Task<IActionResult> Create([Bind("ServiceRequestId,Author,Note")] ServiceRequestHistory serviceRequestHistory)
         {
+            // The user does not type the action: everything created here is a note
+            serviceRequestHistory.Action = "Note added";
+            ModelState.Remove(nameof(ServiceRequestHistory.Action));
+
+            if (string.IsNullOrWhiteSpace(serviceRequestHistory.Note))
+            {
+                ModelState.AddModelError(nameof(ServiceRequestHistory.Note), "The note is required.");
+            }
+
+            var request = await _context.ServiceRequests.FindAsync(serviceRequestHistory.ServiceRequestId);
+            if (request == null)
+            {
+                return NotFound();
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Add(serviceRequestHistory);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(
-                    nameof(Details),
-                    new { id = serviceRequestHistory.ServiceRequestHistoryId, msg = "History entry created successfully." });
+                    nameof(Index),
+                    new { requestId = request.ServiceRequestId, msg = "Note added successfully." });
             }
-            await LoadListsAsync();
+
+            ViewBag.RequestTitle = request.Title;
             return View(serviceRequestHistory);
-        }
-
-        // GET: ServiceRequestHistories/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var serviceRequestHistory = await _context.ServiceRequestHistories.FindAsync(id);
-            if (serviceRequestHistory == null)
-            {
-                return View("NotFound");
-            }
-            await LoadListsAsync();
-            return View(serviceRequestHistory);
-        }
-
-        // POST: ServiceRequestHistories/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int? id, [Bind("ServiceRequestHistoryId,ServiceRequestId,OldStatusId,NewStatusId,Action,Note")] ServiceRequestHistory serviceRequestHistory)
-        {
-            if (id != serviceRequestHistory.ServiceRequestHistoryId)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(serviceRequestHistory);
-                    _context.Entry(serviceRequestHistory).Property(h => h.ChangedAt).IsModified = false;
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ServiceRequestHistoryExists(serviceRequestHistory.ServiceRequestHistoryId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(
-                    nameof(Details),
-                    new { id = serviceRequestHistory.ServiceRequestHistoryId, msg = "History entry edited successfully." });
-            }
-            await LoadListsAsync();
-            return View(serviceRequestHistory);
-        }
-
-        // GET: ServiceRequestHistories/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var serviceRequestHistory = await _context.ServiceRequestHistories
-                .Include(h => h.ServiceRequest)
-                .Include(h => h.OldStatus)
-                .Include(h => h.NewStatus)
-                .FirstOrDefaultAsync(m => m.ServiceRequestHistoryId == id);
-
-            if (serviceRequestHistory == null)
-            {
-                return RedirectToAction(nameof(Index), new { msg = "The history entry was already deleted." });
-            }
-
-            return View(serviceRequestHistory);
-        }
-
-        // POST: ServiceRequestHistories/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var serviceRequestHistory = await _context.ServiceRequestHistories.FindAsync(id);
-            if (serviceRequestHistory != null)
-            {
-                _context.ServiceRequestHistories.Remove(serviceRequestHistory);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToAction(nameof(Index), new { msg = "History entry deleted successfully." });
-        }
-        private bool ServiceRequestHistoryExists(int? id)
-        {
-            return _context.ServiceRequestHistories.Any(e => e.ServiceRequestHistoryId == id);
-        }
-
-        private async Task LoadListsAsync()
-        {
-            ViewData["ServiceRequestId"] = new SelectList(
-                await _context.ServiceRequests.OrderBy(r => r.Title).ToListAsync(),
-                "ServiceRequestId", "Title");
-
-            var statuses = await _context.ServiceRequestStatuses.OrderBy(s => s.DisplayOrder).ToListAsync();
-            ViewData["OldStatusId"] = new SelectList(statuses, "ServiceRequestStatusId", "Name");
-            ViewData["NewStatusId"] = new SelectList(statuses, "ServiceRequestStatusId", "Name");
         }
     }
 }
