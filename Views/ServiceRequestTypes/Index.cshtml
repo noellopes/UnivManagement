@@ -1,7 +1,8 @@
-@model IEnumerable<UnivManagement.Models.ServiceRequestType>
+@model QueryOptions<ServiceRequestType>
 
 @{
     ViewData["Title"] = "Request types";
+    var types = Model.Items;
 }
 
 @if (ViewBag.SuccessMessage != null)
@@ -28,25 +29,27 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.Name)</th>
-                    <th>@Html.DisplayNameFor(model => model.Description)</th>
+                    <th>@Html.DisplayNameFor(model => types.First().Name)</th>
+                    <th>@Html.DisplayNameFor(model => types.First().Description)</th>
+                    <th>@Html.DisplayNameFor(model => types.First().AllowedRole)</th>
                     <th class="text-end" style="width: 180px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
-                @if (!Model.Any())
+                @if (!types.Any())
                 {
                     <tr>
-                        <td colspan="3" class="text-center py-5 text-muted">No request types found.</td>
+                        <td colspan="4" class="text-center py-5 text-muted">No request types found.</td>
                     </tr>
                 }
                 else
                 {
-                    @foreach (var item in Model)
+                    @foreach (var item in types)
                     {
                         <tr>
                             <td>@Html.DisplayFor(model => item.Name)</td>
                             <td>@Html.DisplayFor(model => item.Description)</td>
+                            <td>@Html.DisplayFor(model => item.AllowedRole)</td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Request type actions">
                                     <a asp-action="Edit" asp-route-id="@item.ServiceRequestTypeId"
@@ -70,5 +73,8 @@
                 }
             </tbody>
         </table>
+        <div class="m-2 mt-4">
+            <partial name="_Pagination" model="Model" />
+        </div>
     </div>
 </div>
