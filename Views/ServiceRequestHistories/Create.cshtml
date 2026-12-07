@@ -1,7 +1,7 @@
 @model UnivManagement.Models.ServiceRequestHistory
 
 @{
-    ViewData["Title"] = "Add history entry";
+    ViewData["Title"] = "Add note";
 }
 
 <div class="container py-4">
@@ -9,15 +9,15 @@
         <div class="col-12 col-md-8 col-lg-6">
 
             <div class="mb-4">
-                <h1 class="h2 mb-1">Add history entry</h1>
-                <p class="text-body-secondary mb-0">Fill in the information below to record a change in a request.</p>
+                <h1 class="h2 mb-1">Add note</h1>
+                <p class="text-body-secondary mb-0">Leave a note in the history of this request.</p>
             </div>
 
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-body-tertiary py-3">
                     <h2 class="h5 mb-0">
                         <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
-                        History entry information
+                        Note information
                     </h2>
                 </div>
 
@@ -25,49 +25,34 @@
                     <form asp-action="Create" method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
+                        <input type="hidden" asp-for="ServiceRequestId" />
+
                         <div class="mb-3">
-                            <label asp-for="ServiceRequestId" class="form-label fw-semibold"></label>
-                            <select asp-for="ServiceRequestId" asp-items="ViewBag.ServiceRequestId" class="form-select"></select>
-                            <span asp-validation-for="ServiceRequestId" class="text-danger small"></span>
+                            <label class="form-label fw-semibold">Request</label>
+                            <input class="form-control" value="@ViewBag.RequestTitle" disabled />
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="OldStatusId" class="form-label fw-semibold"></label>
-                            <select asp-for="OldStatusId" asp-items="ViewBag.OldStatusId" class="form-select">
-                                <option value="">(none)</option>
-                            </select>
-                            <span asp-validation-for="OldStatusId" class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="NewStatusId" class="form-label fw-semibold"></label>
-                            <select asp-for="NewStatusId" asp-items="ViewBag.NewStatusId" class="form-select">
-                                <option value="">(none)</option>
-                            </select>
-                            <span asp-validation-for="NewStatusId" class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Action" class="form-label fw-semibold"></label>
-                            <input asp-for="Action" class="form-control" placeholder="Enter the action performed" />
-                            <span asp-validation-for="Action" class="text-danger small"></span>
+                            <label asp-for="Author" class="form-label fw-semibold"></label>
+                            <input asp-for="Author" class="form-control" placeholder="Enter your name" autofocus />
+                            <span asp-validation-for="Author" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-4">
                             <label asp-for="Note" class="form-label fw-semibold"></label>
-                            <textarea asp-for="Note" class="form-control" rows="4" placeholder="Optional note"></textarea>
+                            <textarea asp-for="Note" class="form-control" rows="4" placeholder="Write the note"></textarea>
                             <span asp-validation-for="Note" class="text-danger small"></span>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2">
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-                                Add history entry
+                                Add note
                             </button>
 
-                            <a asp-action="Index" class="btn btn-outline-secondary">
+                            <a asp-action="Index" asp-route-requestId="@Model.ServiceRequestId" class="btn btn-outline-secondary">
                                 <i class="bi bi-arrow-left-square me-1" aria-hidden="true"></i>
-                                Back to List
+                                Back to the request history
                             </a>
                         </div>
                     </form>

@@ -8,19 +8,10 @@
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
 
-            @if (ViewBag.SuccessMessage != null)
-            {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
-                    @ViewBag.SuccessMessage
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-
             <div class="d-flex align-items-center justify-content-between mb-4">
                 <div>
                     <h1 class="h2 mb-1">History entry details</h1>
-                    <p class="text-body-secondary mb-0">View information about this history entry.</p>
+                    <p class="text-body-secondary mb-0">Everything about this entry of the history.</p>
                 </div>
                 <span class="badge text-bg-primary">History</span>
             </div>
@@ -39,7 +30,14 @@
                             @Html.DisplayNameFor(model => model.ServiceRequestId)
                         </dt>
                         <dd class="col-sm-8 fw-semibold mb-3">
-                            @Model.ServiceRequest?.Title
+                            <a asp-controller="ServiceRequests" asp-action="Details" asp-route-id="@Model.ServiceRequestId">@Model.ServiceRequest?.Title</a>
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.Action)
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            @Html.DisplayFor(model => model.Action)
                         </dd>
 
                         <dt class="col-sm-4 text-body-secondary mb-2">
@@ -57,10 +55,10 @@
                         </dd>
 
                         <dt class="col-sm-4 text-body-secondary mb-2">
-                            @Html.DisplayNameFor(model => model.Action)
+                            @Html.DisplayNameFor(model => model.Author)
                         </dt>
                         <dd class="col-sm-8 mb-3">
-                            @Html.DisplayFor(model => model.Action)
+                            @Html.DisplayFor(model => model.Author)
                         </dd>
 
                         <dt class="col-sm-4 text-body-secondary mb-2">
@@ -81,19 +79,13 @@
 
                 <div class="card-footer bg-body-tertiary p-3">
                     <div class="d-flex flex-wrap gap-2">
-                        <a asp-action="Edit" asp-route-id="@Model?.ServiceRequestHistoryId" class="btn btn-primary">
-                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            Edit
-                        </a>
-
-                        <a asp-action="Delete" asp-route-id="@Model?.ServiceRequestHistoryId" class="btn btn-danger">
-                            <i class="bi bi-trash" aria-hidden="true"></i>
-                            Delete
+                        <a asp-action="Index" asp-route-requestId="@Model.ServiceRequestId" class="btn btn-primary">
+                            <i class="bi bi-arrow-left-square me-1" aria-hidden="true"></i>
+                            Back to the request history
                         </a>
 
                         <a asp-action="Index" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left-square me-1" aria-hidden="true"></i>
-                            Back to List
+                            All history
                         </a>
                     </div>
                 </div>

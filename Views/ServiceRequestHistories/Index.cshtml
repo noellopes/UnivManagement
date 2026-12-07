@@ -1,7 +1,9 @@
-@model IEnumerable<UnivManagement.Models.ServiceRequestHistory>
+@model QueryOptions<ServiceRequestHistory>
 
 @{
     ViewData["Title"] = "Request history";
+    var histories = Model.Items;
+    int? requestId = ViewBag.RequestId;
 }
 
 @if (ViewBag.SuccessMessage != null)
@@ -15,12 +17,24 @@
 
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 pb-3 border-bottom">
     <div>
-        <h1 class="h2 text-body-emphasis fw-bold mb-1">Request history</h1>
-        <p class="text-muted small mb-0">Follow the changes made to each request.</p>
+        @if (requestId == null)
+        {
+            <h1 class="h2 text-body-emphasis fw-bold mb-1">Request history</h1>
+            <p class="text-muted small mb-0">Everything that happened to the requests, newest first.</p>
+        }
+        else
+        {
+            <h1 class="h2 text-body-emphasis fw-bold mb-1">History of the request</h1>
+            <p class="text-muted small mb-0">@ViewBag.RequestTitle</p>
+        }
     </div>
-    <div class="mt-2 mt-sm-0">
-        <a asp-action="Create" class="btn btn-primary shadow-sm">Add New</a>
-    </div>
+    @if (requestId != null)
+    {
+        <div class="mt-2 mt-sm-0 d-flex gap-2">
+            <a asp-action="Create" asp-route-requestId="@requestId" class="btn btn-primary shadow-sm">Add note</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">All history</a>
+        </div>
+    }
 </div>
 
 <div class="card shadow-sm border-0">
@@ -28,55 +42,63 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.ServiceRequestId)</th>
-                    <th>@Html.DisplayNameFor(model => model.OldStatusId)</th>
-                    <th>@Html.DisplayNameFor(model => model.NewStatusId)</th>
-                    <th>@Html.DisplayNameFor(model => model.Action)</th>
-                    <th>@Html.DisplayNameFor(model => model.Note)</th>
-                    <th>@Html.DisplayNameFor(model => model.ChangedAt)</th>
-                    <th class="text-end" style="width: 180px;">Actions</th>
+                    <th>@Html.DisplayNameFor(model => histories.First().ChangedAt)</th>
+                    @if (requestId == null)
+                    {
+                        <th>@Html.DisplayNameFor(model => histories.First().ServiceRequestId)</th>
+                    }
+                    <th>@Html.DisplayNameFor(model => histories.First().Action)</th>
+                    <th>Status change</th>
+                    <th>@Html.DisplayNameFor(model => histories.First().Author)</th>
+                    <th class="text-end" style="width: 100px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
-                @if (!Model.Any())
+                @if (!histories.Any())
                 {
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">No history entries found.</td>
+                        <td colspan="@(requestId == null ? 6 : 5)" class="text-center py-5 text-muted">No history entries found.</td>
                     </tr>
                 }
                 else
                 {
-                    @foreach (var item in Model)
+                    @foreach (var item in histories)
                     {
                         <tr>
-                            <td>@item.ServiceRequest?.Title</td>
-                            <td>@(item.OldStatus?.Name ?? "(none)")</td>
-                            <td>@(item.NewStatus?.Name ?? "(none)")</td>
-                            <td>@Html.DisplayFor(model => item.Action)</td>
-                            <td>@Html.DisplayFor(model => item.Note)</td>
                             <td>@Html.DisplayFor(model => item.ChangedAt)</td>
+                            @if (requestId == null)
+                            {
+                                <td>
+                                    <a asp-controller="ServiceRequests" asp-action="Details" asp-route-id="@item.ServiceRequestId">@item.ServiceRequest?.Title</a>
+                                </td>
+                            }
+                            <td>@Html.DisplayFor(model => item.Action)</td>
+                            <td>
+                                @if (item.OldStatus == null && item.NewStatus == null)
+                                {
+                                    <span class="text-muted">&mdash;</span>
+                                }
+                                else
+                                {
+                                    @(item.OldStatus?.Name ?? "(none)")
+                                    <i class="bi bi-arrow-right mx-1" aria-hidden="true"></i>
+                                    @(item.NewStatus?.Name ?? "(none)")
+                                }
+                            </td>
+                            <td>@Html.DisplayFor(model => item.Author)</td>
                             <td class="text-end">
-                                <div class="btn-group btn-group-sm" role="group" aria-label="History entry actions">
-                                    <a asp-action="Edit" asp-route-id="@item.ServiceRequestHistoryId"
-                                       class="btn btn-outline-secondary" title="Edit">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </a>
-
-                                    <a asp-action="Details" asp-route-id="@item.ServiceRequestHistoryId"
-                                       class="btn btn-outline-secondary" title="Details">
-                                        <i class="bi bi-eye-fill"></i>
-                                    </a>
-
-                                    <a asp-action="Delete" asp-route-id="@item.ServiceRequestHistoryId"
-                                       class="btn btn-outline-danger" title="Delete">
-                                        <i class="bi bi-trash-fill"></i>
-                                    </a>
-                                </div>
+                                <a asp-action="Details" asp-route-id="@item.ServiceRequestHistoryId"
+                                   class="btn btn-outline-secondary btn-sm" title="Details">
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
                             </td>
                         </tr>
                     }
                 }
             </tbody>
         </table>
+        <div class="m-2 mt-4">
+            <partial name="_Pagination" model="Model" />
+        </div>
     </div>
 </div>
