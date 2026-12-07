@@ -14,7 +14,7 @@
             <a asp-action="Index" class="btn btn-outline-secondary">Voltar à lista</a>
         </div>
 
-        <div class="card shadow-sm" style="border-top: 4px solid #e8a33d;">
+        <div class="card shadow-sm" style="border-top: 4px solid #198754;">
             <div class="card-body">
                 @if (ViewBag.Erro != null)
                 {
@@ -24,6 +24,13 @@
                 }
                 <form asp-action="Create">
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ordem" class="form-label">Ordem</label>
+                        <input asp-for="Ordem" type="number" min="1" class="form-control" placeholder="Ex.: 7" />
+                        <div class="form-text">Número da posição deste estado no percurso da candidatura (não pode repetir).</div>
+                        <span asp-validation-for="Ordem" class="text-danger small"></span>
+                    </div>
 
                     <div class="mb-3">
                         <label asp-for="NomeEstado" class="form-label">Nome do estado</label>

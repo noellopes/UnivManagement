@@ -1,8 +1,8 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Data;
+using UnivManagement.ViewModels;
 
 public class EstadoPossivelController : Controller
 {
@@ -13,16 +13,20 @@ public class EstadoPossivelController : Controller
         _context = context;
     }
 
-    // GET: ESTADOPOSSIVELS
-    public async Task<IActionResult> Index(string? successMessage, string? successType)
+    // GET: EstadoPossivel
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null, string? successType = null)
     {
         ViewBag.SuccessMessage = successMessage;
         ViewBag.SuccessType = successType;
-        return View(await _context.EstadoPossivel.ToListAsync());
+
+        var estados = _context.EstadoPossivel.OrderBy(e => e.Ordem);
+        var queryOptions = await QueryOptions<EstadoPossivel>.CreateAsync(estados, page);
+
+        return View(queryOptions);
     }
 
-    // GET: ESTADOPOSSIVELS/Details/5
-    public async Task<IActionResult> Details(int? id)
+    // GET: EstadoPossivel/Details/5
+    public async Task<IActionResult> Details(int? id, string? successMessage = null, string? successType = null)
     {
         if (id == null)
         {
@@ -33,24 +37,25 @@ public class EstadoPossivelController : Controller
             .FirstOrDefaultAsync(m => m.EstadoPossivelId == id);
         if (estadopossivel == null)
         {
-            return NotFound();
+            return View("NotFound");
         }
+
+        ViewBag.SuccessMessage = successMessage;
+        ViewBag.SuccessType = successType;
 
         return View(estadopossivel);
     }
 
-    // GET: ESTADOPOSSIVELS/Create
+    // GET: EstadoPossivel/Create
     public IActionResult Create()
     {
         return View();
     }
 
-    // POST: ESTADOPOSSIVELS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: EstadoPossivel/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("EstadoPossivelId,NomeEstado,Descricao")] EstadoPossivel estadopossivel)
+    public async Task<IActionResult> Create([Bind("EstadoPossivelId,Ordem,NomeEstado,Descricao")] EstadoPossivel estadopossivel)
     {
         if (_context.EstadoPossivel.Any(e => e.NomeEstado == estadopossivel.NomeEstado))
         {
@@ -58,12 +63,19 @@ public class EstadoPossivelController : Controller
             return View(estadopossivel);
         }
 
+        if (_context.EstadoPossivel.Any(e => e.Ordem == estadopossivel.Ordem))
+        {
+            ViewBag.Erro = "Já existe um estado com esta ordem.";
+            return View(estadopossivel);
+        }
+
         if (ModelState.IsValid)
         {
             _context.Add(estadopossivel);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index), new
+            return RedirectToAction(nameof(Details), new
             {
+                id = estadopossivel.EstadoPossivelId,
                 successMessage = "Estado criado com sucesso.",
                 successType = "success"
             });
@@ -71,7 +83,7 @@ public class EstadoPossivelController : Controller
         return View(estadopossivel);
     }
 
-    // GET: ESTADOPOSSIVELS/Edit/5
+    // GET: EstadoPossivel/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -82,17 +94,15 @@ public class EstadoPossivelController : Controller
         var estadopossivel = await _context.EstadoPossivel.FindAsync(id);
         if (estadopossivel == null)
         {
-            return NotFound();
+            return View("NotFound");
         }
         return View(estadopossivel);
     }
 
-    // POST: ESTADOPOSSIVELS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: EstadoPossivel/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("EstadoPossivelId,NomeEstado,Descricao")] EstadoPossivel estadopossivel)
+    public async Task<IActionResult> Edit(int id, [Bind("EstadoPossivelId,Ordem,NomeEstado,Descricao")] EstadoPossivel estadopossivel)
     {
         if (id != estadopossivel.EstadoPossivelId)
         {
@@ -103,6 +113,13 @@ public class EstadoPossivelController : Controller
                                           && e.EstadoPossivelId != estadopossivel.EstadoPossivelId))
         {
             ViewBag.Erro = "Já existe um estado com este nome.";
+            return View(estadopossivel);
+        }
+
+        if (_context.EstadoPossivel.Any(e => e.Ordem == estadopossivel.Ordem
+                                          && e.EstadoPossivelId != estadopossivel.EstadoPossivelId))
+        {
+            ViewBag.Erro = "Já existe um estado com esta ordem.";
             return View(estadopossivel);
         }
 
@@ -117,15 +134,16 @@ public class EstadoPossivelController : Controller
             {
                 if (!EstadoPossivelExists(estadopossivel.EstadoPossivelId))
                 {
-                    return NotFound();
+                    return View("NotFound");
                 }
                 else
                 {
                     throw;
                 }
             }
-            return RedirectToAction(nameof(Index), new
+            return RedirectToAction(nameof(Details), new
             {
+                id = estadopossivel.EstadoPossivelId,
                 successMessage = "Estado atualizado com sucesso.",
                 successType = "warning"
             });
@@ -133,7 +151,7 @@ public class EstadoPossivelController : Controller
         return View(estadopossivel);
     }
 
-    // GET: ESTADOPOSSIVELS/Delete/5
+    // GET: EstadoPossivel/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -145,13 +163,17 @@ public class EstadoPossivelController : Controller
             .FirstOrDefaultAsync(m => m.EstadoPossivelId == id);
         if (estadopossivel == null)
         {
-            return NotFound();
+            return RedirectToAction(nameof(Index), new
+            {
+                successMessage = "O estado já tinha sido eliminado por outro utilizador.",
+                successType = "danger"
+            });
         }
 
         return View(estadopossivel);
     }
 
-    // POST: ESTADOPOSSIVELS/Delete/5
+    // POST: EstadoPossivel/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -160,9 +182,9 @@ public class EstadoPossivelController : Controller
         if (estadopossivel != null)
         {
             _context.EstadoPossivel.Remove(estadopossivel);
+            await _context.SaveChangesAsync();
         }
 
-        await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index), new
         {
             successMessage = "Estado eliminado com sucesso.",
