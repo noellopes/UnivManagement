@@ -1,40 +1,83 @@
 @model IEnumerable<UnivManagement.Models.Nota>
 
 @{
-    ViewData["Title"] = "Notas";
+    if (ViewBag.UcId == null || ViewBag.UcId == 0)
+    {
+        ViewData["Title"] = "Escolha a UC";
+    }
+    else
+    {
+        ViewData["Title"] = "Notas";
+    }
 }
 
-<h1>Notas</h1>
-
-<p>
-    <a asp-controller="Avaliacoes_Menu" asp-action="PainelAluno">Voltar ao Painel do Aluno</a>
-</p>
-
-@if (!Model.Any())
+@if (ViewBag.UcId == null || ViewBag.UcId == 0)
 {
-    <p>Ainda não há notas lançadas.</p>
+    <h1>Escolha a UC</h1>
+
+    <p>
+        <a asp-controller="Avaliacoes_Menu" asp-action="PainelAluno">Voltar ao Painel do Aluno</a>
+    </p>
+
+    @if (ViewBag.ListaUcs == null || ViewBag.ListaUcs.Count == 0)
+    {
+        <p>Ainda não há unidades curriculares.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Unidade curricular</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var uc in ViewBag.ListaUcs)
+                {
+                    <tr>
+                        <td>@uc.Texto</td>
+                        <td>
+                            <a asp-action="IndexAluno" asp-route-ucId="@uc.Id" class="btn btn-sm btn-primary">Ver notas</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th>UC</th>
-                <th>Tipo de avaliação</th>
-                <th>Aluno</th>
-                <th>Nota</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
+    <h1>Notas de @ViewBag.NomeUc</h1>
+
+    <p>
+        <a asp-action="IndexAluno">Voltar às UCs</a>
+    </p>
+
+    @if (!Model.Any())
+    {
+        <p>Ainda não há notas lançadas nesta UC.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
                 <tr>
-                    <td>@ViewBag.NomesUcs[item.NotaId]</td>
-                    <td>@ViewBag.TiposAvaliacao[item.NotaId]</td>
-                    <td>@ViewBag.NomesAlunos[item.NotaId]</td>
-                    <td>@Html.DisplayFor(modelItem => item.Valor)</td>
+                    <th>Tipo de avaliação</th>
+                    <th>Aluno</th>
+                    <th>Nota</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@ViewBag.TiposAvaliacao[item.NotaId]</td>
+                        <td>@ViewBag.NomesAlunos[item.NotaId]</td>
+                        <td>@Html.DisplayFor(modelItem => item.Valor)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 }

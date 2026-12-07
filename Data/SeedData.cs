@@ -122,6 +122,80 @@ namespace UnivManagement.Data
             }
 
 
+            // Inserir as avaliações de cada UC
+            if (!db.AvaliacoesUC.Any())
+            {
+                var tipoContinua = db.TiposAvaliacao.First(t => t.TipoProva == "Avaliação Contínua");
+                var tipoNormal = db.TiposAvaliacao.First(t => t.TipoProva == "Exame Normal");
+                var tipoRecurso = db.TiposAvaliacao.First(t => t.TipoProva == "Exame de Recurso");
+
+                foreach (var uc in ucs)
+                {
+                    db.AvaliacoesUC.AddRange(
+                        new AvaliacaoUC { TipoAvaliacaoId = tipoContinua.TipoAvaliacaoId, UcId = uc.UcId, Tipo = "Frequência", Avaliacao = "1.ª Frequência de " + uc.Name, Data = new DateTime(2026, 11, 12) },
+                        new AvaliacaoUC { TipoAvaliacaoId = tipoNormal.TipoAvaliacaoId, UcId = uc.UcId, Tipo = "Exame", Avaliacao = "Exame Normal de " + uc.Name, Data = new DateTime(2026, 11, 28) },
+                        new AvaliacaoUC { TipoAvaliacaoId = tipoRecurso.TipoAvaliacaoId, UcId = uc.UcId, Tipo = "Exame", Avaliacao = "Exame de Recurso de " + uc.Name, Data = new DateTime(2027, 2, 8) }
+                    );
+                }
+
+                db.SaveChanges();
+            }
+
+            // Inserir as inscrições nos exames
+            if (!db.InscAval.Any())
+            {
+                var inscricoesUc = db.InscrUC.ToList();
+                var exames = db.AvaliacoesUC.Where(a => a.Tipo == "Exame").ToList();
+
+                foreach (var inscricao in inscricoesUc)
+                {
+                    foreach (var exame in exames.Where(a => a.UcId == inscricao.UcId))
+                    {
+                        db.InscAval.Add(
+                            new InscAval
+                            {
+                                AvaliacaoUCId = exame.AvaliacaoUCId,
+                                InscrUcId = inscricao.InscrUCId,
+                                Pago = exame.Avaliacao.Contains("Normal")
+                            }
+                        );
+                    }
+                }
+
+                db.SaveChanges();
+            }
+
+            // Inserir as notas
+            if (!db.Notas.Any())
+            {
+                var inscricoesUc = db.InscrUC.ToList();
+                var avaliacoes = db.AvaliacoesUC.Where(a => a.Tipo == "Frequência" || a.Avaliacao.Contains("Normal")).ToList();
+                float[] valores = { 14.5f, 8f, 16f, 11.5f, 9.5f, 13f, 17f, 6.5f, 15f, 12f, 18f, 10f };
+                int k = 0;
+
+                foreach (var inscricao in inscricoesUc)
+                {
+                    foreach (var avaliacao in avaliacoes.Where(a => a.UcId == inscricao.UcId))
+                    {
+                        float valor = valores[k % valores.Length];
+                        k++;
+
+                        db.Notas.Add(
+                            new Nota
+                            {
+                                AvaliacaoUCId = avaliacao.AvaliacaoUCId,
+                                InscrUcId = inscricao.InscrUCId,
+                                Data = avaliacao.Data.AddDays(2),
+                                Valor = valor,
+                                Aprovado = valor >= 9.5f
+                            }
+                        );
+                    }
+                }
+
+                db.SaveChanges();
+            }
+
             // Inserir os docentes
             if (!db.Set<Docente>().Any())
             {
