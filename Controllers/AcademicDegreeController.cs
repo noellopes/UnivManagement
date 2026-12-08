@@ -170,14 +170,16 @@ public class AcademicDegreeController : Controller
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var academicdegree = await _context.AcademicDegree.FindAsync(id);
-        if (academicdegree != null)
+        if (academicdegree == null)
         {
-            _context.AcademicDegree.Remove(academicdegree);
-            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index), new { successMessage = "Aviso: O Grau Académico já tinha sido eliminado por outro utilizador." });
         }
 
+        _context.AcademicDegree.Remove(academicdegree);
+        await _context.SaveChangesAsync();
+
         return RedirectToAction(nameof(Index),
-    new { successMessage = "Grau Académico eliminado com sucesso." });
+            new { successMessage = "Grau Académico eliminado com sucesso." });
     }
 
     private bool AcademicDegreeExists(int? id)
