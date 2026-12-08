@@ -1,6 +1,5 @@
 @model UnivManagement.Models.AcademicManagement.Student
 
-
 @{
     ViewData["Title"] = "Detalhes do Aluno";
 }
@@ -53,10 +52,10 @@
             </dd>
 
             <dt class="col-sm-3 text-muted">
-                @Html.DisplayNameFor(model => model.Nationality)
+                @Html.DisplayNameFor(model => model.NationalityId)
             </dt>
             <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.Nationality)
+                @Html.DisplayFor(model => model.Nationality!.Name)
             </dd>
 
             <dt class="col-sm-3 text-muted">
@@ -86,15 +85,25 @@
                 Telefone
             </dt>
             <dd class="col-sm-9">
-                <span class="text-muted">@Html.DisplayFor(model => model.CountryPhoneCode)</span>
+                <span class="text-muted">@Html.DisplayFor(model => model.CountryPhoneCode!.Code)</span>
                 @Html.DisplayFor(model => model.Telephone)
             </dd>
 
             <dt class="col-sm-3 text-muted">
-                @Html.DisplayNameFor(model => model.Address)
+                Morada
             </dt>
             <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.Address)
+                @Html.DisplayFor(model => model.Street)
+                @if (!string.IsNullOrWhiteSpace(Model.Apartment))
+                {
+                    <span>, @Html.DisplayFor(model => model.Apartment)</span>
+                }
+                <br />
+                <span class="text-muted">
+                    @Html.DisplayFor(model => model.PostalCode)
+                    @Html.DisplayFor(model => model.City),
+                    @Html.DisplayFor(model => model.Country)
+                </span>
             </dd>
         </dl>
     </div>
@@ -118,5 +127,3 @@
         </div>
     </div>
 </div>
-
-
