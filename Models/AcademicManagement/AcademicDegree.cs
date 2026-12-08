@@ -24,7 +24,7 @@ namespace UnivManagement.Models.AcademicManagement
         [Required(ErrorMessage = "O {0} é obrigatório.")]
         [Range(5, 8, ErrorMessage = "O {0} deve estar entre {1} e {2}.")]
         [Display(Name = "Nível")]
-        public required int Level { get; set; }
+        public int? Level { get; set; }
 
 
         /* ACADEMIC DEGREE DESCRIPTION */
