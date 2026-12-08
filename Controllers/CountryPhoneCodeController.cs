@@ -189,10 +189,22 @@ public class CountryPhoneCodeController : Controller
     {
         var countryphonecode = await _context.CountryPhoneCode.FindAsync(id);
 
-        if (countryphonecode != null)
+        if (countryphonecode == null)
+        {
+            return RedirectToAction(nameof(Index),
+                new { successMessage = "Aviso: O Indicativo já não existe." });
+        }
+
+        try
         {
             _context.CountryPhoneCode.Remove(countryphonecode);
             await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // FK violation: o indicativo está a ser usado por alunos
+            return RedirectToAction(nameof(Index),
+                new { successMessage = "Não é possível eliminar este Indicativo porque está a ser usado por alunos." });
         }
 
         return RedirectToAction(nameof(Index),
