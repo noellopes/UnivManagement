@@ -8,6 +8,7 @@ namespace UnivManagement.Models
 
         public int DocenteId { get; set; }
 
+        [Display(Name = "Número de Docente")]
         [Required(ErrorMessage = "Por favor, insira o {0}.")]
         [Range(1, 999, ErrorMessage = "O {0} deve estar entre {1} e {2}.")]
         public int NumDocente { get; set; }
