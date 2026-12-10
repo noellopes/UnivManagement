@@ -6,9 +6,14 @@
 
 <h1>Gestão de Feedback</h1>
 
-<p>
+<div class="d-flex justify-content-between align-items-center mb-3">
     <a asp-action="Create" class="btn btn-primary">Criar Novo Feedback</a>
-</p>
+
+    @if (ViewBag.SubmissaoFiltradaId != null)
+    {
+        <a asp-action="IndexDocente" class="btn btn-outline-secondary">Mostrar Todos os Feedbacks</a>
+    }
+</div>
 
 @if (!Model.Any())
 {
@@ -19,18 +24,11 @@ else
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>
-                    Trabalho
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.DocenteId)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.DataFeedback)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.Nota)
-                </th>
+                <th>Trabalho</th>
+                <th>Aluno / Grupo</th>
+                <th>@Html.DisplayNameFor(model => model.DocenteId)</th>
+                <th>@Html.DisplayNameFor(model => model.DataFeedback)</th>
+                <th>@Html.DisplayNameFor(model => model.Nota)</th>
                 <th>Ações</th>
             </tr>
         </thead>
@@ -39,7 +37,17 @@ else
             {
                 <tr>
                     <td>
-                        @item.SubmissaoTrabalho?.Trabalho?.Titulo
+                        @(item.SubmissaoTrabalho?.Trabalho?.Titulo ?? "Sem título")
+                    </td>
+                    <td>
+                        @if (item.SubmissaoTrabalho != null)
+                        {
+                            <span>@item.SubmissaoTrabalho.StudentId</span>
+                            @if (item.SubmissaoTrabalho.GrupoTrabalho != null)
+                            {
+                                <small class="text-muted">(@item.SubmissaoTrabalho.GrupoTrabalho.Nome)</small>
+                            }
+                        }
                     </td>
                     <td>
                         @item.Docente?.Nome

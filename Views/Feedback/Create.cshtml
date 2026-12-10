@@ -1,27 +1,75 @@
 @model UnivManagement.Models.Feedback
+@using UnivManagement.Models
 
 @{
-    ViewData["Title"] = "Criar Feedback";
+    ViewData["Title"] = "Avaliar Submissão — Criar Feedback";
+    var submissao = ViewBag.SubmissaoSelecionada as SubmissaoTrabalho;
+    var feedbackExistente = ViewBag.FeedbackExistente as Feedback;
 }
 
-<h1>Criar Feedback</h1>
+<h1>Avaliar Submissão</h1>
 <hr />
 
+@if (feedbackExistente != null)
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
+        <div>
+            <strong>Atenção:</strong> Esta submissão já possui um feedback registado
+            (Docente: <strong>@(feedbackExistente.Docente?.Nome ?? "N/D")</strong>, Nota: <strong>@feedbackExistente.Nota</strong>).
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@feedbackExistente.FeedbackId" class="btn btn-sm btn-warning">Editar Existente</a>
+            <a asp-action="Details" asp-route-id="@feedbackExistente.FeedbackId" class="btn btn-sm btn-info">Consultar</a>
+        </div>
+    </div>
+}
+
+@if (submissao != null)
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            Dados da Submissão Selecionada
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Trabalho</dt>
+                <dd class="col-sm-9">@(submissao.Trabalho?.Titulo ?? "Sem título")</dd>
+
+                <dt class="col-sm-3">Aluno responsável</dt>
+                <dd class="col-sm-9">@submissao.StudentId</dd>
+
+                <dt class="col-sm-3">Grupo de trabalho</dt>
+                <dd class="col-sm-9">@(submissao.GrupoTrabalho?.Nome ?? "Individual")</dd>
+
+                <dt class="col-sm-3">Data de entrega</dt>
+                <dd class="col-sm-9">@submissao.DataEntrega.ToString("dd/MM/yyyy HH:mm")</dd>
+            </dl>
+        </div>
+    </div>
+}
+
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-6">
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="form-group mb-3">
-                <label asp-for="SubmissaoTrabalhoId" class="control-label"></label>
-                <select asp-for="SubmissaoTrabalhoId" asp-items="ViewBag.Submissoes" class="form-select">
-                    <option value="">-- Escolha a submissão --</option>
-                </select>
-                <span asp-validation-for="SubmissaoTrabalhoId" class="text-danger"></span>
-            </div>
+            @if (submissao != null)
+            {
+                <input type="hidden" asp-for="SubmissaoTrabalhoId" value="@submissao.SubmissaoTrabalhoId" />
+            }
+            else
+            {
+                <div class="form-group mb-3">
+                    <label asp-for="SubmissaoTrabalhoId" class="control-label">Submissão</label>
+                    <select asp-for="SubmissaoTrabalhoId" asp-items="ViewBag.Submissoes" class="form-select">
+                        <option value="">-- Escolha a submissão --</option>
+                    </select>
+                    <span asp-validation-for="SubmissaoTrabalhoId" class="text-danger"></span>
+                </div>
+            }
 
             <div class="form-group mb-3">
-                <label asp-for="DocenteId" class="control-label"></label>
+                <label asp-for="DocenteId" class="control-label">Docente Responsável</label>
                 <select asp-for="DocenteId" asp-items="ViewBag.Docentes" class="form-select">
                     <option value="">-- Escolha o docente --</option>
                 </select>
@@ -29,25 +77,25 @@
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="DataFeedback" class="control-label"></label>
-                <input asp-for="DataFeedback" class="form-control" />
-                <span asp-validation-for="DataFeedback" class="text-danger"></span>
+                <label asp-for="DataFeedback" class="control-label">Data da Avaliação</label>
+                <input asp-for="DataFeedback" class="form-control" readonly />
+                <small class="text-muted">Definida automaticamente pelo servidor na data de registo.</small>
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="Descricao" class="control-label"></label>
-                <textarea asp-for="Descricao" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="Descricao" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-4">
-                <label asp-for="Nota" class="control-label"></label>
+                <label asp-for="Nota" class="control-label">Nota (0 a 20)</label>
                 <input asp-for="Nota" class="form-control" />
                 <span asp-validation-for="Nota" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <input type="submit" value="Guardar" class="btn btn-primary" />
+            <div class="form-group mb-4">
+                <label asp-for="Descricao" class="control-label">Descrição / Comentários</label>
+                <textarea asp-for="Descricao" class="form-control" rows="4" placeholder="Escreva aqui o feedback detalhado sobre o trabalho..."></textarea>
+                <span asp-validation-for="Descricao" class="text-danger"></span>
+            </div>
+
+            <div class="form-group d-flex gap-2">
+                <input type="submit" value="Guardar Avaliação" class="btn btn-success" />
                 <a asp-action="IndexDocente" class="btn btn-secondary">Cancelar</a>
             </div>
         </form>

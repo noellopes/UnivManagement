@@ -22,14 +22,23 @@ namespace UnivManagement.Controllers
         }
 
         // GET: Feedback/IndexDocente
-        public async Task<IActionResult> IndexDocente()
+        public async Task<IActionResult> IndexDocente(int? submissaoTrabalhoId)
         {
-            var feedbacks = await _context.Feedback
+            var query = _context.Feedback
                 .Include(f => f.Docente)
                 .Include(f => f.SubmissaoTrabalho)
                     .ThenInclude(s => s!.Trabalho)
-                .ToListAsync();
+                .Include(f => f.SubmissaoTrabalho)
+                    .ThenInclude(s => s!.GrupoTrabalho)
+                .AsQueryable();
 
+            if (submissaoTrabalhoId.HasValue)
+            {
+                query = query.Where(f => f.SubmissaoTrabalhoId == submissaoTrabalhoId.Value);
+                ViewBag.SubmissaoFiltradaId = submissaoTrabalhoId.Value;
+            }
+
+            var feedbacks = await query.ToListAsync();
             return View(feedbacks);
         }
 
@@ -57,6 +66,8 @@ namespace UnivManagement.Controllers
                 .Include(f => f.Docente)
                 .Include(f => f.SubmissaoTrabalho)
                     .ThenInclude(s => s!.Trabalho)
+                .Include(f => f.SubmissaoTrabalho)
+                    .ThenInclude(s => s!.GrupoTrabalho)
                 .FirstOrDefaultAsync(m => m.FeedbackId == id);
 
             if (feedback == null)
@@ -90,10 +101,19 @@ namespace UnivManagement.Controllers
         }
 
         // GET: Feedback/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create(int? submissaoTrabalhoId)
         {
-            PreencherListas();
-            return View();
+            await CarregarContextoSubmissaoAsync(submissaoTrabalhoId);
+            PreencherListas(submissaoEscolhida: submissaoTrabalhoId);
+
+            var model = new Feedback
+            {
+                SubmissaoTrabalhoId = submissaoTrabalhoId ?? 0,
+                DataFeedback = DateTime.Today,
+                Descricao = string.Empty
+            };
+
+            return View(model);
         }
 
         // POST: Feedback/Create
@@ -101,6 +121,40 @@ namespace UnivManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("FeedbackId,SubmissaoTrabalhoId,DocenteId,DataFeedback,Descricao,Nota")] Feedback feedback)
         {
+            // 1. Verificar se a submissão existe na base de dados
+            var submissaoExiste = await _context.Set<SubmissaoTrabalho>()
+                .AnyAsync(s => s.SubmissaoTrabalhoId == feedback.SubmissaoTrabalhoId);
+
+            if (!submissaoExiste)
+            {
+                ModelState.AddModelError("SubmissaoTrabalhoId", "A submissão selecionada não existe.");
+            }
+
+            // 2. Verificar se o docente existe na base de dados
+            var docenteExiste = await _context.Set<Docente>()
+                .AnyAsync(d => d.DocenteId == feedback.DocenteId);
+
+            if (!docenteExiste)
+            {
+                ModelState.AddModelError("DocenteId", "O docente selecionado não é válido.");
+            }
+
+            // 3. Evitar avaliações duplicadas do mesmo docente para a mesma submissão
+            if (submissaoExiste && docenteExiste)
+            {
+                var jaAvaliado = await _context.Feedback.AnyAsync(f =>
+                    f.SubmissaoTrabalhoId == feedback.SubmissaoTrabalhoId &&
+                    f.DocenteId == feedback.DocenteId);
+
+                if (jaAvaliado)
+                {
+                    ModelState.AddModelError(string.Empty, "Este docente já atribuiu feedback a esta submissão. Pode editar o registo existente na lista.");
+                }
+            }
+
+            // 4. Garantir data do servidor
+            feedback.DataFeedback = DateTime.Today;
+
             if (ModelState.IsValid)
             {
                 _context.Add(feedback);
@@ -108,6 +162,7 @@ namespace UnivManagement.Controllers
                 return RedirectToAction(nameof(IndexDocente));
             }
 
+            await CarregarContextoSubmissaoAsync(feedback.SubmissaoTrabalhoId > 0 ? feedback.SubmissaoTrabalhoId : null);
             PreencherListas(feedback.DocenteId, feedback.SubmissaoTrabalhoId);
             return View(feedback);
         }
@@ -126,6 +181,7 @@ namespace UnivManagement.Controllers
                 return NotFound();
             }
 
+            await CarregarContextoSubmissaoAsync(feedback.SubmissaoTrabalhoId);
             PreencherListas(feedback.DocenteId, feedback.SubmissaoTrabalhoId);
             return View(feedback);
         }
@@ -138,6 +194,33 @@ namespace UnivManagement.Controllers
             if (id != feedback.FeedbackId)
             {
                 return NotFound();
+            }
+
+            var submissaoExiste = await _context.Set<SubmissaoTrabalho>()
+                .AnyAsync(s => s.SubmissaoTrabalhoId == feedback.SubmissaoTrabalhoId);
+            if (!submissaoExiste)
+            {
+                ModelState.AddModelError("SubmissaoTrabalhoId", "A submissão selecionada não existe.");
+            }
+
+            var docenteExiste = await _context.Set<Docente>()
+                .AnyAsync(d => d.DocenteId == feedback.DocenteId);
+            if (!docenteExiste)
+            {
+                ModelState.AddModelError("DocenteId", "O docente selecionado não é válido.");
+            }
+
+            if (submissaoExiste && docenteExiste)
+            {
+                var duplicado = await _context.Feedback.AnyAsync(f =>
+                    f.FeedbackId != feedback.FeedbackId &&
+                    f.SubmissaoTrabalhoId == feedback.SubmissaoTrabalhoId &&
+                    f.DocenteId == feedback.DocenteId);
+
+                if (duplicado)
+                {
+                    ModelState.AddModelError(string.Empty, "Já existe outro feedback deste docente para esta submissão.");
+                }
             }
 
             if (ModelState.IsValid)
@@ -161,6 +244,7 @@ namespace UnivManagement.Controllers
                 return RedirectToAction(nameof(IndexDocente));
             }
 
+            await CarregarContextoSubmissaoAsync(feedback.SubmissaoTrabalhoId);
             PreencherListas(feedback.DocenteId, feedback.SubmissaoTrabalhoId);
             return View(feedback);
         }
@@ -207,16 +291,43 @@ namespace UnivManagement.Controllers
             return _context.Feedback.Any(e => e.FeedbackId == id);
         }
 
+        private async Task CarregarContextoSubmissaoAsync(int? submissaoTrabalhoId)
+        {
+            if (!submissaoTrabalhoId.HasValue || submissaoTrabalhoId.Value <= 0)
+            {
+                return;
+            }
+
+            var submissao = await _context.Set<SubmissaoTrabalho>()
+                .Include(s => s.Trabalho)
+                .Include(s => s.GrupoTrabalho)
+                .FirstOrDefaultAsync(s => s.SubmissaoTrabalhoId == submissaoTrabalhoId.Value);
+
+            if (submissao != null)
+            {
+                ViewBag.SubmissaoSelecionada = submissao;
+
+                var feedbackExistente = await _context.Feedback
+                    .Include(f => f.Docente)
+                    .FirstOrDefaultAsync(f => f.SubmissaoTrabalhoId == submissao.SubmissaoTrabalhoId);
+
+                ViewBag.FeedbackExistente = feedbackExistente;
+            }
+        }
+
         private void PreencherListas(int? docenteEscolhido = null, int? submissaoEscolhida = null)
         {
             ViewBag.Docentes = new SelectList(_context.Set<Docente>(), "DocenteId", "Nome", docenteEscolhido);
 
             var submissoes = _context.Set<SubmissaoTrabalho>()
                 .Include(s => s.Trabalho)
+                .Include(s => s.GrupoTrabalho)
                 .Select(s => new
                 {
                     s.SubmissaoTrabalhoId,
-                    Texto = s.Trabalho != null ? s.Trabalho.Titulo : s.CaminhoFicheiro
+                    Texto = (s.Trabalho != null ? s.Trabalho.Titulo : s.CaminhoFicheiro)
+                            + " — Aluno: " + s.StudentId
+                            + (s.GrupoTrabalho != null ? " (" + s.GrupoTrabalho.Nome + ")" : "")
                 })
                 .ToList();
 
