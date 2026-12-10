@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using UnivManagement.Models;
 using UnivManagement.Data;
+using UnivManagement.Models;
+using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers
 {
@@ -14,14 +15,28 @@ namespace UnivManagement.Controllers
         {
             _context = context;
         }
-
         // GET: Docentes
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchString, int page = 1, int pageSize = 10)
         {
-            var docentes = _context.Docentes.Include(d => d.Departamento);
-            return View(await docentes.ToListAsync());
-        }
+            ViewData["CurrentFilter"] = searchString;
 
+            var query = _context.Docentes.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                string termo = searchString.Trim().ToLower();
+
+                query = query.Where(d =>
+                    (d.Nome != null && d.Nome.ToLower().Contains(termo)) ||
+                    (d.Email != null && d.Email.ToLower().Contains(termo)) ||
+                    d.NumDocente.ToString().Contains(termo));
+            }
+
+            query = query.OrderBy(d => d.NumDocente);
+
+            var model = await QueryOptions<Docente>.CreateAsync(query, page, pageSize);
+            return View(model);
+        }
         // GET: Docentes/Details/5
         public async Task<IActionResult> Details(int? id)
         {
