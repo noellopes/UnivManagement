@@ -55,7 +55,7 @@ namespace UnivManagement.Data
 
             var docentes = new List<Docente>
             {
-                new Docente { NumDocente = 101, Nome = "Ana Martins", Nif = "234567891", Email = "ana.martins101@upg.pt", Telefone = "912345671", Ativo = true, DataAdmissao = new DateTime(2021, 9, 15), Morada = "Rua da Universidade, 10", DepartamentoId = deptInformatica?.DepartamentoId },
+                new Docente { NumDocente = 101, Nome = "Ana Sofia", Nif = "234567891", Email = "ana.martins101@upg.pt", Telefone = "912345671", Ativo = true, DataAdmissao = new DateTime(2021, 9, 15), Morada = "Rua da Universidade, 10", DepartamentoId = deptInformatica?.DepartamentoId },
                 new Docente { NumDocente = 102, Nome = "Carlos Ferreira", Nif = "234567892", Email = "carlos.ferreira102@upg.pt", Telefone = "912345672", Ativo = true, DataAdmissao = new DateTime(2022, 2, 1), Morada = "Avenida Central, 45", DepartamentoId = deptMatematica?.DepartamentoId },
                 new Docente { NumDocente = 103, Nome = "Sofia Almeida", Nif = "234567893", Email = "sofia.almeida103@upg.pt", Telefone = "912345673", Ativo = true, DataAdmissao = new DateTime(2023, 10, 1), Morada = "Praça do Município, 8", DepartamentoId = deptGestao?.DepartamentoId },
                 new Docente { NumDocente = 104, Nome = "João Silva", Nif = "234567894", Email = "joao.silva104@upg.pt", Telefone = "912345674", Ativo = true, DataAdmissao = new DateTime(2019, 3, 10), Morada = "Rua de Santa Luzia, 12", DepartamentoId = deptInformatica?.DepartamentoId },
@@ -106,7 +106,6 @@ namespace UnivManagement.Data
                 new Docente { NumDocente = 149, Nome = "Carla Macedo", Nif = "234567939", Email = "carla.macedo149@upg.pt", Telefone = "912345719", Ativo = true, DataAdmissao = new DateTime(2021, 10, 18), Morada = "Avenida 25 de Abril, 78", DepartamentoId = deptInformatica?.DepartamentoId },
                 new Docente { NumDocente = 150, Nome = "Fernando Valente", Nif = "234567940", Email = "fernando.valente150@upg.pt", Telefone = "912345720", Ativo = true, DataAdmissao = new DateTime(2022, 9, 26), Morada = "Rua do Carmo, 101", DepartamentoId = deptMatematica?.DepartamentoId }
             };
-
             db.Docentes.AddRange(docentes);
             db.SaveChanges();
         }
