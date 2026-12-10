@@ -118,11 +118,10 @@ namespace UnivManagement.Data
 
             var estados = new List<EstadoReserva>
             {
-                new EstadoReserva { Nome = "Pendente" },
+                
                 new EstadoReserva { Nome = "Confirmada" },
                 new EstadoReserva { Nome = "Cancelada" },
                 new EstadoReserva { Nome = "Consumida" },
-                new EstadoReserva { Nome = "Expirada" }
             };
 
             db.EstadoReservas.AddRange(estados);
