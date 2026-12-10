@@ -15,12 +15,12 @@ public class DepartamentoesController : Controller
     // GET: DEPARTAMENTOS
     public async Task<IActionResult> Index()
     {
-        var lista = await _context.Departamento.ToListAsync();
+        var lista = await _context.Departamentos.ToListAsync();
         if (!lista.Any())
         {
-            _context.Departamento.Add(new Departamento { Nome = "Informática", Ativo = true, DataCriacao = DateTime.Now });
+            _context.Departamentos.Add(new Departamento { Nome = "Informática", Ativo = true, DataCriacao = DateTime.Now });
             await _context.SaveChangesAsync();
-            lista = await _context.Departamento.ToListAsync();
+            lista = await _context.Departamentos.ToListAsync();
         }
         return View(lista);
     }
@@ -33,7 +33,7 @@ public class DepartamentoesController : Controller
             return NotFound();
         }
 
-        var departamento = await _context.Departamento
+        var departamento = await _context.Departamentos
             .FirstOrDefaultAsync(m => m.DepartamentoId == id);
         if (departamento == null)
         {
@@ -71,7 +71,7 @@ public class DepartamentoesController : Controller
             return NotFound();
         }
 
-        var departamento = await _context.Departamento.FindAsync(id);
+        var departamento = await _context.Departamentos.FindAsync(id);
         if (departamento == null)
         {
             return NotFound();
@@ -120,7 +120,7 @@ public class DepartamentoesController : Controller
             return NotFound();
         }
 
-        var departamento = await _context.Departamento
+        var departamento = await _context.Departamentos
             .FirstOrDefaultAsync(m => m.DepartamentoId == id);
         if (departamento == null)
         {
@@ -135,10 +135,10 @@ public class DepartamentoesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(long? id)
     {
-        var departamento = await _context.Departamento.FindAsync(id);
+        var departamento = await _context.Departamentos.FindAsync(id);
         if (departamento != null)
         {
-            _context.Departamento.Remove(departamento);
+            _context.Departamentos.Remove(departamento);
         }
 
         await _context.SaveChangesAsync();
@@ -147,7 +147,7 @@ public class DepartamentoesController : Controller
 
     private bool DepartamentoExists(long? id)
     {
-        return _context.Departamento.Any(e => e.DepartamentoId == id);
+        return _context.Departamentos.Any(e => e.DepartamentoId == id);
     }
 }
 

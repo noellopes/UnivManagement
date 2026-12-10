@@ -96,7 +96,7 @@ public class DepartamentosController : Controller
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!DepartamentoExists(departamento.DepartamentoId))
+                if (!DepartamentoExists((int)departamento.DepartamentoId))
                 {
                     return NotFound();
                 }

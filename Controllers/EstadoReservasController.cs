@@ -17,7 +17,7 @@ namespace UnivManagement.Controllers
         // GET: EstadoReservas
         public async Task<IActionResult> Index()
         {
-            return View(await _context.EstadoReserva.ToListAsync());
+            return View(await _context.EstadoReservas.ToListAsync());
         }
 
         // GET: EstadoReservas/Details/5
@@ -28,7 +28,7 @@ namespace UnivManagement.Controllers
                 return NotFound();
             }
 
-            var estadoReserva = await _context.EstadoReserva
+            var estadoReserva = await _context.EstadoReservas
                 .FirstOrDefaultAsync(m => m.EstadoReservaId == id);
             if (estadoReserva == null)
             {
@@ -66,7 +66,7 @@ namespace UnivManagement.Controllers
                 return NotFound();
             }
 
-            var estadoReserva = await _context.EstadoReserva.FindAsync(id);
+            var estadoReserva = await _context.EstadoReservas.FindAsync(id);
             if (estadoReserva == null)
             {
                 return NotFound();
@@ -115,7 +115,7 @@ namespace UnivManagement.Controllers
                 return NotFound();
             }
 
-            var estadoReserva = await _context.EstadoReserva
+            var estadoReserva = await _context.EstadoReservas
                 .FirstOrDefaultAsync(m => m.EstadoReservaId == id);
             if (estadoReserva == null)
             {
@@ -130,10 +130,10 @@ namespace UnivManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var estadoReserva = await _context.EstadoReserva.FindAsync(id);
+            var estadoReserva = await _context.EstadoReservas.FindAsync(id);
             if (estadoReserva != null)
             {
-                _context.EstadoReserva.Remove(estadoReserva);
+                _context.EstadoReservas.Remove(estadoReserva);
                 await _context.SaveChangesAsync();
             }
 
@@ -142,7 +142,7 @@ namespace UnivManagement.Controllers
 
         private bool EstadoReservaExists(int id)
         {
-            return _context.EstadoReserva.Any(e => e.EstadoReservaId == id);
+            return _context.EstadoReservas.Any(e => e.EstadoReservaId == id);
         }
     }
 }

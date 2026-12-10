@@ -66,7 +66,7 @@ namespace UnivManagement.Data
                     Ativo = true,
                     DataAdmissao = new DateTime(2021, 9, 15),
                     Morada = "Rua da Universidade, 10",
-                    DepartamentoId = deptInformatica?.DepartamentoId
+                    DepartamentoId = (int?) deptInformatica?.DepartamentoId
                 },
                 new Docente
                 {
@@ -78,7 +78,7 @@ namespace UnivManagement.Data
                     Ativo = true,
                     DataAdmissao = new DateTime(2022, 2, 1),
                     Morada = "Avenida Central, 45",
-                    DepartamentoId = deptMatematica?.DepartamentoId
+                    DepartamentoId = (int?) deptMatematica?.DepartamentoId
                 },
                 new Docente
                 {
@@ -90,7 +90,7 @@ namespace UnivManagement.Data
                     Ativo = true,
                     DataAdmissao = new DateTime(2023, 10, 1),
                     Morada = "Praça do Município, 8",
-                    DepartamentoId = deptGestao?.DepartamentoId
+                    DepartamentoId = (int?) deptGestao?.DepartamentoId
                 }
             };
 
