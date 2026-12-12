@@ -488,20 +488,20 @@ namespace UnivManagement.Data
 
         private static void PopulateFuncoesDocentes(UniversityDbContext db)
         {
-            if (db.FuncaoDocente.Any()) return;
+            if (db.CategoriaDocente.Any()) return;
 
-            var funcoes = new List<FuncaoDocente>
+            var funcoes = new List<CategoriaDocente>
             {
-                new FuncaoDocente { Nome = "Professor Catedrático" },
-                new FuncaoDocente { Nome = "Professor Coordenador " },
-                new FuncaoDocente { Nome = "Professor Convidado" },
-                new FuncaoDocente { Nome = "Professor Adjunto" },
-                new FuncaoDocente { Nome = "Professor Investigador" },
-                new FuncaoDocente { Nome = "Assistente" },
-                new FuncaoDocente { Nome = "Monitor" }
+                new CategoriaDocente { Nome = "Professor Catedrático" },
+                new CategoriaDocente { Nome = "Professor Coordenador " },
+                new CategoriaDocente { Nome = "Professor Convidado" },
+                new CategoriaDocente { Nome = "Professor Adjunto" },
+                new CategoriaDocente { Nome = "Professor Investigador" },
+                new CategoriaDocente { Nome = "Assistente" },
+                new CategoriaDocente { Nome = "Monitor" }
             };
 
-            db.FuncaoDocente.AddRange(funcoes);
+            db.CategoriaDocente.AddRange(funcoes);
             db.SaveChanges();
         }
     }

@@ -1,7 +1,7 @@
-@model IEnumerable<UnivManagement.Models.FuncaoDocente>
+@model IEnumerable<UnivManagement.Models.CategoriaDocente>
 
 @{
-    ViewData["Title"] = "Funções Docentes";
+    ViewData["Title"] = "Categorias Docentes";
 }
 @if (ViewBag.SuccessMessage != null)
 {
@@ -24,12 +24,12 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold text-primary mb-1">
-                <i class="bi bi-person-badge-fill me-2"></i>Funções Docentes
+                <i class="bi bi-person-badge-fill me-2"></i>Categorias Docentes
             </h2>
-            <p class="text-muted mb-0">Gestão das funções docentes associadas aos professores da instituição</p>
+            <p class="text-muted mb-0">Gestão das Categorias docentes associadas aos professores da instituição</p>
         </div>
         <a asp-action="Create" class="btn btn-primary rounded-pill px-4 shadow-sm">
-            <i class="bi bi-plus-circle me-1"></i> Criar Nova Função
+            <i class="bi bi-plus-circle me-1"></i> Criar Nova Categoria
         </a>
     </div>
 
@@ -76,13 +76,13 @@
 
                                     <td class="text-center pe-4">
                                         <div class="btn-group" role="group">
-                                            <a asp-action="Edit" asp-route-id="@item.FuncaoDocenteId" class="btn btn-sm btn-outline-warning" title="Editar">
+                                            <a asp-action="Edit" asp-route-id="@item.CategoriaDocenteId" class="btn btn-sm btn-outline-warning" title="Editar">
                                                 <i class="bi bi-pencil-fill"></i> <span class="d-none d-md-inline ms-1">Editar</span>
                                             </a>
-                                            <a asp-action="Details" asp-route-id="@item.FuncaoDocenteId" class="btn btn-sm btn-outline-info" title="Detalhes">
+                                            <a asp-action="Details" asp-route-id="@item.CategoriaDocenteId" class="btn btn-sm btn-outline-info" title="Detalhes">
                                                 <i class="bi bi-info-circle-fill"></i> <span class="d-none d-md-inline ms-1">Detalhes</span>
                                             </a>
-                                            <a asp-action="Delete" asp-route-id="@item.FuncaoDocenteId" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                            <a asp-action="Delete" asp-route-id="@item.CategoriaDocenteId" class="btn btn-sm btn-outline-danger" title="Eliminar">
                                                 <i class="bi bi-trash-fill"></i> <span class="d-none d-md-inline ms-1">Apagar</span>
                                             </a>
                                         </div>
@@ -95,7 +95,7 @@
                             <tr>
                                 <td colspan="4" class="text-center text-muted py-5">
                                     <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
-                                    Nenhuma função docente registada até ao momento.
+                                    Nenhuma Categoria docente registada até ao momento.
                                 </td>
                             </tr>
                         }
