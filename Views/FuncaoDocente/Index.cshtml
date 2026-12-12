@@ -46,9 +46,7 @@
                             <th class="text-center">
                                 <i class="bi bi-toggle-on me-1 text-secondary"></i> Estado
                             </th>
-                            <th class="text-center">
-                                <i class="bi bi-calendar-event me-1 text-secondary"></i> @Html.DisplayNameFor(model => model.DataCriacao)
-                            </th>
+
                             <th class="text-center pe-4">Ações</th>
                         </tr>
                     </thead>
@@ -75,9 +73,7 @@
                                             </span>
                                         }
                                     </td>
-                                    <td class="text-center text-muted">
-                                        @item.DataCriacao.ToString("dd/MM/yyyy HH:mm")
-                                    </td>
+
                                     <td class="text-center pe-4">
                                         <div class="btn-group" role="group">
                                             <a asp-action="Edit" asp-route-id="@item.FuncaoDocenteId" class="btn btn-sm btn-outline-warning" title="Editar">
