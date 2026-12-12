@@ -11,6 +11,15 @@ namespace UnivManagement.Data
         {
             base.OnModelCreating(modelBuilder);
 
+
+
+            //Restrigir a eliminação de um serviço que está associado a um funcionário
+            modelBuilder.Entity<Funcionario>()
+                .HasOne(f => f.Servico)
+                .WithMany(s => s.Funcionarios)
+                .HasForeignKey(f => f.ServicoFuncionarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // Biblioteca: impedir associações duplicadas entre obras e autores
             modelBuilder.Entity<ObraAutor>()
                 .HasIndex(la => new { la.ObraId, la.AutorId })
@@ -135,7 +144,7 @@ namespace UnivManagement.Data
                 new Models.AccommodationManagement.ContractStatus { ContractStatusId = 3, Name = "Terminado" },
                 new Models.AccommodationManagement.ContractStatus { ContractStatusId = 4, Name = "Expirado" });
         
-        
+
 
             // Room: número único por residência:
             modelBuilder.Entity<Models.AccommodationManagement.Room>()
@@ -232,6 +241,6 @@ namespace UnivManagement.Data
         public DbSet<EstadoPossivel> EstadoPossivel { get; set; } = default!;
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
-        public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.CategoriaDocente> CategoriaDocente { get; set; } = default!;
     }
 }
