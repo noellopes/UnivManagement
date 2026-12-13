@@ -3,27 +3,26 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers {
+    // Requests are never deleted: they are closed with a status, and every change stays in their history
     public class ServiceRequestsController : Controller {
-        private const string CancelledStatusName = "Cancelled";
-
         private readonly UniversityDbContext _context;
 
         public ServiceRequestsController(UniversityDbContext context) {
             _context = context;
         }
 
-        // GET: ServiceRequests?search=...&status=2&type=1
-        public async Task<IActionResult> Index(string? search, int? status, int? type, string? msg = null) {
+        // GET: ServiceRequests?search=...&status=2&type=1&page=2
+        public async Task<IActionResult> Index(string? search, int? status, int? type, int page = 1, string? msg = null) {
             if (msg != null) {
                 ViewBag.SuccessMessage = msg;
             }
 
-            var requests = _context.ServiceRequests
+            IQueryable<ServiceRequest> requests = _context.ServiceRequests
                 .Include(r => r.Type)
-                .Include(r => r.Status)
-                .AsQueryable();
+                .Include(r => r.Status);
 
             if (!string.IsNullOrWhiteSpace(search)) {
                 search = search.Trim();
@@ -38,13 +37,17 @@ namespace UnivManagement.Controllers {
                 requests = requests.Where(r => r.ServiceRequestTypeId == type.Value);
             }
 
-            // Keep the filter values so the view can show them again
+            // Keep the filter values so the view and the pagination can use them again
             ViewData["Search"] = search;
             ViewData["Status"] = status;
             ViewData["Type"] = type;
             await PopulateListsAsync(type, status);
 
-            return View(await requests.OrderByDescending(r => r.CreatedAt).ToListAsync());
+            var queryOptions = await QueryOptions<ServiceRequest>.CreateAsync(
+                requests.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.ServiceRequestId),
+                page);
+
+            return View(queryOptions);
         }
 
         // GET: ServiceRequests/Details/5
@@ -53,10 +56,7 @@ namespace UnivManagement.Controllers {
                 return NotFound();
             }
 
-            var serviceRequest = await _context.ServiceRequests
-                .Include(r => r.Type)
-                .Include(r => r.Status)
-                .FirstOrDefaultAsync(r => r.ServiceRequestId == id);
+            var serviceRequest = await FindRequestAsync(id.Value);
             if (serviceRequest == null) {
                 return View("NotFound");
             }
@@ -65,6 +65,8 @@ namespace UnivManagement.Controllers {
                 ViewBag.SuccessMessage = msg;
             }
 
+            // One button for each status the request can move to
+            ViewBag.NextStatuses = await FindNextStatusesAsync(serviceRequest);
             return View(serviceRequest);
         }
 
@@ -94,8 +96,16 @@ namespace UnivManagement.Controllers {
             // Status and dates are always set by the server, never by the form
             serviceRequest.ServiceRequestStatusId = firstStatus!.ServiceRequestStatusId;
             serviceRequest.CreatedAt = DateTime.Now;
-
             _context.Add(serviceRequest);
+
+            // The history starts with the request. EF fills in the request id when it saves both
+            _context.ServiceRequestHistories.Add(new ServiceRequestHistory {
+                ServiceRequest = serviceRequest,
+                NewStatusId = firstStatus.ServiceRequestStatusId,
+                Action = "Request submitted",
+                Author = serviceRequest.RequesterName,
+                ChangedAt = serviceRequest.CreatedAt
+            });
             await _context.SaveChangesAsync();
 
             return RedirectToAction(
@@ -109,58 +119,40 @@ namespace UnivManagement.Controllers {
                 return NotFound();
             }
 
-            var serviceRequest = await _context.ServiceRequests
-                .Include(r => r.Status)
-                .FirstOrDefaultAsync(r => r.ServiceRequestId == id);
+            var serviceRequest = await FindRequestAsync(id.Value);
             if (serviceRequest == null) {
                 return View("NotFound");
             }
 
-            ViewBag.IsClosed = serviceRequest.IsClosed();
             ViewBag.StatusName = serviceRequest.Status?.Name;
-            await PopulateListsAsync(serviceRequest.ServiceRequestTypeId, serviceRequest.ServiceRequestStatusId, forEdit: true);
+            await PopulateListsAsync(serviceRequest.ServiceRequestTypeId);
             return View(serviceRequest);
         }
 
         // POST: ServiceRequests/Edit/5
+        // The status is not in the form: it only changes through ChangeStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id,
-            [Bind("ServiceRequestId,Title,Description,ServiceRequestTypeId,ServiceRequestStatusId,RequesterName,RequesterEmail,AssignedTo")] ServiceRequest posted) {
+            [Bind("ServiceRequestId,Title,Description,ServiceRequestTypeId,RequesterName,RequesterEmail,AssignedTo")] ServiceRequest posted) {
             if (id != posted.ServiceRequestId) {
                 return NotFound();
             }
 
-            var serviceRequest = await _context.ServiceRequests
-                .Include(r => r.Status)
-                .FirstOrDefaultAsync(r => r.ServiceRequestId == id);
+            var serviceRequest = await FindRequestAsync(id);
             if (serviceRequest == null) {
                 return View("NotFound");
             }
 
             await ValidateTypeAsync(posted.ServiceRequestTypeId);
 
-            // A closed request keeps its status. For an open one the status must be in the list,
-            // and cancelling has its own button
-            var closed = serviceRequest.IsClosed();
-            ServiceRequestStatus? status = null;
-            if (!closed) {
-                status = await _context.ServiceRequestStatuses.FindAsync(posted.ServiceRequestStatusId);
-                if (status == null) {
-                    ModelState.AddModelError(nameof(ServiceRequest.ServiceRequestStatusId), "Please choose a status from the list.");
-                } else if (status.Name == CancelledStatusName) {
-                    ModelState.AddModelError(nameof(ServiceRequest.ServiceRequestStatusId), "To cancel a request, use the Cancel request button in its details.");
-                }
-            }
-
             if (!ModelState.IsValid) {
-                ViewBag.IsClosed = closed;
                 ViewBag.StatusName = serviceRequest.Status?.Name;
-                await PopulateListsAsync(posted.ServiceRequestTypeId, posted.ServiceRequestStatusId, forEdit: true);
+                await PopulateListsAsync(posted.ServiceRequestTypeId);
                 return View(posted);
             }
 
-            // Copy only the editable fields; CreatedAt is kept from the database
+            // Copy only the editable fields; status and CreatedAt are kept from the database
             serviceRequest.Title = posted.Title;
             serviceRequest.Description = posted.Description;
             serviceRequest.ServiceRequestTypeId = posted.ServiceRequestTypeId;
@@ -169,14 +161,6 @@ namespace UnivManagement.Controllers {
             serviceRequest.AssignedTo = string.IsNullOrWhiteSpace(posted.AssignedTo) ? null : posted.AssignedTo.Trim();
             serviceRequest.UpdatedAt = DateTime.Now;
 
-            // Only an open request can change status; a status that closes it sets the closing date
-            if (!closed) {
-                serviceRequest.Status = status;
-                if (status!.IsFinal) {
-                    serviceRequest.ClosedAt = DateTime.Now;
-                }
-            }
-
             await _context.SaveChangesAsync();
 
             return RedirectToAction(
@@ -184,90 +168,127 @@ namespace UnivManagement.Controllers {
                 new { id = serviceRequest.ServiceRequestId, msg = "Request edited successfully." });
         }
 
-        // GET: ServiceRequests/Cancel/5
-        public async Task<IActionResult> Cancel(int? id) {
-            if (id == null) {
+        // GET: ServiceRequests/ChangeStatus/5?newStatusId=4
+        public async Task<IActionResult> ChangeStatus(int? id, int? newStatusId) {
+            if (id == null || newStatusId == null) {
                 return NotFound();
             }
 
-            var serviceRequest = await _context.ServiceRequests
-                .Include(r => r.Type)
-                .Include(r => r.Status)
-                .FirstOrDefaultAsync(r => r.ServiceRequestId == id);
+            var serviceRequest = await FindRequestAsync(id.Value);
             if (serviceRequest == null) {
                 return View("NotFound");
             }
 
-            if (serviceRequest.IsClosed()) {
-                ViewBag.ErrorMessage = "This request is closed, so it cannot be cancelled.";
-            }
-
-            return View(serviceRequest);
+            await PrepareChangeStatusViewAsync(serviceRequest, newStatusId.Value);
+            return View(new ChangeStatusViewModel {
+                ServiceRequestId = id.Value,
+                NewStatusId = newStatusId.Value
+            });
         }
 
-        // POST: ServiceRequests/Cancel/5
-        [HttpPost, ActionName("Cancel")]
+        // POST: ServiceRequests/ChangeStatus/5
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CancelConfirmed(int id) {
-            var serviceRequest = await _context.ServiceRequests
-                .Include(r => r.Type)
-                .Include(r => r.Status)
-                .FirstOrDefaultAsync(r => r.ServiceRequestId == id);
+        public async Task<IActionResult> ChangeStatus(int id,
+            [Bind("ServiceRequestId,NewStatusId,FuncionarioId,Note")] ChangeStatusViewModel posted) {
+            if (id != posted.ServiceRequestId) {
+                return NotFound();
+            }
+
+            var serviceRequest = await FindRequestAsync(id);
             if (serviceRequest == null) {
                 return View("NotFound");
             }
 
-            if (serviceRequest.IsClosed()) {
-                ViewBag.ErrorMessage = "This request is closed, so it cannot be cancelled.";
-                return View("Cancel", serviceRequest);
+            var newStatus = await PrepareChangeStatusViewAsync(serviceRequest, posted.NewStatusId);
+            if (newStatus == null) {
+                return View(posted);
             }
 
-            // The statuses are configurable, so the cancelled one is found by its name
-            var cancelled = await _context.ServiceRequestStatuses
-                .FirstOrDefaultAsync(s => s.Name == CancelledStatusName && s.IsFinal);
-            if (cancelled == null) {
-                ViewBag.ErrorMessage = "There is no closing status called Cancelled. Add it in the statuses first.";
-                return View("Cancel", serviceRequest);
+            var funcionario = posted.FuncionarioId == null
+                ? null
+                : await _context.Funcionario.FindAsync(posted.FuncionarioId);
+            if (posted.FuncionarioId != null && funcionario == null) {
+                ModelState.AddModelError(nameof(ChangeStatusViewModel.FuncionarioId), "Please choose an employee from the list.");
+            }
+            if (newStatus.RequiresNote && string.IsNullOrWhiteSpace(posted.Note)) {
+                ModelState.AddModelError(nameof(ChangeStatusViewModel.Note), $"A note is required to set the status {newStatus.Name}.");
             }
 
-            serviceRequest.Status = cancelled;
-            serviceRequest.UpdatedAt = DateTime.Now;
-            serviceRequest.ClosedAt = DateTime.Now;
-            await _context.SaveChangesAsync();
+            if (!ModelState.IsValid) {
+                return View(posted);
+            }
+
+            await ChangeStatusAsync(serviceRequest, newStatus, funcionario!.Nome, posted.Note);
 
             return RedirectToAction(
                 nameof(Details),
-                new { id = serviceRequest.ServiceRequestId, msg = "Request cancelled successfully." });
+                new { id = serviceRequest.ServiceRequestId, msg = $"Status changed to {newStatus.Name}." });
         }
 
-        // GET: ServiceRequests/Delete/5
-        public async Task<IActionResult> Delete(int? id) {
-            if (id == null) {
-                return NotFound();
+        // The only place where the status of a request changes: the request and its new history entry
+        // are saved together, so the status shown is always the one of the last entry
+        private async Task ChangeStatusAsync(ServiceRequest serviceRequest, ServiceRequestStatus newStatus, string author, string? note) {
+            var now = DateTime.Now;
+
+            _context.ServiceRequestHistories.Add(new ServiceRequestHistory {
+                ServiceRequestId = serviceRequest.ServiceRequestId,
+                OldStatusId = serviceRequest.ServiceRequestStatusId,
+                NewStatusId = newStatus.ServiceRequestStatusId,
+                Action = newStatus.IsFinal ? $"Request {newStatus.Name.ToLower()}" : "Status changed",
+                Author = author,
+                Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
+                ChangedAt = now
+            });
+
+            serviceRequest.Status = newStatus;
+            serviceRequest.UpdatedAt = now;
+            if (newStatus.IsFinal) {
+                serviceRequest.ClosedAt = now;
             }
 
-            var serviceRequest = await _context.ServiceRequests
+            await _context.SaveChangesAsync();
+        }
+
+        // The statuses a request can move to: any other one while it is open, except going back to the first.
+        // When the table of status transitions exists, this is the only method that has to change
+        private async Task<List<ServiceRequestStatus>> FindNextStatusesAsync(ServiceRequest serviceRequest) {
+            if (serviceRequest.IsClosed()) {
+                return new List<ServiceRequestStatus>();
+            }
+
+            var firstStatus = await FindFirstStatusAsync();
+            var statuses = await _context.ServiceRequestStatuses.OrderBy(s => s.DisplayOrder).ToListAsync();
+
+            return statuses
+                .Where(s => s.ServiceRequestStatusId != serviceRequest.ServiceRequestStatusId
+                    && s.ServiceRequestStatusId != firstStatus?.ServiceRequestStatusId)
+                .ToList();
+        }
+
+        // What the ChangeStatus page shows. Returns null if the request cannot move to that status
+        private async Task<ServiceRequestStatus?> PrepareChangeStatusViewAsync(ServiceRequest serviceRequest, int newStatusId) {
+            var newStatus = (await FindNextStatusesAsync(serviceRequest))
+                .FirstOrDefault(s => s.ServiceRequestStatusId == newStatusId);
+
+            var funcionarios = await _context.Funcionario
+                .Where(f => f.Ativo)
+                .OrderBy(f => f.Nome)
+                .ToListAsync();
+
+            ViewBag.Request = serviceRequest;
+            ViewBag.NewStatus = newStatus;
+            ViewData["Funcionarios"] = new SelectList(funcionarios,
+                nameof(Funcionario.FuncionarioId), nameof(Funcionario.Nome));
+
+            return newStatus;
+        }
+
+        private async Task<ServiceRequest?> FindRequestAsync(int id) {
+            return await _context.ServiceRequests
                 .Include(r => r.Type)
                 .Include(r => r.Status)
                 .FirstOrDefaultAsync(r => r.ServiceRequestId == id);
-            if (serviceRequest == null) {
-                return RedirectToAction(nameof(Index), new { msg = "The request was already deleted." });
-            }
-
-            return View(serviceRequest);
-        }
-
-        // POST: ServiceRequests/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id) {
-            var serviceRequest = await _context.ServiceRequests.FindAsync(id);
-            if (serviceRequest != null) {
-                _context.ServiceRequests.Remove(serviceRequest);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToAction(nameof(Index), new { msg = "Request deleted successfully." });
         }
 
         // New requests start with the first status of the list that does not close the request
@@ -287,17 +308,13 @@ namespace UnivManagement.Controllers {
             }
         }
 
-        // Types and statuses for the select lists of the forms and the filters.
-        // The edit form leaves out Cancelled, because cancelling has its own button
-        private async Task PopulateListsAsync(int? selectedTypeId = null, int? selectedStatusId = null, bool forEdit = false) {
+        // Types and statuses for the select lists of the forms and the filters
+        private async Task PopulateListsAsync(int? selectedTypeId = null, int? selectedStatusId = null) {
             var types = await _context.ServiceRequestTypes.OrderBy(t => t.Name).ToListAsync();
             ViewData["Types"] = new SelectList(types,
                 nameof(ServiceRequestType.ServiceRequestTypeId), nameof(ServiceRequestType.Name), selectedTypeId);
 
-            var statuses = await _context.ServiceRequestStatuses
-                .Where(s => !forEdit || s.Name != CancelledStatusName)
-                .OrderBy(s => s.DisplayOrder)
-                .ToListAsync();
+            var statuses = await _context.ServiceRequestStatuses.OrderBy(s => s.DisplayOrder).ToListAsync();
             ViewData["Statuses"] = new SelectList(statuses,
                 nameof(ServiceRequestStatus.ServiceRequestStatusId), nameof(ServiceRequestStatus.Name), selectedStatusId);
         }

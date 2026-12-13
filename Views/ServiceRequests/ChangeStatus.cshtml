@@ -1,0 +1,96 @@
+@model ChangeStatusViewModel
+
+@{
+    ViewData["Title"] = "Change status";
+    ServiceRequest request = ViewBag.Request;
+    ServiceRequestStatus? newStatus = ViewBag.NewStatus;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div class="mb-4">
+                <h1 class="h2 mb-1">Change status</h1>
+                <p class="text-body-secondary mb-0">@request.Title</p>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    @if (newStatus == null)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+                            This request cannot move to that status. It may already be closed.
+                        </div>
+
+                        <a asp-action="Details" asp-route-id="@request.ServiceRequestId" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left-square me-1" aria-hidden="true"></i>
+                            Back to request
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="mb-4">
+                            <span class="badge text-bg-@(request.Status?.Color ?? "secondary")">@request.Status?.Name</span>
+                            <i class="bi bi-arrow-right mx-2" aria-hidden="true"></i>
+                            <span class="badge text-bg-@newStatus.Color">@newStatus.Name</span>
+                        </p>
+
+                        @if (newStatus.IsFinal)
+                        {
+                            <div class="alert alert-warning" role="alert">
+                                <i class="bi bi-lock-fill me-2" aria-hidden="true"></i>
+                                This status closes the request and it cannot be reopened.
+                            </div>
+                        }
+
+                        <form asp-action="ChangeStatus" asp-route-id="@Model.ServiceRequestId" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="ServiceRequestId" />
+                            <input type="hidden" asp-for="NewStatusId" />
+
+                            <div class="mb-3">
+                                <label asp-for="FuncionarioId" class="form-label fw-semibold"></label>
+                                <select asp-for="FuncionarioId" asp-items="ViewBag.Funcionarios" class="form-select">
+                                    <option value="">Select an employee</option>
+                                </select>
+                                <span asp-validation-for="FuncionarioId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Note" class="form-label fw-semibold"></label>
+                                <textarea asp-for="Note" class="form-control" rows="4"
+                                          placeholder="@(newStatus.RequiresNote ? "Explain the reason" : "Optional note")"></textarea>
+                                <span asp-validation-for="Note" class="text-danger small"></span>
+                                @if (newStatus.RequiresNote)
+                                {
+                                    <div class="form-text">This status requires a note.</div>
+                                }
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-@newStatus.Color">
+                                    <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                                    Confirm
+                                </button>
+
+                                <a asp-action="Details" asp-route-id="@Model.ServiceRequestId" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left-square me-1" aria-hidden="true"></i>
+                                    Back to request
+                                </a>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
