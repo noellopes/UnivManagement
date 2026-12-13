@@ -15,6 +15,7 @@ namespace UnivManagement.Data
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
             PopulateStudents(db);
+            PopulateCourseEnrolments(db);
             PopulateServicosFuncionarios(db);
             PopulateServiceRequestTypes(db);
             PopulateServiceRequestCatalogItems(db);
@@ -437,6 +438,28 @@ namespace UnivManagement.Data
 
             dbContext.Student.AddRange(students);
             dbContext.SaveChanges();
+        }
+
+        // Two students to check the eligibility rule: one finished the course, the other did not
+        private static void PopulateCourseEnrolments(UniversityDbContext db)
+        {
+            if (db.InscrCourse.Any()) return;
+
+            var graduate = db.Student.FirstOrDefault(s => s.NumStudent == "1000001");
+            var undergraduate = db.Student.FirstOrDefault(s => s.NumStudent == "1000002");
+            if (graduate == null || undergraduate == null) return;
+
+            // Reuse the academic years and states that exist and create only the missing ones
+            AcademicYear Year(int start) => db.AcademicYear.FirstOrDefault(y => y.StartYear == start)
+                ?? new AcademicYear { AcademicYearId = 0, StartYear = start, EndYear = start + 1 };
+            StateInscCourse State(string name) => db.StateInscCourse.FirstOrDefault(s => s.Name == name)
+                ?? new StateInscCourse { Name = name };
+
+            db.InscrCourse.AddRange(
+                new InscrCourse { Student = graduate, AcademicYear = Year(2023), StateInscCourse = State("CONCLUDED"), CourseStudyPlanYearId = 1, DateInscr = new DateOnly(2023, 9, 18), DateGrad = new DateOnly(2024, 7, 12), FinalAvgGrade = 15.5m, CourseFeePaid = true },
+                new InscrCourse { Student = undergraduate, AcademicYear = Year(2026), StateInscCourse = State("ENROLLED"), CourseStudyPlanYearId = 1, DateInscr = new DateOnly(2026, 9, 14), FinalAvgGrade = 12m, CourseFeePaid = true }
+            );
+            db.SaveChanges();
         }
 
         private static void PopulateCourseStates(UniversityDbContext dbContext)
