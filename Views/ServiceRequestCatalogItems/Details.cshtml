@@ -56,6 +56,43 @@
         </div>
     </div>
 
+    @if (Model.EligibilityRule != EligibilityRule.None)
+    {
+        bool? isEligible = ViewBag.IsEligible;
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h2 class="h5">Check a student</h2>
+                <form asp-action="Details" asp-route-id="@Model.ServiceRequestCatalogItemId" method="get" class="row g-2">
+                    <div class="col-sm-6">
+                        <label for="studentId" class="visually-hidden">Student</label>
+                        <select id="studentId" name="studentId" asp-items="ViewBag.Students" class="form-select" required>
+                            <option value="">Choose a student</option>
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-outline-primary">Check</button>
+                    </div>
+                </form>
+
+                @if (isEligible == true)
+                {
+                    <div class="alert alert-success mt-3 mb-0" role="alert">
+                        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                        This student can ask for this service.
+                    </div>
+                }
+                else if (isEligible == false)
+                {
+                    <div class="alert alert-warning mt-3 mb-0" role="alert">
+                        <i class="bi bi-x-circle me-2" aria-hidden="true"></i>
+                        This student cannot ask for this service yet.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
     <div class="mt-4">
         <a asp-action="Edit" asp-route-id="@Model.ServiceRequestCatalogItemId" class="btn btn-primary">Edit</a>
         <a asp-action="Index" class="btn btn-secondary">Back to list</a>

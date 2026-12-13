@@ -3,14 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using UnivManagement.Models;
 using UnivManagement.Data;
+using UnivManagement.Services;
 
 public class ServiceRequestCatalogItemsController : Controller
 {
     private readonly UniversityDbContext _context;
+    private readonly IEligibilityService _eligibility;
 
-    public ServiceRequestCatalogItemsController(UniversityDbContext context)
+    public ServiceRequestCatalogItemsController(UniversityDbContext context, IEligibilityService eligibility)
     {
         _context = context;
+        _eligibility = eligibility;
     }
 
     // GET: SERVICEREQUESTCATALOGITEMS
@@ -24,7 +27,7 @@ public class ServiceRequestCatalogItemsController : Controller
     }
 
     // GET: SERVICEREQUESTCATALOGITEMS/Details/5
-    public async Task<IActionResult> Details(int? id, string? successMessage = null)
+    public async Task<IActionResult> Details(int? id, int? studentId = null, string? successMessage = null)
     {
         if (id == null)
         {
@@ -42,6 +45,16 @@ public class ServiceRequestCatalogItemsController : Controller
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
+        }
+
+        // A service with a rule can be checked against a student
+        if (servicerequestcatalogitem.EligibilityRule != EligibilityRule.None)
+        {
+            ViewBag.Students = new SelectList(_context.Student.OrderBy(s => s.Name), "StudentId", "Name", studentId);
+            if (studentId != null)
+            {
+                ViewBag.IsEligible = await _eligibility.IsEligibleAsync(servicerequestcatalogitem, studentId);
+            }
         }
 
         return View(servicerequestcatalogitem);
