@@ -10,13 +10,13 @@ namespace UnivManagement.Data
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
 
+            PopulateServiceRequestTypes(db);
             PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
             PopulateStudents(db);
             PopulateServicosFuncionarios(db);
-            PopulateServiceRequestTypes(db);
             PopulateServiceRequestCatalogItems(db);
             PopulateServiceRequestStatuses(db);
             PopulateServiceRequestPriorities(db);
@@ -130,12 +130,26 @@ namespace UnivManagement.Data
             if (db == null || db.ServiceRequestTypes.Any()) return;
 
             db.ServiceRequestTypes.AddRange(
-                new ServiceRequestType { Name = "Certificate", Description = "Request an enrolment or attendance certificate." },
-                new ServiceRequestType { Name = "Official document", Description = "Request an official academic document." },
-                new ServiceRequestType { Name = "Student support", Description = "Ask for help or guidance from student services." },
-                new ServiceRequestType { Name = "Maintenance", Description = "Report a problem in a building, room or equipment." },
-                new ServiceRequestType { Name = "Other" }
+                new ServiceRequestType { Name = "Certificate", Description = "Request an enrolment or attendance certificate.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Official document", Description = "Request an official academic document.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Student support", Description = "Ask for help or guidance from student services.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Maintenance", Description = "Report a problem in a building, room or equipment.", AllowedRole = RequesterRole.Employee },
+                new ServiceRequestType { Name = "Other" },
+                new ServiceRequestType { Name = "Tuition and fees", Description = "Ask about tuition payments, instalments or fee waivers.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Academic recognition", Description = "Request the recognition of previous studies or credits.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Exam and grades", Description = "Request an exam review or the correction of a grade.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Internship", Description = "Internship agreements and related paperwork.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Mobility", Description = "Erasmus and other international mobility paperwork.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Scholarship", Description = "Questions or applications about scholarships and financial aid.", AllowedRole = RequesterRole.Student },
+                new ServiceRequestType { Name = "Teaching resources", Description = "Request materials, software or equipment for a class.", AllowedRole = RequesterRole.Teacher },
+                new ServiceRequestType { Name = "Room booking", Description = "Book a classroom, a lab or a meeting room.", AllowedRole = RequesterRole.Teacher },
+                new ServiceRequestType { Name = "Equipment request", Description = "Request office furniture, supplies or equipment.", AllowedRole = RequesterRole.Employee },
+                new ServiceRequestType { Name = "Human resources", Description = "Questions about contracts, leave or payroll.", AllowedRole = RequesterRole.Employee },
+                new ServiceRequestType { Name = "IT support", Description = "Report or request something about computers, accounts or the network." },
+                new ServiceRequestType { Name = "Complaint or suggestion", Description = "Send a complaint, a suggestion or a compliment." }
             );
+
+            db.SaveChanges();
         }
 
         private static void PopulateServiceRequestCatalogItems(UniversityDbContext db)
