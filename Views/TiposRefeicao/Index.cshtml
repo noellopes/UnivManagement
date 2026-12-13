@@ -4,6 +4,19 @@
     ViewData["Title"] = "Tipos de refeição";
 }
 
+@if (ViewBag.SuccessMessage != null)
+{
+    var mensagem = (string)ViewBag.SuccessMessage;
+    var classe = mensagem.StartsWith("Aviso") ? "alert-warning" : "alert-success";
+    var icone = mensagem.StartsWith("Aviso") ? "bi-exclamation-triangle" : "bi-check-circle";
+
+    <div class="alert @classe alert-dismissible fade show mb-4" role="alert">
+        <i class="bi @icone me-2" aria-hidden="true"></i>
+        @mensagem
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
 <h1>Tipos de refeição</h1>
 
 <p>
