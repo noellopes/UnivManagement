@@ -1,7 +1,8 @@
-@model IEnumerable<UnivManagement.Models.ServiceRequest>
+@model QueryOptions<ServiceRequest>
 
 @{
     ViewData["Title"] = "Requests";
+    var requests = Model.Items;
 }
 
 @if (ViewBag.SuccessMessage != null)
@@ -49,16 +50,16 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.Title)</th>
-                    <th>@Html.DisplayNameFor(model => model.Type)</th>
-                    <th>@Html.DisplayNameFor(model => model.Status)</th>
+                    <th>@Html.DisplayNameFor(model => requests.First().Title)</th>
+                    <th>@Html.DisplayNameFor(model => requests.First().Type)</th>
+                    <th>@Html.DisplayNameFor(model => requests.First().Status)</th>
                     <th>Requester</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedAt)</th>
+                    <th>@Html.DisplayNameFor(model => requests.First().CreatedAt)</th>
                     <th class="text-end" style="width: 180px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
-                @if (!Model.Any())
+                @if (!requests.Any())
                 {
                     <tr>
                         <td colspan="6" class="text-center py-5 text-muted">No requests found.</td>
@@ -66,7 +67,7 @@
                 }
                 else
                 {
-                    @foreach (var item in Model)
+                    @foreach (var item in requests)
                     {
                         <tr>
                             <td class="fw-semibold">@item.Title</td>
@@ -91,9 +92,9 @@
                                         <i class="bi bi-eye-fill"></i>
                                     </a>
 
-                                    <a asp-action="Delete" asp-route-id="@item.ServiceRequestId"
-                                       class="btn btn-outline-danger" title="Delete">
-                                        <i class="bi bi-trash-fill"></i>
+                                    <a asp-controller="ServiceRequestHistories" asp-action="Index" asp-route-requestId="@item.ServiceRequestId"
+                                       class="btn btn-outline-secondary" title="History">
+                                        <i class="bi bi-clock-history"></i>
                                     </a>
                                 </div>
                             </td>
@@ -102,5 +103,8 @@
                 }
             </tbody>
         </table>
+        <div class="m-2 mt-4">
+            <partial name="_Pagination" model="Model" />
+        </div>
     </div>
 </div>
