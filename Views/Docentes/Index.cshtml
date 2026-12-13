@@ -18,7 +18,7 @@
                name="searchString"
                value="@currentFilter"
                class="form-control"
-               placeholder="Pesquisar por nome, email ou número..." />
+               placeholder="Pesquisar por nome ou número..." />
     </div>
     <div class="col-auto">
         <button type="submit" class="btn btn-outline-primary">Pesquisar</button>
@@ -34,7 +34,6 @@
         <tr>
             <th>Número de Docente</th>
             <th>Nome</th>
-            <th>Email</th>
             <th>Estado</th>
             <th class="text-end">Ações</th>
         </tr>
@@ -43,7 +42,7 @@
         @if (!Model.Items.Any())
         {
             <tr>
-                <td colspan="5" class="text-center text-muted py-4">
+                <td colspan="4" class="text-center text-muted py-4">
                     Não existem docentes para apresentar.
                 </td>
             </tr>
@@ -55,7 +54,6 @@
                 <tr>
                     <td class="fw-semibold">@item.NumDocente</td>
                     <td>@item.Nome</td>
-                    <td>@item.Email</td>
                     <td>
                         @if (item.Ativo)
                         {
