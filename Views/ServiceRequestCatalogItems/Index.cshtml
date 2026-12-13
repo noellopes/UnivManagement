@@ -1,7 +1,8 @@
-@model IEnumerable<ServiceRequestCatalogItem>
+@model QueryOptions<ServiceRequestCatalogItem>
 
 @{
     ViewData["Title"] = "Service catalog";
+    var items = Model.Items;
 }
 
 <div class="container py-4">
@@ -26,13 +27,13 @@
         <a asp-action="Create" class="btn btn-primary">New service</a>
     </header>
 
-    @if (Model != null && Model.Any())
+    @if (items.Any())
     {
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>@Html.DisplayNameFor(model => model.Name)</th>
+                        <th>Name</th>
                         <th>Type</th>
                         <th>Processing days</th>
                         <th>Eligibility rule</th>
@@ -41,7 +42,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in Model)
+                    @foreach (var item in items)
                     {
                         <tr>
                             <td class="fw-semibold">@Html.DisplayFor(modelItem => item.Name)</td>
@@ -74,6 +75,8 @@
                 </tbody>
             </table>
         </div>
+
+        <partial name="_Pagination" model="Model" />
     }
     else
     {

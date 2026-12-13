@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using UnivManagement.Models;
 using UnivManagement.Data;
 using UnivManagement.Services;
+using UnivManagement.ViewModels;
 
 public class ServiceRequestCatalogItemsController : Controller
 {
@@ -17,13 +18,20 @@ public class ServiceRequestCatalogItemsController : Controller
     }
 
     // GET: SERVICEREQUESTCATALOGITEMS
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
-        return View(await _context.ServiceRequestCatalogItems.Include(c => c.Type).ToListAsync());
+
+        var query = _context.ServiceRequestCatalogItems
+            .Include(c => c.Type)
+            .OrderBy(c => c.Name)
+            .AsQueryable();
+        var model = await QueryOptions<ServiceRequestCatalogItem>.CreateAsync(query, page);
+
+        return View(model);
     }
 
     // GET: SERVICEREQUESTCATALOGITEMS/Details/5
