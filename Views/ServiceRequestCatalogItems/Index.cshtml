@@ -35,6 +35,7 @@
                         <th>@Html.DisplayNameFor(model => model.Name)</th>
                         <th>Type</th>
                         <th>Processing days</th>
+                        <th>Eligibility rule</th>
                         <th>Active</th>
                         <th></th>
                     </tr>
@@ -46,6 +47,7 @@
                             <td class="fw-semibold">@Html.DisplayFor(modelItem => item.Name)</td>
                             <td>@item.Type?.Name</td>
                             <td>@Html.DisplayFor(modelItem => item.ProcessingDays)</td>
+                            <td>@Html.DisplayFor(modelItem => item.EligibilityRule)</td>
                             <td>
                                 @if (item.IsActive)
                                 {

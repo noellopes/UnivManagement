@@ -38,6 +38,9 @@
                 <dt class="col-sm-3">Required documents</dt>
                 <dd class="col-sm-9">@Html.DisplayFor(model => model.RequiredDocuments)</dd>
 
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.EligibilityRule)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.EligibilityRule)</dd>
+
                 <dt class="col-sm-3">Active</dt>
                 <dd class="col-sm-9">
                     @if (Model.IsActive)

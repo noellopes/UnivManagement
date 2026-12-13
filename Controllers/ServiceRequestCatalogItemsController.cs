@@ -59,7 +59,7 @@ public class ServiceRequestCatalogItemsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("ServiceRequestCatalogItemId,Name,Description,ServiceRequestTypeId,ProcessingDays,RequiredDocuments,IsActive")] ServiceRequestCatalogItem servicerequestcatalogitem)
+    public async Task<IActionResult> Create([Bind("ServiceRequestCatalogItemId,Name,Description,ServiceRequestTypeId,ProcessingDays,RequiredDocuments,IsActive,EligibilityRule")] ServiceRequestCatalogItem servicerequestcatalogitem)
     {
         // Two services cannot have the same name
         if (_context.ServiceRequestCatalogItems.Any(c => c.Name == servicerequestcatalogitem.Name))
@@ -114,7 +114,7 @@ public class ServiceRequestCatalogItemsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("ServiceRequestCatalogItemId,Name,Description,ServiceRequestTypeId,ProcessingDays,RequiredDocuments,IsActive")] ServiceRequestCatalogItem servicerequestcatalogitem)
+    public async Task<IActionResult> Edit(int? id, [Bind("ServiceRequestCatalogItemId,Name,Description,ServiceRequestTypeId,ProcessingDays,RequiredDocuments,IsActive,EligibilityRule")] ServiceRequestCatalogItem servicerequestcatalogitem)
     {
         if (id != servicerequestcatalogitem.ServiceRequestCatalogItemId)
         {
