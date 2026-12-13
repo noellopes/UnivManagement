@@ -23,9 +23,7 @@
             <th>
                 @Html.DisplayNameFor(model => model.NomeTipo)
             </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Obrigatorio)
-            </th>
+
             <th 
                 class="text-end">Ações
             </th>
@@ -37,20 +35,11 @@
             <td>
                 @Html.DisplayFor(model => item.NomeTipo)
             </td>
-            <td>
-                @if (item.Obrigatorio)
-                {
-                    <span class="badge rounded-pill text-bg-success">Sim</span>
-                }
-                else
-                {
-                    <span class="badge rounded-pill text-bg-secondary">Não</span>
-                }
-            </td>
+            
             <td class ="text-end">
-                        <a asp-action="Edit" asp-route-id="@item.TipoDocumentoId" class="btn btn-sm btn-outline-primary">Edit</a> 
-                        <a asp-action="Details" asp-route-id="@item.TipoDocumentoId" class="btn btn-sm btn-outline-secondary">Details</a>
-                        <a asp-action="Delete" asp-route-id="@item.TipoDocumentoId" class="btn btn-sm btn-outline-danger">Delete</a>
+                        <a asp-action="Edit" asp-route-id="@item.TipoDocumentoId" class="btn btn-sm btn-outline-primary">Editar</a> 
+                        <a asp-action="Details" asp-route-id="@item.TipoDocumentoId" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                        <a asp-action="Delete" asp-route-id="@item.TipoDocumentoId" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </td>
         </tr>
 }
