@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
+using UnivManagement.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<ApplicationUsersDbContext>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IEligibilityService, EligibilityService>();
 
 var app = builder.Build();
 
