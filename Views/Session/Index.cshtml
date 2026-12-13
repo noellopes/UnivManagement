@@ -34,16 +34,22 @@
                             </th>
                             <th class="text-center">Horário</th>
                             <th class="text-center">
-                                @Html.DisplayNameFor(model => model.TipoAula)
+                                @Html.DisplayNameFor(model => model.LessonTypeId)
                             </th>
                             <th class="text-center">
-                                Turma
+                                @Html.DisplayNameFor(model => model.CourseId)
                             </th>
                             <th class="text-center">
-                                @Html.DisplayNameFor(model => model.IdSala)
+                                @Html.DisplayNameFor(model => model.GroupId)
                             </th>
                             <th class="text-center">
-                                Estado
+                                @Html.DisplayNameFor(model => model.RoomId)
+                            </th>
+                            <th class="text-center">
+                                Ano / Sem.
+                            </th>
+                            <th class="text-center">
+                                @Html.DisplayNameFor(model => model.Ativo)
                             </th>
                             <th class="text-end pe-4">Ações</th>
                         </tr>
@@ -54,24 +60,30 @@
                             <tr>
                                 <td class="ps-4 fw-semibold text-dark">
                                     <i class="bi bi-calendar3 me-1 text-primary"></i>
-                                    @Html.DisplayFor(model => item.DiaSemana)
+                                    @Html.DisplayFor(modelItem => item.DiaSemana)
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-light text-dark border">
                                         <i class="bi bi-clock me-1 text-muted"></i>
-                                        @Html.DisplayFor(model => item.HoraInicio) - @Html.DisplayFor(model => item.HoraFim)
+                                        @item.HoraInicio.ToString(@"hh\:mm") - @item.HoraFim.ToString(@"hh\:mm")
                                     </span>
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill px-3 py-1">
-                                        @Html.DisplayFor(model => item.TipoAula)
+                                        @(item.LessonType?.Nome ?? "N/D")
                                     </span>
+                                </td>
+                                <td class="text-center text-dark">
+                                    @(item.Course?.Name ?? "N/D")
                                 </td>
                                 <td class="text-center fw-semibold text-dark">
                                     @(item.Group?.NomeTurma ?? "Sem Turma")
                                 </td>
                                 <td class="text-center text-muted">
-                                    @Html.DisplayFor(model => item.IdSala)
+                                    @(item.Room != null ? $"Sala {item.Room.Number}" : "N/D")
+                                </td>
+                                <td class="text-center text-muted small">
+                                    @(item.AcademicYear != null ? item.AcademicYear.ToString() : "N/D") (@item.Semestre º Sem.)
                                 </td>
                                 <td class="text-center">
                                     @if (item.Ativo)
