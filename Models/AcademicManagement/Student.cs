@@ -25,10 +25,10 @@ public class Student : IValidatableObject
     public required string Gender { get; set; }
 
     /* ---------- NACIONALIDADE (cidadania) ---------- */
-
+    [Required(ErrorMessage = "A {0} é obrigatória.")]
     [Range(1, int.MaxValue, ErrorMessage = "A {0} é obrigatória.")]
     [Display(Name = "Nacionalidade")]
-    public int NationalityId { get; set; }
+    public int? NationalityId { get; set; }
 
     public Nationality? Nationality { get; set; }
 
@@ -81,9 +81,10 @@ public class Student : IValidatableObject
     [Display(Name = "Email")]
     public required string Email { get; set; }
 
+    [Required(ErrorMessage = "O {0} é obrigatório.")]
     [Range(1, int.MaxValue, ErrorMessage = "O {0} é obrigatório.")]
     [Display(Name = "Indicativo do País")]
-    public int CountryPhoneCodeId { get; set; }
+    public int? CountryPhoneCodeId { get; set; }
 
     public CountryPhoneCode? CountryPhoneCode { get; set; }
 
