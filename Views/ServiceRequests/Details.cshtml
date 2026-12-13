@@ -108,23 +108,32 @@
                 </div>
 
                 <div class="card-footer bg-body-tertiary p-3">
+                    @* One button for each status the request can move to; none if it is closed *@
+                    @if (((List<ServiceRequestStatus>)ViewBag.NextStatuses).Count > 0)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mb-3 pb-3 border-bottom">
+                            @foreach (var status in (List<ServiceRequestStatus>)ViewBag.NextStatuses)
+                            {
+                                var label = status.Name switch {
+                                    "Resolved" => "Resolve",
+                                    "Rejected" => "Reject",
+                                    "Cancelled" => "Cancel request",
+                                    _ => "Set as " + status.Name
+                                };
+                                <a asp-action="ChangeStatus" asp-route-id="@Model.ServiceRequestId" asp-route-newStatusId="@status.ServiceRequestStatusId"
+                                   class="btn btn-@status.Color">@label</a>
+                            }
+                        </div>
+                    }
                     <div class="d-flex flex-wrap gap-2">
                         <a asp-action="Edit" asp-route-id="@Model?.ServiceRequestId" class="btn btn-primary">
                             <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
                             Edit
                         </a>
 
-                        @if (Model?.IsClosed() != true)
-                        {
-                            <a asp-action="Cancel" asp-route-id="@Model?.ServiceRequestId" class="btn btn-warning">
-                                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
-                                Cancel request
-                            </a>
-                        }
-
-                        <a asp-action="Delete" asp-route-id="@Model?.ServiceRequestId" class="btn btn-danger">
-                            <i class="bi bi-trash" aria-hidden="true"></i>
-                            Delete
+                        <a asp-controller="ServiceRequestHistories" asp-action="Index" asp-route-requestId="@Model?.ServiceRequestId" class="btn btn-outline-primary">
+                            <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+                            History
                         </a>
 
                         <a asp-action="Index" class="btn btn-outline-secondary">
