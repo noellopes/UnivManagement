@@ -50,7 +50,7 @@ public class Student : IValidatableObject
     public string? Apartment { get; set; }
 
     [Required(ErrorMessage = "O {0} é obrigatório.")]
-    [StringLength(8, MinimumLength = 8, ErrorMessage = "O {0} deve ter exatamente {1} caracteres.")]
+    [StringLength(8, MinimumLength = 8, ErrorMessage = "O {0} deve ter exatamente {1} caracteres e deve estar no formato XXXX-YYY.")]
     [RegularExpression(@"^[0-9]{4}-[0-9]{3}$", ErrorMessage = "O {0} deve estar no formato XXXX-YYY.")]
     [Display(Name = "Código Postal")]
     public required string PostalCode { get; set; }
