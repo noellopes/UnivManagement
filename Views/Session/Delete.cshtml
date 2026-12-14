@@ -40,46 +40,55 @@
                 <dd class="col-sm-8 text-dark mb-0">
                     <span class="badge bg-light text-dark border">
                         <i class="bi bi-clock me-1 text-muted"></i>
-                        @Html.DisplayFor(model => model.HoraInicio) - @Html.DisplayFor(model => model.HoraFim)
+                        @Model.HoraInicio.ToString(@"hh\:mm") - @Model.HoraFim.ToString(@"hh\:mm")
                     </span>
                 </dd>
 
                 <hr class="my-2 text-light-emphasis" />
 
                 <dt class="col-sm-4 text-muted fw-semibold">
-                    @Html.DisplayNameFor(model => model.TipoAula)
+                    @Html.DisplayNameFor(model => model.LessonTypeId)
                 </dt>
                 <dd class="col-sm-8 text-dark mb-0">
                     <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill px-3 py-1">
-                        @Html.DisplayFor(model => model.TipoAula)
+                        @(Model.LessonType?.Nome ?? "N/D")
                     </span>
                 </dd>
 
                 <hr class="my-2 text-light-emphasis" />
 
                 <dt class="col-sm-4 text-muted fw-semibold">
-                    Turma
+                    @Html.DisplayNameFor(model => model.CourseId)
+                </dt>
+                <dd class="col-sm-8 text-dark mb-0">
+                    @(Model.Course?.Name ?? "N/D")
+                </dd>
+
+                <hr class="my-2 text-light-emphasis" />
+
+                <dt class="col-sm-4 text-muted fw-semibold">
+                    @Html.DisplayNameFor(model => model.GroupId)
                 </dt>
                 <dd class="col-sm-8 fw-semibold text-dark mb-0">
-                    @Html.DisplayFor(model => model.Group.NomeTurma)
+                    @(Model.Group?.NomeTurma ?? "Sem Turma")
                 </dd>
 
                 <hr class="my-2 text-light-emphasis" />
 
                 <dt class="col-sm-4 text-muted fw-semibold">
-                    @Html.DisplayNameFor(model => model.IdSala)
+                    @Html.DisplayNameFor(model => model.RoomId)
                 </dt>
                 <dd class="col-sm-8 text-muted mb-0">
-                    @Html.DisplayFor(model => model.IdSala)
+                    @(Model.Room != null ? $"Sala {Model.Room.Number}" : "N/D")
                 </dd>
 
                 <hr class="my-2 text-light-emphasis" />
 
                 <dt class="col-sm-4 text-muted fw-semibold">
-                    @Html.DisplayNameFor(model => model.IdTurma)
+                    Ano Letivo / Semestre
                 </dt>
                 <dd class="col-sm-8 text-muted mb-0">
-                    @Html.DisplayFor(model => model.IdTurma)
+                    @(Model.AcademicYear != null ? Model.AcademicYear.ToString() : "N/D") (@Model.Semestre º Sem.)
                 </dd>
 
                 <hr class="my-2 text-light-emphasis" />
@@ -103,7 +112,7 @@
                 </dd>
             </dl>
 
-            <form asp-action="Delete" class="mt-4 pt-3 border-top">
+            <form asp-action="Delete" asp-route-SessionId="@Model.SessionId" class="mt-4 pt-3 border-top">
                 <input type="hidden" asp-for="SessionId" />
                 <div class="d-flex align-items-center gap-2">
                     <button type="submit" class="btn btn-danger px-4 shadow-sm">
