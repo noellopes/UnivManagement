@@ -229,9 +229,10 @@ namespace UnivManagement.Controllers {
                 return View(posted);
             }
 
+            // Only active employees, as in the list of the form
             var funcionario = posted.FuncionarioId == null
                 ? null
-                : await _context.Funcionario.FindAsync(posted.FuncionarioId);
+                : await _context.Funcionario.FirstOrDefaultAsync(f => f.FuncionarioId == posted.FuncionarioId && f.Ativo);
             if (posted.FuncionarioId != null && funcionario == null) {
                 ModelState.AddModelError(nameof(ChangeStatusViewModel.FuncionarioId), "Please choose an employee from the list.");
             }
