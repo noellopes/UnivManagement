@@ -143,8 +143,7 @@ namespace UnivManagement.Controllers {
                 return View("NotFound");
             }
 
-            ViewBag.StatusName = serviceRequest.Status?.Name;
-            await PopulateListsAsync(serviceRequest.ServiceRequestTypeId);
+            await PrepareEditViewAsync(serviceRequest, serviceRequest.ServiceRequestTypeId);
             return View(serviceRequest);
         }
 
@@ -163,11 +162,17 @@ namespace UnivManagement.Controllers {
                 return View("NotFound");
             }
 
-            await ValidateTypeAsync(posted.ServiceRequestTypeId);
+            // The name and email of a linked person come from their record: they are not edited here
+            if (serviceRequest.HasLinkedPerson()) {
+                CopyRequester(posted, serviceRequest.RequesterName, serviceRequest.RequesterEmail);
+            }
+
+            // Only a new type has to suit the requester: the current one can always stay
+            var typeChanged = posted.ServiceRequestTypeId != serviceRequest.ServiceRequestTypeId;
+            await ValidateTypeAsync(posted.ServiceRequestTypeId, typeChanged ? RoleOf(serviceRequest) : null);
 
             if (!ModelState.IsValid) {
-                ViewBag.StatusName = serviceRequest.Status?.Name;
-                await PopulateListsAsync(posted.ServiceRequestTypeId);
+                await PrepareEditViewAsync(serviceRequest, posted.ServiceRequestTypeId);
                 return View(posted);
             }
 
@@ -323,6 +328,20 @@ namespace UnivManagement.Controllers {
             return role is RequesterRole.Student or RequesterRole.Teacher or RequesterRole.Employee;
         }
 
+        // Requests made before the requester type existed have none, so their types are not filtered
+        private static RequesterRole? RoleOf(ServiceRequest serviceRequest) {
+            return IsRequester(serviceRequest.RequesterRole) ? serviceRequest.RequesterRole : null;
+        }
+
+        // What the edit page needs besides the request: what it shows but cannot change, and the types
+        private async Task PrepareEditViewAsync(ServiceRequest serviceRequest, int selectedTypeId) {
+            ViewBag.StatusName = serviceRequest.Status?.Name;
+            ViewBag.RequesterRole = RoleOf(serviceRequest);
+            ViewBag.HasLinkedPerson = serviceRequest.HasLinkedPerson();
+            await PopulateListsAsync(selectedTypeId, requesterRole: RoleOf(serviceRequest),
+                currentTypeId: serviceRequest.ServiceRequestTypeId);
+        }
+
         // Students and employees are chosen from a list, so their name and email come from the database.
         // Teachers write them, because there are no teachers in the database yet
         private async Task SetRequesterAsync(ServiceRequest serviceRequest) {
@@ -395,10 +414,12 @@ namespace UnivManagement.Controllers {
         }
 
         // Types and statuses for the select lists of the forms and the filters
-        private async Task PopulateListsAsync(int? selectedTypeId = null, int? selectedStatusId = null, RequesterRole? requesterRole = null) {
-            // With a role, only the types for that role and the ones for anyone
+        private async Task PopulateListsAsync(int? selectedTypeId = null, int? selectedStatusId = null, RequesterRole? requesterRole = null, int? currentTypeId = null) {
+            // With a role, only the types for that role and the ones for anyone. The current type of a request
+            // is always listed: without it, saving the edit would silently change the type
             var types = await _context.ServiceRequestTypes
-                .Where(t => requesterRole == null || t.AllowedRole == RequesterRole.Anyone || t.AllowedRole == requesterRole)
+                .Where(t => requesterRole == null || t.AllowedRole == RequesterRole.Anyone || t.AllowedRole == requesterRole
+                    || t.ServiceRequestTypeId == currentTypeId)
                 .OrderBy(t => t.Name)
                 .ToListAsync();
             ViewData["Types"] = new SelectList(types,

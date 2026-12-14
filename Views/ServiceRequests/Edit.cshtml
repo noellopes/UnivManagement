@@ -26,6 +26,14 @@
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                         <input type="hidden" asp-for="ServiceRequestId" />
 
+                        @if (ViewBag.RequesterRole != null)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Requester type</label>
+                                <div><span class="badge text-bg-primary">@ViewBag.RequesterRole</span></div>
+                            </div>
+                        }
+
                         <div class="mb-3">
                             <label asp-for="Title" class="form-label fw-semibold"></label>
                             <input asp-for="Title" class="form-control" placeholder="Enter a short title" />
@@ -44,17 +52,33 @@
                             <div class="form-text">The status changes with the buttons in the request details.</div>
                         </div>
 
-                        <div class="mb-3">
-                            <label asp-for="RequesterName" class="form-label fw-semibold"></label>
-                            <input asp-for="RequesterName" class="form-control" placeholder="Enter the requester's name" />
-                            <span asp-validation-for="RequesterName" class="text-danger small"></span>
-                        </div>
+                        @if (ViewBag.HasLinkedPerson)
+                        {
+                            <div class="mb-3">
+                                <label asp-for="RequesterName" class="form-label fw-semibold"></label>
+                                <input value="@Model.RequesterName" class="form-control" disabled />
+                            </div>
 
-                        <div class="mb-3">
-                            <label asp-for="RequesterEmail" class="form-label fw-semibold"></label>
-                            <input asp-for="RequesterEmail" class="form-control" placeholder="Enter the requester's email" />
-                            <span asp-validation-for="RequesterEmail" class="text-danger small"></span>
-                        </div>
+                            <div class="mb-3">
+                                <label asp-for="RequesterEmail" class="form-label fw-semibold"></label>
+                                <input value="@Model.RequesterEmail" class="form-control" disabled />
+                                <div class="form-text">Name and email come from the person's record.</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label asp-for="RequesterName" class="form-label fw-semibold"></label>
+                                <input asp-for="RequesterName" class="form-control" placeholder="Enter the requester's name" />
+                                <span asp-validation-for="RequesterName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="RequesterEmail" class="form-label fw-semibold"></label>
+                                <input asp-for="RequesterEmail" class="form-control" placeholder="Enter the requester's email" />
+                                <span asp-validation-for="RequesterEmail" class="text-danger small"></span>
+                            </div>
+                        }
 
                         <div class="mb-3">
                             <label asp-for="AssignedTo" class="form-label fw-semibold"></label>

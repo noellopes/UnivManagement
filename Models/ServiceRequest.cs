@@ -73,5 +73,11 @@ namespace UnivManagement.Models
         {
             return ClosedAt != null || Status?.IsFinal == true;
         }
+
+        // True when the requester is a student or employee chosen from the database
+        public bool HasLinkedPerson()
+        {
+            return StudentId != null || FuncionarioId != null;
+        }
     }
 }
