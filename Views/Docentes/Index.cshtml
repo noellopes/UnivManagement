@@ -1,5 +1,13 @@
 @model UnivManagement.ViewModels.QueryOptions<UnivManagement.Models.Docente>
 
+@if (TempData["MensagemSucesso"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["MensagemSucesso"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+}
+
 @{
     ViewData["Title"] = "Lista de Docentes";
     string? currentFilter = ViewData["CurrentFilter"] as string;

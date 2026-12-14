@@ -15,6 +15,7 @@ namespace UnivManagement.Controllers
         {
             _context = context;
         }
+
         // GET: Docentes
         public async Task<IActionResult> Index(string? searchString, int page = 1, int pageSize = 10)
         {
@@ -28,7 +29,6 @@ namespace UnivManagement.Controllers
 
                 query = query.Where(d =>
                     (d.Nome != null && d.Nome.ToLower().Contains(termo)) ||
-                    (d.Email != null && d.Email.ToLower().Contains(termo)) ||
                     d.NumDocente.ToString().Contains(termo));
             }
 
@@ -37,6 +37,7 @@ namespace UnivManagement.Controllers
             var model = await QueryOptions<Docente>.CreateAsync(query, page, pageSize);
             return View(model);
         }
+
         // GET: Docentes/Details/5
         public async Task<IActionResult> Details(int? id)
         {
@@ -54,27 +55,25 @@ namespace UnivManagement.Controllers
         // GET: Docentes/Create
         public IActionResult Create()
         {
-            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome");
+            PopularDepartamentosDropDown();
             return View();
         }
 
         // POST: Docentes/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("DocenteId,NumDocente,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,FuncaoDocenteId,DepartamentoId")] Docente docente)
+        public async Task<IActionResult> Create([Bind("DocenteId,NumDocente,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,DepartamentoId")] Docente docente)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(docente);
                 await _context.SaveChangesAsync();
 
-                // Mensagem de sucesso para o Create
                 TempData["MensagemSucesso"] = "Docente criado com sucesso!";
-
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", docente.DepartamentoId);
+            PopularDepartamentosDropDown(docente.DepartamentoId);
             return View(docente);
         }
 
@@ -89,14 +88,14 @@ namespace UnivManagement.Controllers
 
             if (docente == null) return NotFound();
 
-            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", docente.DepartamentoId);
+            PopularDepartamentosDropDown(docente.DepartamentoId);
             return View(docente);
         }
 
         // POST: Docentes/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("DocenteId,NumDocente,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,FuncaoDocenteId,DepartamentoId")] Docente docente)
+        public async Task<IActionResult> Edit(int id, [Bind("DocenteId,NumDocente,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,DepartamentoId")] Docente docente)
         {
             if (id != docente.DocenteId) return NotFound();
 
@@ -107,7 +106,6 @@ namespace UnivManagement.Controllers
                     _context.Update(docente);
                     await _context.SaveChangesAsync();
 
-                    // Mensagem de sucesso para o Edit
                     TempData["MensagemSucesso"] = "Docente atualizado com sucesso!";
                 }
                 catch (DbUpdateConcurrencyException)
@@ -118,7 +116,7 @@ namespace UnivManagement.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", docente.DepartamentoId);
+            PopularDepartamentosDropDown(docente.DepartamentoId);
             return View(docente);
         }
 
@@ -141,17 +139,33 @@ namespace UnivManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var docente = await _context.Docentes.FindAsync(id);
-            if (docente != null)
+            var docente = await _context.Docentes
+                .Include(d => d.Departamento)
+                .FirstOrDefaultAsync(d => d.DocenteId == id);
+
+            if (docente == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
             {
                 _context.Docentes.Remove(docente);
                 await _context.SaveChangesAsync();
 
-                // Mensagem de sucesso para o Delete
                 TempData["MensagemSucesso"] = "Docente eliminado com sucesso!";
+                return RedirectToAction(nameof(Index));
             }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "Não é possível eliminar este docente porque existem registos associados.");
+                return View("Delete", docente);
+            }
+        }
 
-            return RedirectToAction(nameof(Index));
+        private void PopularDepartamentosDropDown(int? departamentoSelecionado = null)
+        {
+            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", departamentoSelecionado);
         }
 
         private bool DocenteExists(int id)
