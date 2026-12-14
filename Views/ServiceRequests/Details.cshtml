@@ -64,6 +64,13 @@
                         </dd>
 
                         <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.RequesterRole)
+                        </dt>
+                        <dd class="col-sm-8 mb-3">
+                            @(Model.RequesterRole == RequesterRole.Anyone ? "(Not recorded)" : Model.RequesterRole.ToString())
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
                             @Html.DisplayNameFor(model => model.RequesterName)
                         </dt>
                         <dd class="col-sm-8 mb-3">

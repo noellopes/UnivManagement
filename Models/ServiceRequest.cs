@@ -27,6 +27,10 @@ namespace UnivManagement.Models
 
         public ServiceRequestStatus? Status { get; set; }
 
+        // Student, teacher or employee: it decides which types can be asked for
+        [Display(Name = "Requester type")]
+        public RequesterRole RequesterRole { get; set; }
+
         [Display(Name = "Requester name")]
         [Required(ErrorMessage = "The {0} is required.")]
         [StringLength(200, ErrorMessage = "The {0} cannot exceed {1} characters.")]

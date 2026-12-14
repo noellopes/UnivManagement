@@ -71,17 +71,32 @@ namespace UnivManagement.Controllers {
         }
 
         // GET: ServiceRequests/Create
-        public async Task<IActionResult> Create() {
-            await PopulateListsAsync();
-            return View();
+        // GET: ServiceRequests/Create?requesterRole=Student
+        public async Task<IActionResult> Create(RequesterRole? requesterRole) {
+            // First step: ask who is asking, because each one can ask for different types
+            if (!IsRequester(requesterRole)) {
+                return View("ChooseRequester");
+            }
+
+            await PopulateListsAsync(requesterRole: requesterRole);
+            return View(new ServiceRequest {
+                RequesterRole = requesterRole!.Value,
+                Title = string.Empty,
+                RequesterName = string.Empty,
+                RequesterEmail = string.Empty
+            });
         }
 
         // POST: ServiceRequests/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Title,Description,ServiceRequestTypeId,RequesterName,RequesterEmail")] ServiceRequest serviceRequest) {
-            await ValidateTypeAsync(serviceRequest.ServiceRequestTypeId);
+            [Bind("Title,Description,ServiceRequestTypeId,RequesterRole,RequesterName,RequesterEmail")] ServiceRequest serviceRequest) {
+            if (!IsRequester(serviceRequest.RequesterRole)) {
+                return View("ChooseRequester");
+            }
+
+            await ValidateTypeAsync(serviceRequest.ServiceRequestTypeId, serviceRequest.RequesterRole);
 
             var firstStatus = await FindFirstStatusAsync();
             if (firstStatus == null) {
@@ -89,7 +104,7 @@ namespace UnivManagement.Controllers {
             }
 
             if (!ModelState.IsValid) {
-                await PopulateListsAsync(serviceRequest.ServiceRequestTypeId);
+                await PopulateListsAsync(serviceRequest.ServiceRequestTypeId, requesterRole: serviceRequest.RequesterRole);
                 return View(serviceRequest);
             }
 
@@ -299,18 +314,31 @@ namespace UnivManagement.Controllers {
                 .FirstOrDefaultAsync();
         }
 
-        private async Task ValidateTypeAsync(int typeId) {
+        // "Anyone" is only for request types: a request is always made by a student, a teacher or an employee
+        private static bool IsRequester(RequesterRole? role) {
+            return role is RequesterRole.Student or RequesterRole.Teacher or RequesterRole.Employee;
+        }
+
+        private async Task ValidateTypeAsync(int typeId, RequesterRole? requesterRole = null) {
             // Leaving the select empty fails the model binding with a generic message, so ours replaces it
             ModelState.Remove(nameof(ServiceRequest.ServiceRequestTypeId));
 
-            if (!await _context.ServiceRequestTypes.AnyAsync(t => t.ServiceRequestTypeId == typeId)) {
+            var type = await _context.ServiceRequestTypes.FindAsync(typeId);
+            if (type == null) {
                 ModelState.AddModelError(nameof(ServiceRequest.ServiceRequestTypeId), "Please choose a request type from the list.");
+            } else if (requesterRole != null && type.AllowedRole != RequesterRole.Anyone && type.AllowedRole != requesterRole) {
+                // The list only offers valid types, but the form can be changed in the browser
+                ModelState.AddModelError(nameof(ServiceRequest.ServiceRequestTypeId), "This type of request is not available for this requester.");
             }
         }
 
         // Types and statuses for the select lists of the forms and the filters
-        private async Task PopulateListsAsync(int? selectedTypeId = null, int? selectedStatusId = null) {
-            var types = await _context.ServiceRequestTypes.OrderBy(t => t.Name).ToListAsync();
+        private async Task PopulateListsAsync(int? selectedTypeId = null, int? selectedStatusId = null, RequesterRole? requesterRole = null) {
+            // With a role, only the types for that role and the ones for anyone
+            var types = await _context.ServiceRequestTypes
+                .Where(t => requesterRole == null || t.AllowedRole == RequesterRole.Anyone || t.AllowedRole == requesterRole)
+                .OrderBy(t => t.Name)
+                .ToListAsync();
             ViewData["Types"] = new SelectList(types,
                 nameof(ServiceRequestType.ServiceRequestTypeId), nameof(ServiceRequestType.Name), selectedTypeId);
 
