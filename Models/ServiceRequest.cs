@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using UnivManagement.Models.AcademicManagement;
 
 namespace UnivManagement.Models
 {
@@ -30,6 +31,18 @@ namespace UnivManagement.Models
         // Student, teacher or employee: it decides which types can be asked for
         [Display(Name = "Requester type")]
         public RequesterRole RequesterRole { get; set; }
+
+        // Who asks, when they are in the database. Name and email below are copied from their record,
+        // so the request keeps them even if the record changes or is deleted
+        [Display(Name = "Student")]
+        public int? StudentId { get; set; }
+
+        public Student? Student { get; set; }
+
+        [Display(Name = "Employee")]
+        public int? FuncionarioId { get; set; }
+
+        public Funcionario? Funcionario { get; set; }
 
         [Display(Name = "Requester name")]
         [Required(ErrorMessage = "The {0} is required.")]

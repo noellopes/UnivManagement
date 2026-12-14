@@ -48,17 +48,40 @@
                             <span asp-validation-for="ServiceRequestTypeId" class="text-danger small"></span>
                         </div>
 
-                        <div class="mb-3">
-                            <label asp-for="RequesterName" class="form-label fw-semibold"></label>
-                            <input asp-for="RequesterName" class="form-control" placeholder="Enter the requester's name" />
-                            <span asp-validation-for="RequesterName" class="text-danger small"></span>
-                        </div>
+                        @if (Model.RequesterRole == UnivManagement.Models.RequesterRole.Student)
+                        {
+                            <div class="mb-3">
+                                <label asp-for="StudentId" class="form-label fw-semibold"></label>
+                                <select asp-for="StudentId" asp-items="ViewBag.Students" class="form-select">
+                                    <option value="">Select a student</option>
+                                </select>
+                                <span asp-validation-for="StudentId" class="text-danger small"></span>
+                            </div>
+                        }
+                        else if (Model.RequesterRole == UnivManagement.Models.RequesterRole.Employee)
+                        {
+                            <div class="mb-3">
+                                <label asp-for="FuncionarioId" class="form-label fw-semibold"></label>
+                                <select asp-for="FuncionarioId" asp-items="ViewBag.Employees" class="form-select">
+                                    <option value="">Select an employee</option>
+                                </select>
+                                <span asp-validation-for="FuncionarioId" class="text-danger small"></span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label asp-for="RequesterName" class="form-label fw-semibold"></label>
+                                <input asp-for="RequesterName" class="form-control" placeholder="Enter the requester's name" />
+                                <span asp-validation-for="RequesterName" class="text-danger small"></span>
+                            </div>
 
-                        <div class="mb-3">
-                            <label asp-for="RequesterEmail" class="form-label fw-semibold"></label>
-                            <input asp-for="RequesterEmail" class="form-control" placeholder="Enter the requester's email" />
-                            <span asp-validation-for="RequesterEmail" class="text-danger small"></span>
-                        </div>
+                            <div class="mb-3">
+                                <label asp-for="RequesterEmail" class="form-label fw-semibold"></label>
+                                <input asp-for="RequesterEmail" class="form-control" placeholder="Enter the requester's email" />
+                                <span asp-validation-for="RequesterEmail" class="text-danger small"></span>
+                            </div>
+                        }
 
                         <div class="mb-4">
                             <label asp-for="Description" class="form-label fw-semibold"></label>

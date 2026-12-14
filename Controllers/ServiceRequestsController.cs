@@ -78,24 +78,27 @@ namespace UnivManagement.Controllers {
                 return View("ChooseRequester");
             }
 
-            await PopulateListsAsync(requesterRole: requesterRole);
-            return View(new ServiceRequest {
+            var serviceRequest = new ServiceRequest {
                 RequesterRole = requesterRole!.Value,
                 Title = string.Empty,
                 RequesterName = string.Empty,
                 RequesterEmail = string.Empty
-            });
+            };
+            await PopulateListsAsync(requesterRole: requesterRole);
+            await PopulatePeopleAsync(serviceRequest);
+            return View(serviceRequest);
         }
 
         // POST: ServiceRequests/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Title,Description,ServiceRequestTypeId,RequesterRole,RequesterName,RequesterEmail")] ServiceRequest serviceRequest) {
+            [Bind("Title,Description,ServiceRequestTypeId,RequesterRole,StudentId,FuncionarioId,RequesterName,RequesterEmail")] ServiceRequest serviceRequest) {
             if (!IsRequester(serviceRequest.RequesterRole)) {
                 return View("ChooseRequester");
             }
 
+            await SetRequesterAsync(serviceRequest);
             await ValidateTypeAsync(serviceRequest.ServiceRequestTypeId, serviceRequest.RequesterRole);
 
             var firstStatus = await FindFirstStatusAsync();
@@ -105,6 +108,7 @@ namespace UnivManagement.Controllers {
 
             if (!ModelState.IsValid) {
                 await PopulateListsAsync(serviceRequest.ServiceRequestTypeId, requesterRole: serviceRequest.RequesterRole);
+                await PopulatePeopleAsync(serviceRequest);
                 return View(serviceRequest);
             }
 
@@ -317,6 +321,64 @@ namespace UnivManagement.Controllers {
         // "Anyone" is only for request types: a request is always made by a student, a teacher or an employee
         private static bool IsRequester(RequesterRole? role) {
             return role is RequesterRole.Student or RequesterRole.Teacher or RequesterRole.Employee;
+        }
+
+        // Students and employees are chosen from a list, so their name and email come from the database.
+        // Teachers write them, because there are no teachers in the database yet
+        private async Task SetRequesterAsync(ServiceRequest serviceRequest) {
+            // Only the id that matches the role is kept, whatever the form sends
+            switch (serviceRequest.RequesterRole) {
+                case RequesterRole.Student:
+                    serviceRequest.FuncionarioId = null;
+                    var student = await _context.Student.FirstOrDefaultAsync(s => s.StudentId == serviceRequest.StudentId);
+                    if (student == null) {
+                        ModelState.AddModelError(nameof(ServiceRequest.StudentId), "Please choose a student from the list.");
+                    }
+                    CopyRequester(serviceRequest, student?.Name, student?.Email);
+                    break;
+
+                case RequesterRole.Employee:
+                    serviceRequest.StudentId = null;
+                    var employee = await _context.Funcionario
+                        .FirstOrDefaultAsync(f => f.FuncionarioId == serviceRequest.FuncionarioId && f.Ativo);
+                    if (employee == null) {
+                        ModelState.AddModelError(nameof(ServiceRequest.FuncionarioId), "Please choose an employee from the list.");
+                    }
+                    CopyRequester(serviceRequest, employee?.Nome, employee?.Email);
+                    break;
+
+                default:
+                    serviceRequest.StudentId = null;
+                    serviceRequest.FuncionarioId = null;
+                    break;
+            }
+        }
+
+        // The form has no name and email fields for a person chosen from a list
+        private void CopyRequester(ServiceRequest serviceRequest, string? name, string? email) {
+            serviceRequest.RequesterName = name ?? string.Empty;
+            serviceRequest.RequesterEmail = email ?? string.Empty;
+            ModelState.Remove(nameof(ServiceRequest.RequesterName));
+            ModelState.Remove(nameof(ServiceRequest.RequesterEmail));
+        }
+
+        // The list the person is chosen from, depending on the role
+        private async Task PopulatePeopleAsync(ServiceRequest serviceRequest) {
+            if (serviceRequest.RequesterRole == RequesterRole.Student) {
+                // The number tells apart students with similar names
+                var students = await _context.Student
+                    .OrderBy(s => s.Name)
+                    .Select(s => new { s.StudentId, Text = s.Name + " (" + s.NumStudent + ")" })
+                    .ToListAsync();
+                ViewData["Students"] = new SelectList(students, "StudentId", "Text", serviceRequest.StudentId);
+            } else if (serviceRequest.RequesterRole == RequesterRole.Employee) {
+                var employees = await _context.Funcionario
+                    .Where(f => f.Ativo)
+                    .OrderBy(f => f.Nome)
+                    .ToListAsync();
+                ViewData["Employees"] = new SelectList(employees,
+                    nameof(Funcionario.FuncionarioId), nameof(Funcionario.Nome), serviceRequest.FuncionarioId);
+            }
         }
 
         private async Task ValidateTypeAsync(int typeId, RequesterRole? requesterRole = null) {

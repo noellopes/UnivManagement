@@ -37,6 +37,17 @@ namespace UnivManagement.Data
                 .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // ServiceRequest: a student or employee can be deleted; their requests stay, without the link
+            modelBuilder.Entity<Models.ServiceRequest>()
+                .HasOne(r => r.Student)
+                .WithMany()
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Models.ServiceRequest>()
+                .HasOne(r => r.Funcionario)
+                .WithMany()
+                .OnDelete(DeleteBehavior.SetNull);
+
             // ServiceRequestAttachment: a request cannot have two attachments with the same file name
             modelBuilder.Entity<Models.ServiceRequestAttachment>()
                 .HasIndex(a => new { a.ServiceRequestId, a.FileName })
