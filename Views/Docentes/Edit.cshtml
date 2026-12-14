@@ -74,15 +74,16 @@
                             <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
 
-                        <!-- Morada -->
-                        <div class="mb-3">
-                            <label asp-for="Morada" class="form-label fw-semibold text-muted">Morada</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
-                                <input asp-for="Morada" class="form-control" />
+                        <div class="row">
+                            <!-- Morada -->
+                            <div class="mb-3">
+                                <label asp-for="Morada" class="form-label fw-semibold text-muted">Morada</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
+                                    <input asp-for="Morada" class="form-control" placeholder="Ex: Rua da Universidade, 10, 6300-559 Guarda" />
+                                </div>
+                                <span asp-validation-for="Morada" class="text-danger small"></span>
                             </div>
-                            <span asp-validation-for="Morada" class="text-danger small"></span>
-                        </div>
 
                         <div class="row">
                             <!-- Departamento -->

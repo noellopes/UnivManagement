@@ -38,9 +38,11 @@ namespace UnivManagement.Models
         [StringLength(100, ErrorMessage = "O campo {0} não pode exceder {1} carateres.")]
         public required string Morada { get; set; }
 
+   
+
         // Função Docente (FK) (Opcional)
         //public int? FuncaoDocenteId { get; set; }
-       // public DocenteFuncao? FuncaoDocente  { get; set; } // Navigation property
+        // public DocenteFuncao? FuncaoDocente  { get; set; } // Navigation property
 
 
         // Departamento (FK) (Opcional)
