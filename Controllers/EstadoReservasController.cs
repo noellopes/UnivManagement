@@ -17,7 +17,11 @@ namespace UnivManagement.Controllers
         // GET: EstadoReservas
         public async Task<IActionResult> Index()
         {
-            return View(await _context.EstadoReservas.ToListAsync());
+            var estados = await _context.EstadoReservas
+                .OrderBy(e => e.Nome)
+                .ToListAsync();
+
+            return View(estados);
         }
 
         // GET: EstadoReservas/Details/5
@@ -53,6 +57,8 @@ namespace UnivManagement.Controllers
             {
                 _context.Add(estadoReserva);
                 await _context.SaveChangesAsync();
+
+                TempData["MensagemSucesso"] = "Estado de reserva criado com sucesso!";
                 return RedirectToAction(nameof(Index));
             }
             return View(estadoReserva);
@@ -90,6 +96,8 @@ namespace UnivManagement.Controllers
                 {
                     _context.Update(estadoReserva);
                     await _context.SaveChangesAsync();
+
+                    TempData["MensagemSucesso"] = "Estado de reserva atualizado com sucesso!";
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -131,13 +139,24 @@ namespace UnivManagement.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var estadoReserva = await _context.EstadoReservas.FindAsync(id);
-            if (estadoReserva != null)
+            if (estadoReserva == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
             {
                 _context.EstadoReservas.Remove(estadoReserva);
                 await _context.SaveChangesAsync();
-            }
 
-            return RedirectToAction(nameof(Index));
+                TempData["MensagemSucesso"] = "Estado de reserva eliminado com sucesso!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "Não é possível eliminar este estado de reserva porque existem reservas associadas.");
+                return View("Delete", estadoReserva);
+            }
         }
 
         private bool EstadoReservaExists(int id)
