@@ -2,31 +2,77 @@
 
 @{
     ViewData["Title"] = "Detalhes do Empréstimo";
+    var emAtraso = Model.estado == "Ativo" && Model.dataDevolucao.Date < DateTime.Today;
+    var diasRestantes = (Model.dataDevolucao.Date - DateTime.Today).Days;
 }
 
 <div class="container mt-4">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-info text-dark py-3">
-            <h4 class="mb-0">Detalhes do Empréstimo #@Model.EmprestimoId</h4>
-        </div>
-        <div class="card-body p-4">
-            <dl class="row mb-0">
-                <dt class="col-sm-3 text-muted">Data de Empréstimo</dt>
-                <dd class="col-sm-9">@Model.dataEmprestimo.ToString("dd/MM/yyyy")</dd>
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">Empréstimo #@Model.EmprestimoId</h4>
+                        <small class="text-muted">@(Model.Exemplar?.Obra?.Titulo ?? "Obra não associada")</small>
+                    </div>
+                    <div>
+                        @if (Model.estado == "Ativo")
+                        {
+                            <span class="badge bg-warning text-dark">Ativo</span>
+                            @if (emAtraso)
+                            {
+                                <span class="badge bg-danger ms-1">Atrasado (@Math.Abs(diasRestantes) d)</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">@Model.estado</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (emAtraso)
+                    {
+                        <div class="alert alert-danger py-2 mb-3" role="alert">
+                            Prazo ultrapassado há <strong>@Math.Abs(diasRestantes)</strong> dia(s).
+                        </div>
+                    }
 
-                <dt class="col-sm-3 text-muted">Data de Devolução</dt>
-                <dd class="col-sm-9">@Model.dataDevolucao.ToString("dd/MM/yyyy")</dd>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Exemplar</dt>
+                        <dd class="col-sm-8 fw-semibold">@(Model.Exemplar?.Codigo ?? $"Exemplar #{Model.ExemplarId}")</dd>
 
-                <dt class="col-sm-3 text-muted">Estado</dt>
-                <dd class="col-sm-9">@Model.estado</dd>
+                        <dt class="col-sm-4">Obra</dt>
+                        <dd class="col-sm-8">@(Model.Exemplar?.Obra?.Titulo ?? "—")</dd>
 
-                <dt class="col-sm-3 text-muted">Exemplar</dt>
-                <dd class="col-sm-9">@(Model.Exemplar?.Codigo ?? "N/D") (#@Model.ExemplarId)</dd>
-            </dl>
-        </div>
-        <div class="card-footer bg-light px-4 py-3 d-flex justify-content-between">
-            <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
-            <a asp-action="Edit" asp-route-id="@Model.EmprestimoId" class="btn btn-primary">Editar</a>
+                        <dt class="col-sm-4">ISBN</dt>
+                        <dd class="col-sm-8">@(Model.Exemplar?.Obra?.ISBN ?? "—")</dd>
+
+                        <dt class="col-sm-4">Data de empréstimo</dt>
+                        <dd class="col-sm-8">@Model.dataEmprestimo.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4">Data de devolução</dt>
+                        <dd class="col-sm-8">@Model.dataDevolucao.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4">Estado do exemplar</dt>
+                        <dd class="col-sm-8">@(Model.Exemplar?.Estado ?? "—")</dd>
+                    </dl>
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap justify-content-between gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Voltar à lista</a>
+                    <div class="d-flex gap-2">
+                        @if (Model.estado == "Ativo")
+                        {
+                            <form asp-action="ReturnBook" asp-route-id="@Model.EmprestimoId" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-success">Devolver Exemplar</button>
+                            </form>
+                        }
+                        <a asp-action="Edit" asp-route-id="@Model.EmprestimoId" class="btn btn-primary">Editar</a>
+                        <a asp-action="Delete" asp-route-id="@Model.EmprestimoId" class="btn btn-outline-danger">Eliminar</a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

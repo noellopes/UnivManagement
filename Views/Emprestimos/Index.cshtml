@@ -2,44 +2,130 @@
 
 @{
     ViewData["Title"] = "Empréstimos";
+    var estadoAtual = ViewBag.EstadoAtual as string ?? "Todos";
+    var obraSelecionada = ViewBag.ObraSelecionada as int?;
+    var totalAtivos = Model.Count(e => e.estado == "Ativo");
+    var totalDevolvidos = Model.Count(e => e.estado == "Devolvido");
+    var totalAtrasados = Model.Count(e => e.estado == "Ativo" && e.dataDevolucao.Date < DateTime.Today);
 }
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-            <h1 class="h3 mb-1">Empréstimos</h1>
-            <p class="text-muted mb-0">Gestão de empréstimos e devoluções de exemplares.</p>
+            <h2 class="mb-0">Empréstimos</h2>
+            <small class="text-muted">Obras, exemplares, utilizadores e controlo automático de estado.</small>
         </div>
-        <a asp-action="Create" class="btn btn-primary">+ Novo Empréstimo</a>
+        <div class="d-flex gap-2">
+            <a asp-controller="Exemplar" asp-action="Index" class="btn btn-outline-secondary">Ver Exemplares</a>
+            <a asp-action="Create" class="btn btn-primary">Novo Empréstimo</a>
+        </div>
     </div>
 
-    <div class="card shadow-sm border-0">
+    @if (TempData["MensagemSucesso"] is string msg)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @msg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-3">
+        <div class="col-sm-4">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body py-2">
+                    <div class="small text-muted">Ativos</div>
+                    <div class="fs-4 fw-bold text-warning">@totalAtivos</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body py-2">
+                    <div class="small text-muted">Em atraso</div>
+                    <div class="fs-4 fw-bold text-danger">@totalAtrasados</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body py-2">
+                    <div class="small text-muted">Devolvidos</div>
+                    <div class="fs-4 fw-bold text-success">@totalDevolvidos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" asp-route-estado="Todos" asp-route-obraId="@obraSelecionada"
+               class="btn btn-sm @(estadoAtual == "Todos" ? "btn-dark" : "btn-outline-dark")">Todos</a>
+            <a asp-action="Index" asp-route-estado="Ativo" asp-route-obraId="@obraSelecionada"
+               class="btn btn-sm @(estadoAtual == "Ativo" ? "btn-warning text-dark" : "btn-outline-warning text-dark")">Ativos</a>
+            <a asp-action="Index" asp-route-estado="Devolvido" asp-route-obraId="@obraSelecionada"
+               class="btn btn-sm @(estadoAtual == "Devolvido" ? "btn-success" : "btn-outline-success")">Devolvidos</a>
+        </div>
+
+        <form asp-action="Index" method="get" class="d-flex gap-2">
+            <input type="hidden" name="estado" value="@estadoAtual" />
+            <select name="obraId" class="form-select form-select-sm" asp-items="ViewBag.Obras" onchange="this.form.submit()">
+                <option value="">Todas as obras</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-striped table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="py-3 px-3">Data de Empréstimo</th>
-                            <th class="py-3">Data de Devolução</th>
-                            <th class="py-3">Estado</th>
-                            <th class="py-3">Exemplar</th>
-                            <th class="py-3 text-end px-3">Ações</th>
+                            <th>Obra / Exemplar</th>
+                            <th>Utilizador</th>
+                            <th>Empréstimo</th>
+                            <th>Devolução</th>
+                            <th>Estado</th>
+                            <th class="text-end">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (!Model.Any())
                         {
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">Sem empréstimos registados.</td>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Não existem empréstimos para o filtro selecionado.
+                                </td>
                             </tr>
                         }
                         else
                         {
                             @foreach (var item in Model)
                             {
-                                <tr>
-                                    <td class="px-3">@item.dataEmprestimo.ToString("dd/MM/yyyy")</td>
-                                    <td>@item.dataDevolucao.ToString("dd/MM/yyyy")</td>
+                                var emAtraso = item.estado == "Ativo" && item.dataDevolucao.Date < DateTime.Today;
+                                <tr class="@(emAtraso ? "table-danger" : "")">
+                                    <td>
+                                        <div class="fw-semibold">@(item.Exemplar?.Obra?.Titulo ?? "Obra não associada")</div>
+                                        <small class="text-muted">Exemplar: @(item.Exemplar?.Codigo ?? $"#{item.ExemplarId}")</small>
+                                    </td>
+                                    <td>
+                                        @if (item.Student != null)
+                                        {
+                                            <div class="fw-semibold">@item.Student.Name</div>
+                                            <small class="text-muted">Nº @item.Student.NumStudent</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td>@item.dataEmprestimo.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @item.dataDevolucao.ToString("dd/MM/yyyy")
+                                        @if (emAtraso)
+                                        {
+                                            <span class="badge bg-danger ms-1">Atrasado</span>
+                                        }
+                                    </td>
                                     <td>
                                         @if (item.estado == "Ativo")
                                         {
@@ -50,23 +136,17 @@
                                             <span class="badge bg-success">@item.estado</span>
                                         }
                                     </td>
-                                    <td>
-                                        <strong>@(item.Exemplar?.Codigo ?? $"#{item.ExemplarId}")</strong>
-                                        <span class="text-muted small">(#@item.ExemplarId)</span>
-                                    </td>
-                                    <td class="text-end px-3">
-                                        <a asp-action="Edit" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-outline-secondary">Editar</a>
-                                        <a asp-action="Details" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-outline-info">Detalhes</a>
-                                        <a asp-action="Delete" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-outline-danger">Eliminar</a>
-
+                                    <td class="text-end">
                                         @if (item.estado == "Ativo")
                                         {
                                             <form asp-action="ReturnBook" asp-route-id="@item.EmprestimoId" method="post" class="d-inline">
-                                                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Confirma a devolução deste exemplar?');">
-                                                    Devolver
-                                                </button>
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-success">Devolver</button>
                                             </form>
                                         }
+                                        <a asp-action="Edit" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                        <a asp-action="Details" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-outline-info">Detalhes</a>
+                                        <a asp-action="Delete" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-outline-danger">Eliminar</a>
                                     </td>
                                 </tr>
                             }

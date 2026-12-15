@@ -2,51 +2,79 @@
 
 @{
     ViewData["Title"] = "Novo Empréstimo";
+    var selectExemplares = ViewBag.ExemplarId as SelectList;
+    var temExemplares = selectExemplares != null && selectExemplares.Any();
 }
 
 <div class="container mt-4">
     <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-primary text-white py-3">
-                    <h4 class="mb-0">Registar Novo Empréstimo</h4>
+        <div class="col-md-8 col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">Novo Empréstimo</h4>
+                        <small class="text-muted">O estado é definido automaticamente como Ativo.</small>
+                    </div>
+                    <span class="badge bg-warning text-dark">Estado: Ativo (Automático)</span>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body">
+                    <!-- Filtro rápido por Obra -->
+                    <form asp-action="Create" method="get" class="mb-3">
+                        <label class="form-label">Filtrar por Obra (opcional)</label>
+                        <div class="input-group">
+                            <select name="obraId" class="form-select" asp-items="ViewBag.Obras" onchange="this.form.submit()">
+                                <option value="">-- Todas as obras --</option>
+                            </select>
+                            <a asp-action="Create" class="btn btn-outline-secondary">Limpar</a>
+                        </div>
+                    </form>
+
+                    <hr />
+
+                    @if (!temExemplares)
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            Não existem exemplares <strong>Disponíveis</strong> para a seleção atual.
+                            <a asp-controller="Exemplar" asp-action="Index" class="alert-link">Gerir exemplares</a>
+                        </div>
+                    }
+
                     <form asp-action="Create" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
                         <div class="mb-3">
-                            <label asp-for="dataEmprestimo" class="form-label fw-bold">Data de Empréstimo</label>
-                            <input asp-for="dataEmprestimo" class="form-control" type="date" />
-                            <span asp-validation-for="dataEmprestimo" class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="dataDevolucao" class="form-label fw-bold">Data de Devolução</label>
-                            <input asp-for="dataDevolucao" class="form-control" type="date" />
-                            <span asp-validation-for="dataDevolucao" class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="estado" class="form-label fw-bold">Estado</label>
-                            <select asp-for="estado" class="form-select">
-                                <option value="Ativo">Ativo</option>
-                                <option value="Devolvido">Devolvido</option>
+                            <label asp-for="StudentId" class="form-label">Utilizador / Estudante</label>
+                            <select asp-for="StudentId" class="form-select" asp-items="ViewBag.StudentId">
+                                <option value="">-- Selecionar utilizador --</option>
                             </select>
-                            <span asp-validation-for="estado" class="text-danger"></span>
+                            <span asp-validation-for="StudentId" class="text-danger small"></span>
                         </div>
 
-                        <div class="mb-4">
-                            <label asp-for="ExemplarId" class="form-label fw-bold">Exemplar Disponível</label>
-                            <select asp-for="ExemplarId" class="form-select" asp-items="ViewBag.ExemplarId">
-                                <option value="">-- Selecione um exemplar --</option>
+                        <div class="mb-3">
+                            <label asp-for="ExemplarId" class="form-label">Obra / Exemplar disponível</label>
+                            <select asp-for="ExemplarId" class="form-select" asp-items="ViewBag.ExemplarId" disabled="@(!temExemplares)">
+                                <option value="">-- Selecionar exemplar --</option>
                             </select>
-                            <span asp-validation-for="ExemplarId" class="text-danger"></span>
+                            <span asp-validation-for="ExemplarId" class="text-danger small"></span>
                         </div>
 
-                        <div class="d-flex justify-content-between">
-                            <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
-                            <button type="submit" class="btn btn-primary">Criar Empréstimo</button>
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label asp-for="dataEmprestimo" class="form-label">Data de empréstimo</label>
+                                <input asp-for="dataEmprestimo" type="date" class="form-control" />
+                                <span asp-validation-for="dataEmprestimo" class="text-danger small"></span>
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="dataDevolucao" class="form-label">Data prevista de devolução</label>
+                                <input asp-for="dataDevolucao" type="date" class="form-control" />
+                                <span asp-validation-for="dataDevolucao" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary">Voltar à lista</a>
+                            <button type="submit" class="btn btn-primary" disabled="@(!temExemplares)">Registar Empréstimo</button>
                         </div>
                     </form>
                 </div>

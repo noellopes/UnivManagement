@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using UnivManagement.Models.AcademicManagement;
 
 namespace UnivManagement.Models
 {
@@ -31,5 +32,13 @@ namespace UnivManagement.Models
 
         [ForeignKey(nameof(ExemplarId))]
         public Exemplar? Exemplar { get; set; }
+
+        [Required(ErrorMessage = "Tem de selecionar um utilizador/estudante.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Selecione um utilizador válido.")]
+        [Display(Name = "Utilizador")]
+        public int StudentId { get; set; }
+
+        [ForeignKey(nameof(StudentId))]
+        public Student? Student { get; set; }
     }
 }

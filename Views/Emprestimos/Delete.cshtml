@@ -6,32 +6,36 @@
 
 <div class="container mt-4">
     <div class="row justify-content-center">
-        <div class="col-md-6">
+        <div class="col-md-8 col-lg-7">
             <div class="card border-danger shadow-sm">
-                <div class="card-header bg-danger text-white py-3">
+                <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
                     <h4 class="mb-0">Eliminar Empréstimo #@Model.EmprestimoId</h4>
+                    <span class="badge bg-light text-dark">@Model.estado</span>
                 </div>
-                <div class="card-body p-4">
-                    <p class="text-danger fw-bold">Confirma que pretende eliminar este empréstimo? O exemplar voltará a ficar disponível.</p>
-                    <hr />
+                <div class="card-body">
+                    <div class="alert alert-warning py-2" role="alert">
+                        Esta ação remove o registo do empréstimo. Se estiver <strong>Ativo</strong>, o exemplar voltará a <strong>Disponível</strong>.
+                    </div>
+
                     <dl class="row mb-0">
-                        <dt class="col-sm-4 text-muted">Data de Empréstimo</dt>
+                        <dt class="col-sm-4">Exemplar</dt>
+                        <dd class="col-sm-8 fw-semibold">@(Model.Exemplar?.Codigo ?? $"Exemplar #{Model.ExemplarId}")</dd>
+
+                        <dt class="col-sm-4">Obra</dt>
+                        <dd class="col-sm-8">@(Model.Exemplar?.Obra?.Titulo ?? "—")</dd>
+
+                        <dt class="col-sm-4">Empréstimo</dt>
                         <dd class="col-sm-8">@Model.dataEmprestimo.ToString("dd/MM/yyyy")</dd>
 
-                        <dt class="col-sm-4 text-muted">Data de Devolução</dt>
+                        <dt class="col-sm-4">Devolução</dt>
                         <dd class="col-sm-8">@Model.dataDevolucao.ToString("dd/MM/yyyy")</dd>
-
-                        <dt class="col-sm-4 text-muted">Estado</dt>
-                        <dd class="col-sm-8">@Model.estado</dd>
-
-                        <dt class="col-sm-4 text-muted">Exemplar</dt>
-                        <dd class="col-sm-8">@(Model.Exemplar?.Codigo ?? "N/D") (#@Model.ExemplarId)</dd>
                     </dl>
                 </div>
-                <div class="card-footer bg-light px-4 py-3 d-flex justify-content-between">
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-                    <form asp-action="Delete" asp-route-id="@Model.EmprestimoId" method="post">
+                <div class="card-footer bg-white">
+                    <form asp-action="Delete" asp-route-id="@Model.EmprestimoId" method="post" class="d-flex justify-content-between">
+                        @Html.AntiForgeryToken()
                         <input type="hidden" asp-for="EmprestimoId" />
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
                         <button type="submit" class="btn btn-danger">Confirmar Eliminação</button>
                     </form>
                 </div>
