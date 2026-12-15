@@ -36,6 +36,7 @@ namespace UnivManagement.ViewModels
             itemsPerPage = Math.Clamp(itemsPerPage, 1, 100);
 
             int totalItems = await queryData.CountAsync();
+
             int pageCount = Math.Max(1, (int)Math.Ceiling((double)totalItems / itemsPerPage));
 
             currentPage = Math.Clamp(currentPage, 1, pageCount);
@@ -55,6 +56,7 @@ namespace UnivManagement.ViewModels
         }
 
         public IEnumerable<T> Items { get; private set; }
+
         public int TotalItems { get; }
         public int ItemsPerPage { get; }
         public int CurrentPage { get; }
