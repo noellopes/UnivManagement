@@ -14,7 +14,6 @@
         </a>
     </div>
 
-
     <div class="card shadow-sm border-0">
         <div class="card-body p-4">
             <dl class="row mb-0">
@@ -33,19 +32,31 @@
                 <dt class="col-sm-4 text-muted mt-2">@Html.DisplayNameFor(model => model.Lotacao)</dt>
                 <dd class="col-sm-8 mt-2">@Html.DisplayFor(model => model.Lotacao) lugares</dd>
 
-                <dt class="col-sm-4 text-muted mt-2">@Html.DisplayNameFor(model => model.Estado)</dt>
+                <dt class="col-sm-4 text-muted mt-2">Estado Operacional</dt>
                 <dd class="col-sm-8 mt-2">
-                    @if (Model.Estado == "Ativa")
+                    @if (Model.RoomStatus?.Designacao == "Ativa")
                     {
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">@Model.Estado</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            @Model.RoomStatus.Designacao
+                        </span>
                     }
-                    else if (Model.Estado == "Manutenção")
+                    else if (Model.RoomStatus?.Designacao == "Manutenção")
                     {
-                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">@Model.Estado</span>
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                            @Model.RoomStatus.Designacao
+                        </span>
+                    }
+                    else if (Model.RoomStatus?.Designacao == "Inativa")
+                    {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                            @Model.RoomStatus.Designacao
+                        </span>
                     }
                     else
                     {
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">@Model.Estado</span>
+                        <span class="badge bg-secondary-subtle text-secondary border">
+                            @(Model.RoomStatus?.Designacao ?? "Não definido")
+                        </span>
                     }
                 </dd>
             </dl>

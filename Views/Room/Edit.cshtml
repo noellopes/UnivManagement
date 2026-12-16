@@ -14,7 +14,6 @@
         </a>
     </div>
 
-
     <div class="card shadow-sm border-0">
         <div class="card-body p-4">
             <form asp-action="Edit" method="post">
@@ -47,13 +46,11 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label asp-for="Estado" class="form-label fw-semibold"></label>
-                        <select asp-for="Estado" class="form-select">
-                            <option value="Ativa">Ativa</option>
-                            <option value="Manutenção">Manutenção</option>
-                            <option value="Inativa">Inativa</option>
+                        <label asp-for="RoomStatusId" class="form-label fw-semibold"></label>
+                        <select asp-for="RoomStatusId" class="form-select" asp-items="ViewBag.RoomStatusId">
+                            <option value="">-- Selecione o Estado --</option>
                         </select>
-                        <span asp-validation-for="Estado" class="text-danger small"></span>
+                        <span asp-validation-for="RoomStatusId" class="text-danger small"></span>
                     </div>
 
                     <div class="col-12">
