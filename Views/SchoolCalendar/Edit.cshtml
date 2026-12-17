@@ -1,0 +1,116 @@
+@model UnivManagement.Models.AcademicManagement.SchoolCalendar
+
+@{
+    ViewData["Title"] = "Editar Calendário Escolar";
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Editar Calendário Escolar</h1>
+    <p class="text-muted mb-0">Atualize os dados do calendário escolar selecionado.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>
+            Dados do Calendário Escolar
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <input type="hidden" asp-for="SchoolCalendarId" />
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-5">
+                    <label asp-for="Code" class="form-label"></label>
+                    <input asp-for="Code" class="form-control" />
+                    <span asp-validation-for="Code" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="AcademicYearId" class="form-label"></label>
+                    <select asp-for="AcademicYearId"
+                            class="form-select"
+                            asp-items="ViewBag.AcademicYearId">
+                        <option value="">-- Selecione o Ano Letivo --</option>
+                    </select>
+                    <span asp-validation-for="AcademicYearId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="TotalSemesters" class="form-label"></label>
+                    <input asp-for="TotalSemesters" type="number" min="1" max="4" class="form-control" />
+                    <span asp-validation-for="TotalSemesters" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <h3 class="h6 text-muted text-uppercase mb-3">Datas Gerais do Calendário</h3>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="StartDate" class="form-label"></label>
+                    <input asp-for="StartDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="StartDate" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="EndDate" class="form-label"></label>
+                    <input asp-for="EndDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <h3 class="h6 text-muted text-uppercase mb-3">Período de Inscrições</h3>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="StartInscrPeriod" class="form-label"></label>
+                    <input asp-for="StartInscrPeriod" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="StartInscrPeriod" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="EndInscrPeriod" class="form-label"></label>
+                    <input asp-for="EndInscrPeriod" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="EndInscrPeriod" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <h3 class="h6 text-muted text-uppercase mb-3">Época Especial de Exames</h3>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="StartSpecialExam" class="form-label"></label>
+                    <input asp-for="StartSpecialExam" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="StartSpecialExam" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="EndSpecialExam" class="form-label"></label>
+                    <input asp-for="EndSpecialExam" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="EndSpecialExam" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-end flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                    Voltar à Lista
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                    Guardar Alterações
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
