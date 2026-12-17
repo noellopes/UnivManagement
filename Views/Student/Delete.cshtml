@@ -55,49 +55,9 @@
                 Telefone
             </dt>
             <dd class="col-sm-9">
-                <span class="text-muted">@Html.DisplayFor(model => model.CountryPhoneCode)</span>
+                <span class="text-muted">@Html.DisplayFor(model => model.CountryPhoneCode!.Code)</span>
                 @Html.DisplayFor(model => model.Telephone)
             </dd>
-
-            @* ─── Campos adicionais  ─── *@
-            @*
-            <dt class="col-sm-3 text-muted">
-                @Html.DisplayNameFor(model => model.Gender)
-            </dt>
-            <dd class="col-sm-9">
-                <span class="badge @(Model.Gender == "F" ? "text-bg-info" : "text-bg-primary")">
-                    @(Model.Gender == "F" ? "Feminino" : "Masculino")
-                </span>
-            </dd>
-
-            <dt class="col-sm-3 text-muted">
-                @Html.DisplayNameFor(model => model.Nationality)
-            </dt>
-            <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.Nationality)
-            </dd>
-
-            <dt class="col-sm-3 text-muted">
-                @Html.DisplayNameFor(model => model.BirthDate)
-            </dt>
-            <dd class="col-sm-9">
-                @Model.BirthDate?.ToString("dd/MM/yyyy")
-            </dd>
-
-            <dt class="col-sm-3 text-muted">
-                @Html.DisplayNameFor(model => model.NIF)
-            </dt>
-            <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.NIF)
-            </dd>
-
-            <dt class="col-sm-3 text-muted">
-                @Html.DisplayNameFor(model => model.Address)
-            </dt>
-            <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.Address)
-            </dd>
-            *@
         </dl>
     </div>
 
@@ -119,5 +79,3 @@
         </form>
     </div>
 </div>
-
-

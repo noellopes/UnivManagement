@@ -6,9 +6,7 @@
 
 <div class="mb-4">
     <h1 class="h2 mb-1">Criar Aluno</h1>
-    <p class="text-body-secondary mb-0">
-        Adicionar novo aluno à universidade.
-    </p>
+    <p class="text-body-secondary mb-0">Adicionar novo aluno à universidade.</p>
 </div>
 
 <div class="card border-0 shadow-sm">
@@ -22,9 +20,7 @@
     <div class="card-body p-4">
         <form asp-action="Create" method="post">
 
-            <div asp-validation-summary="ModelOnly"
-                 class="alert alert-danger"
-                 role="alert"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
             <div class="row g-3">
                 <div class="col-md-4">
@@ -39,9 +35,7 @@
 
                 <div class="col-md-8">
                     <label asp-for="Name" class="form-label fw-semibold"></label>
-                    <input asp-for="Name"
-                           class="form-control"
-                           placeholder="Nome completo do aluno" />
+                    <input asp-for="Name" class="form-control" placeholder="Nome completo do aluno" />
                     <span asp-validation-for="Name" class="text-danger small"></span>
                 </div>
 
@@ -56,63 +50,77 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label asp-for="Nationality" class="form-label fw-semibold"></label>
-                    <input asp-for="Nationality"
-                           class="form-control"
-                           placeholder="Portuguesa" />
-                    <span asp-validation-for="Nationality" class="text-danger small"></span>
+                    <label asp-for="NationalityId" class="form-label fw-semibold"></label>
+                    <select asp-for="NationalityId"
+                            class="form-select"
+                            asp-items="ViewBag.NationalityId">
+                        <option value="">-- Selecione a nacionalidade --</option>
+                    </select>
+                    <span asp-validation-for="NationalityId" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-4">
                     <label asp-for="BirthDate" class="form-label fw-semibold"></label>
-                    <input asp-for="BirthDate"
-                           type="date"
-                           class="form-control" />
+                    <input asp-for="BirthDate" type="date" class="form-control" />
                     <span asp-validation-for="BirthDate" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-8">
                     <label asp-for="Email" class="form-label fw-semibold"></label>
-                    <input asp-for="Email"
-                           type="email"
-                           class="form-control"
-                           placeholder="nome.apelido@uni.pt" />
+                    <input asp-for="Email" type="email" class="form-control" placeholder="nome.apelido@uni.pt" />
                     <span asp-validation-for="Email" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-4">
                     <label asp-for="NIF" class="form-label fw-semibold"></label>
-                    <input asp-for="NIF"
-                           class="form-control"
-                           placeholder="501442600"
-                           maxlength="9"
-                           inputmode="numeric"
-                           pattern="[0-9]*" />
+                    <input asp-for="NIF" class="form-control" placeholder="501442600" maxlength="9" />
                     <span asp-validation-for="NIF" class="text-danger small"></span>
                 </div>
 
+                <div class="col-md-8">
+                    <label asp-for="Street" class="form-label fw-semibold"></label>
+                    <input asp-for="Street" class="form-control" placeholder="Rua, número" />
+                    <span asp-validation-for="Street" class="text-danger small"></span>
+                </div>
+
                 <div class="col-md-4">
-                    <label asp-for="CountryPhoneCode" class="form-label fw-semibold"></label>
-                    <input asp-for="CountryPhoneCode"
-                           class="form-control"
-                           placeholder="+351" />
-                    <span asp-validation-for="CountryPhoneCode" class="text-danger small"></span>
+                    <label asp-for="Apartment" class="form-label fw-semibold"></label>
+                    <input asp-for="Apartment" class="form-control" placeholder="3.º Dto (opcional)" />
+                    <span asp-validation-for="Apartment" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="PostalCode" class="form-label fw-semibold"></label>
+                    <input asp-for="PostalCode" class="form-control" placeholder="1100-585" />
+                    <span asp-validation-for="PostalCode" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="City" class="form-label fw-semibold"></label>
+                    <input asp-for="City" class="form-control" placeholder="Lisboa" />
+                    <span asp-validation-for="City" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Country" class="form-label fw-semibold"></label>
+                    <input asp-for="Country" class="form-control" placeholder="Portugal" />
+                    <span asp-validation-for="Country" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="CountryPhoneCodeId" class="form-label fw-semibold"></label>
+                    <select asp-for="CountryPhoneCodeId"
+                            class="form-select"
+                            asp-items="ViewBag.CountryPhoneCodeId">
+                        <option value="">-- Selecione o indicativo --</option>
+                    </select>
+                    <span asp-validation-for="CountryPhoneCodeId" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-8">
                     <label asp-for="Telephone" class="form-label fw-semibold"></label>
-                    <input asp-for="Telephone"
-                           class="form-control"
-                           placeholder="912345678" />
+                    <input asp-for="Telephone" class="form-control" placeholder="912345678" />
                     <span asp-validation-for="Telephone" class="text-danger small"></span>
-                </div>
-
-                <div class="col-12">
-                    <label asp-for="Address" class="form-label fw-semibold"></label>
-                    <input asp-for="Address"
-                           class="form-control"
-                           placeholder="Rua, número, código postal, cidade" />
-                    <span asp-validation-for="Address" class="text-danger small"></span>
                 </div>
             </div>
 
@@ -139,5 +147,3 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
-
-
