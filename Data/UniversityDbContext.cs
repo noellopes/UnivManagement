@@ -203,6 +203,20 @@ namespace UnivManagement.Data
                 .HasForeignKey(sc => sc.AcademicYearId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+
+
+            // Semester: não pode haver dois semestres com o mesmo OrderNum no mesmo Calendário Escolar
+            modelBuilder.Entity<Semester>()
+                .HasIndex(s => new { s.SchoolCalendarId, s.OrderNum })
+                .IsUnique();
+
+            // Semester: impedir apagar um Calendário Escolar que já tenha semestres associados
+            modelBuilder.Entity<Semester>()
+                .HasOne(s => s.SchoolCalendar)
+                .WithMany()
+                .HasForeignKey(s => s.SchoolCalendarId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // Nationality: Name is unique
             modelBuilder.Entity<Models.AcademicManagement.Nationality>()
                 .HasIndex(n => n.Name)
@@ -252,6 +266,8 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;     
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
+        public DbSet<UnivManagement.Models.AcademicManagement.Semester> Semester { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.CountryPhoneCode> CountryPhoneCode { get; set; } = default!;
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
