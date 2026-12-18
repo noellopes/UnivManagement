@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using UnivManagement.Models.AcademicManagement;
 using UnivManagement.Models;
+using UnivManagement.Models.AcademicManagement;
 
 namespace UnivManagement.Data
 {
@@ -19,7 +19,7 @@ namespace UnivManagement.Data
             PopulateServiceRequestStatuses(db);
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
-            PopulateRoomStatuses(db);
+            PopulateRooms(db);
         }
 
         private static void PopulateEstadoPossivel(UniversityDbContext db)
@@ -326,20 +326,93 @@ namespace UnivManagement.Data
             dbContext.CourseState.AddRange(courseStates);
             dbContext.SaveChanges();
         }
-        private static void PopulateRoomStatuses(UniversityDbContext db)
+        private static void PopulateRooms(UniversityDbContext db)
         {
-            var roomStatuses = db.Set<RoomStatus>();
+            var rooms = db.Set<Room>();
 
-            if (roomStatuses.Any()) return;
+            if (rooms.Any()) return;
 
-            var estados = new List<RoomStatus>
+            var edificios = db.Set<Building>();
+            var tipos = db.Set<RoomType>();
+            var estados = db.Set<RoomStatus>();
+
+            var edificioA = edificios.FirstOrDefault(b => b.NomeEdificio == "Edifício A");
+            var edificioB = edificios.FirstOrDefault(b => b.NomeEdificio == "Edifício B");
+            var edificioC = edificios.FirstOrDefault(b => b.NomeEdificio == "Edifício C");
+
+            var geral = tipos.FirstOrDefault(t => t.TipoEquipamento == TipoEquipamento.Geral);
+            var informatica = tipos.FirstOrDefault(t => t.TipoEquipamento == TipoEquipamento.Informatica);
+            var saude = tipos.FirstOrDefault(t => t.TipoEquipamento == TipoEquipamento.Saude);
+            var artes = tipos.FirstOrDefault(t => t.TipoEquipamento == TipoEquipamento.Artes);
+
+            var disponivel = estados.FirstOrDefault(s => s.Designacao == "Disponível");
+            var manutencao = estados.FirstOrDefault(s => s.Designacao == "Em manutenção");
+            var indisponivel = estados.FirstOrDefault(s => s.Designacao == "Indisponível");
+
+            if (edificioA == null || edificioB == null || edificioC == null ||
+                geral == null || informatica == null || saude == null ||
+                artes == null || disponivel == null || manutencao == null ||
+                indisponivel == null) return;
+
+            var salas = new List<Room>
     {
-        new RoomStatus { Designacao = "Disponível" },
-        new RoomStatus { Designacao = "Em manutenção" },
-        new RoomStatus { Designacao = "Indisponível" }
+        new Room
+        {
+            NumeroSala = "A.01",
+            Piso = 0,
+            Lotacao = 30,
+            BuildingId = edificioA.BuildingId,
+            RoomTypeId = geral.RoomTypeId,
+            RoomStatusId = disponivel.RoomStatusId
+        },
+        new Room
+        {
+            NumeroSala = "A.101",
+            Piso = 1,
+            Lotacao = 25,
+            BuildingId = edificioA.BuildingId,
+            RoomTypeId = informatica.RoomTypeId,
+            RoomStatusId = disponivel.RoomStatusId
+        },
+        new Room
+        {
+            NumeroSala = "B.01",
+            Piso = 0,
+            Lotacao = 40,
+            BuildingId = edificioB.BuildingId,
+            RoomTypeId = geral.RoomTypeId,
+            RoomStatusId = disponivel.RoomStatusId
+        },
+        new Room
+        {
+            NumeroSala = "B.101",
+            Piso = 1,
+            Lotacao = 24,
+            BuildingId = edificioB.BuildingId,
+            RoomTypeId = saude.RoomTypeId,
+            RoomStatusId = disponivel.RoomStatusId
+        },
+        new Room
+        {
+            NumeroSala = "C.01",
+            Piso = 0,
+            Lotacao = 25,
+            BuildingId = edificioC.BuildingId,
+            RoomTypeId = artes.RoomTypeId,
+            RoomStatusId = manutencao.RoomStatusId
+        },
+        new Room
+        {
+            NumeroSala = "C.101",
+            Piso = 1,
+            Lotacao = 30,
+            BuildingId = edificioC.BuildingId,
+            RoomTypeId = informatica.RoomTypeId,
+            RoomStatusId = indisponivel.RoomStatusId
+        }
     };
 
-            roomStatuses.AddRange(estados);
+            rooms.AddRange(salas);
             db.SaveChanges();
         }
     }
