@@ -23,11 +23,13 @@
                     <!-- Aviso -->
                     <div class="alert alert-warning d-flex align-items-center"
                          role="alert">
+
                         <div>
                             <strong>Atenção!</strong>
                             Tem a certeza de que pretende eliminar esta reserva?
                             Esta ação não poderá ser revertida.
                         </div>
+
                     </div>
 
                     <!-- Informações da reserva -->
@@ -40,10 +42,11 @@
                         <!-- Responsável -->
                         <div class="col-md-6">
                             <label class="form-label fw-semibold text-muted">
-                                @Html.DisplayNameFor(model => model.Responsavel)
+                                @Html.DisplayNameFor(model => model.StudentId)
                             </label>
+
                             <div class="form-control bg-light">
-                                @Html.DisplayFor(model => model.Responsavel)
+                                @Html.DisplayFor(model => model.Student!.Name)
                             </div>
                         </div>
 
@@ -52,6 +55,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.SalaFk)
                             </label>
+
                             <div class="form-control bg-light">
                                 @Html.DisplayFor(model => model.SalaFk)
                             </div>
@@ -62,6 +66,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.Motivo)
                             </label>
+
                             <div class="form-control bg-light"
                                  style="min-height: 70px;">
                                 @Html.DisplayFor(model => model.Motivo)
@@ -73,6 +78,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.DataInicio)
                             </label>
+
                             <div class="form-control bg-light">
                                 @Html.DisplayFor(model => model.DataInicio)
                             </div>
@@ -83,6 +89,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.DataFim)
                             </label>
+
                             <div class="form-control bg-light">
                                 @Html.DisplayFor(model => model.DataFim)
                             </div>
@@ -93,6 +100,7 @@
                             <label class="form-label fw-semibold text-muted">
                                 @Html.DisplayNameFor(model => model.Estado)
                             </label>
+
                             <div>
                                 <span class="badge bg-secondary fs-6 px-3 py-2">
                                     @Html.DisplayFor(model => model.Estado)

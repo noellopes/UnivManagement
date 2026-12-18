@@ -22,6 +22,252 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            PopulateReservasSala(db);
+        }
+
+        private static void PopulateReservasSala(UniversityDbContext db)
+        {
+            if (db.Reserva.Any()) return;
+
+            PopulateStudents(db);
+
+            var students = db.Student.ToDictionary(
+                s => s.Name, s => s.StudentId);
+
+            if (students.Count == 0) return;
+
+            var reservas = new List<ReservaSala>
+    {
+        new ReservaSala
+        {
+            StudentId = students["Ana Silva"],
+            Motivo = "Reunião de docentes",
+            DataInicio = new DateTime(2026, 12, 1, 9, 0, 0),
+            DataFim = new DateTime(2026, 12, 1, 11, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 1
+        },
+        new ReservaSala
+        {
+            StudentId = students["Bruno Costa"],
+            Motivo = "Apresentação de projeto",
+            DataInicio = new DateTime(2026, 12, 1, 11, 0, 0),
+            DataFim = new DateTime(2026, 12, 1, 12, 30, 0),
+            Estado = "Pendente",
+            SalaFk = 2
+        },
+        new ReservaSala
+        {
+            StudentId = students["Carla Mendes"],
+            Motivo = "Aula de substituição",
+            DataInicio = new DateTime(2026, 12, 2, 10, 0, 0),
+            DataFim = new DateTime(2026, 12, 2, 12, 0, 0),
+            Estado = "Rejeitada",
+            SalaFk = 3
+        },
+        new ReservaSala
+        {
+            StudentId = students["David Johnson"],
+            Motivo = "Workshop de programação",
+            DataInicio = new DateTime(2026, 12, 2, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 2, 16, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 4
+        },
+        new ReservaSala
+        {
+            StudentId = students["Eva Rodrigues"],
+            Motivo = "Reunião de curso",
+            DataInicio = new DateTime(2026, 12, 3, 9, 0, 0),
+            DataFim = new DateTime(2026, 12, 3, 10, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 5
+        },
+        new ReservaSala
+        {
+            StudentId = students["Pedro Silva"],
+            Motivo = "Sessão de estudo",
+            DataInicio = new DateTime(2026, 12, 3, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 3, 16, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 1
+        },
+        new ReservaSala
+        {
+            StudentId = students["João Pereira"],
+            Motivo = "Formação em cibersegurança",
+            DataInicio = new DateTime(2026, 12, 4, 10, 0, 0),
+            DataFim = new DateTime(2026, 12, 4, 12, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 2
+        },
+        new ReservaSala
+        {
+            StudentId = students["Maria Santos"],
+            Motivo = "Reunião de estudantes",
+            DataInicio = new DateTime(2026, 12, 4, 15, 0, 0),
+            DataFim = new DateTime(2026, 12, 4, 17, 0, 0),
+            Estado = "Rejeitada",
+            SalaFk = 3
+        },
+        new ReservaSala
+        {
+            StudentId = students["Miguel Ferreira"],
+            Motivo = "Defesa de projeto",
+            DataInicio = new DateTime(2026, 12, 7, 9, 0, 0),
+            DataFim = new DateTime(2026, 12, 7, 11, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 4
+        },
+        new ReservaSala
+        {
+            StudentId = students["Sofia Oliveira"],
+            Motivo = "Aula prática",
+            DataInicio = new DateTime(2026, 12, 7, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 7, 16, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 5
+        },
+        new ReservaSala
+        {
+            StudentId = students["Tiago Almeida"],
+            Motivo = "Palestra de inteligência artificial",
+            DataInicio = new DateTime(2026, 12, 8, 10, 0, 0),
+            DataFim = new DateTime(2026, 12, 8, 12, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 1
+        },
+        new ReservaSala
+        {
+            StudentId = students["Beatriz Costa"],
+            Motivo = "Orientação de estágio",
+            DataInicio = new DateTime(2026, 12, 9, 11, 0, 0),
+            DataFim = new DateTime(2026, 12, 9, 12, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 2
+        },
+        new ReservaSala
+        {
+            StudentId = students["Ricardo Rodrigues"],
+            Motivo = "Reunião de investigação",
+            DataInicio = new DateTime(2026, 12, 9, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 9, 16, 0, 0),
+            Estado = "Rejeitada",
+            SalaFk = 3
+        },
+        new ReservaSala
+        {
+            StudentId = students["Inês Martins"],
+            Motivo = "Apresentação de trabalhos",
+            DataInicio = new DateTime(2026, 12, 10, 9, 0, 0),
+            DataFim = new DateTime(2026, 12, 10, 11, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 4
+        },
+        new ReservaSala
+        {
+            StudentId = students["André Sousa"],
+            Motivo = "Formação de docentes",
+            DataInicio = new DateTime(2026, 12, 10, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 10, 16, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 5
+        },
+        new ReservaSala
+        {
+            StudentId = students["Mariana Fernandes"],
+            Motivo = "Preparação de exame",
+            DataInicio = new DateTime(2026, 12, 11, 10, 0, 0),
+            DataFim = new DateTime(2026, 12, 11, 12, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 1
+        },
+        new ReservaSala
+        {
+            StudentId = students["Filipe Gonçalves"],
+            Motivo = "Reunião do núcleo de estudantes",
+            DataInicio = new DateTime(2026, 12, 11, 15, 0, 0),
+            DataFim = new DateTime(2026, 12, 11, 17, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 2
+        },
+        new ReservaSala
+        {
+            StudentId = students["Catarina Gomes"],
+            Motivo = "Seminário académico",
+            DataInicio = new DateTime(2026, 12, 14, 9, 0, 0),
+            DataFim = new DateTime(2026, 12, 14, 12, 0, 0),
+            Estado = "Rejeitada",
+            SalaFk = 3
+        },
+        new ReservaSala
+        {
+            StudentId = students["Rui Lopes"],
+            Motivo = "Workshop de redes",
+            DataInicio = new DateTime(2026, 12, 14, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 14, 16, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 4
+        },
+        new ReservaSala
+        {
+            StudentId = students["Joana Marques"],
+            Motivo = "Sessão de tutoria",
+            DataInicio = new DateTime(2026, 12, 15, 10, 0, 0),
+            DataFim = new DateTime(2026, 12, 15, 11, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 5
+        },
+        new ReservaSala
+        {
+            StudentId = students["Nuno Alves"],
+            Motivo = "Jornadas de Engenharia Informática",
+            DataInicio = new DateTime(2026, 12, 15, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 15, 18, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 1
+        },
+        new ReservaSala
+        {
+            StudentId = students["Rita Ribeiro"],
+            Motivo = "Reunião pedagógica",
+            DataInicio = new DateTime(2026, 12, 16, 9, 0, 0),
+            DataFim = new DateTime(2026, 12, 16, 11, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 2
+        },
+        new ReservaSala
+        {
+            StudentId = students["Diogo Pinto"],
+            Motivo = "Demonstração de software",
+            DataInicio = new DateTime(2026, 12, 16, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 16, 16, 0, 0),
+            Estado = "Rejeitada",
+            SalaFk = 3
+        },
+        new ReservaSala
+        {
+            StudentId = students["Teresa Carvalho"],
+            Motivo = "Apresentação de estágio",
+            DataInicio = new DateTime(2026, 12, 17, 10, 0, 0),
+            DataFim = new DateTime(2026, 12, 17, 12, 0, 0),
+            Estado = "Aprovada",
+            SalaFk = 4
+        },
+        new ReservaSala
+        {
+            StudentId = students["Pedro Teixeira"],
+            Motivo = "Reunião de planeamento",
+            DataInicio = new DateTime(2026, 12, 17, 14, 0, 0),
+            DataFim = new DateTime(2026, 12, 17, 16, 0, 0),
+            Estado = "Pendente",
+            SalaFk = 5
+        }
+    };
+
+            db.Reserva.AddRange(reservas);
+
+            db.SaveChanges();
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
