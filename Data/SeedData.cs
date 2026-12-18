@@ -1,11 +1,88 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using UnivManagement.Models.AcademicManagement;
 using UnivManagement.Models;
+using UnivManagement.Models.AcademicManagement;
 
 namespace UnivManagement.Data
 {
     public class SeedData
     {
+        private const string ADMIN = "Administrator";
+        private const string ROOM_MANAGER = "RoomManager";
+
+        // Contas e passwords destinadas exclusivamente a testes locais.
+        private const string ADMIN_PASSWORD = "AdminTeste2026$";
+        private const string ROOM_MANAGER_PASSWORD = "SalasTeste2026$";
+
+        internal static void PopulateDefaultAdmin(UserManager<IdentityUser> userManager)
+        {
+            const string username = "admin@ipg.pt";
+            var existingUser = userManager.FindByNameAsync(username)
+                .GetAwaiter().GetResult();
+
+            // Não atribuir privilégios de administrador a uma conta preexistente.
+            if (existingUser != null &&
+                !userManager.IsInRoleAsync(existingUser, ADMIN).GetAwaiter().GetResult())
+            {
+                throw new InvalidOperationException(
+                    "A conta admin@ipg.pt já existe sem a role Administrator. Verifique a conta antes de atribuir permissões.");
+            }
+
+            EnsureUserIsCreatedAsync(userManager, username, ADMIN_PASSWORD, [ADMIN])
+                .GetAwaiter().GetResult();
+        }
+
+        internal static void PopulateUsers(UserManager<IdentityUser> userManager)
+        {
+            EnsureUserIsCreatedAsync(
+                userManager, "gestorsalas@ipg.pt", ROOM_MANAGER_PASSWORD, [ROOM_MANAGER])
+                .GetAwaiter().GetResult();
+        }
+
+        private static async Task EnsureUserIsCreatedAsync(
+            UserManager<IdentityUser> userManager, string username,
+            string password, string[] roles)
+        {
+            IdentityUser? user = await userManager.FindByNameAsync(username);
+
+            if (user == null)
+            {
+                user = new IdentityUser { UserName = username, Email = username };
+                EnsureIdentitySucceeded(await userManager.CreateAsync(user, password));
+            }
+
+            foreach (var role in roles)
+            {
+                if (!await userManager.IsInRoleAsync(user, role))
+                {
+                    EnsureIdentitySucceeded(await userManager.AddToRoleAsync(user, role));
+                }
+            }
+        }
+
+        internal static void PopulateRoles(RoleManager<IdentityRole> roleManager)
+        {
+            EnsureRoleIsCreatedAsync(roleManager, ADMIN).GetAwaiter().GetResult();
+            EnsureRoleIsCreatedAsync(roleManager, ROOM_MANAGER).GetAwaiter().GetResult();
+        }
+
+        private static async Task EnsureRoleIsCreatedAsync(
+            RoleManager<IdentityRole> roleManager, string role)
+        {
+            if (await roleManager.RoleExistsAsync(role)) return;
+
+            EnsureIdentitySucceeded(await roleManager.CreateAsync(new IdentityRole(role)));
+        }
+
+        private static void EnsureIdentitySucceeded(IdentityResult result)
+        {
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
+        }
+
         internal static void Populate(UniversityDbContext? db)
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
@@ -21,51 +98,9 @@ namespace UnivManagement.Data
             PopulateServiceRequestStatuses(db);
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
-            PopulateServiceRequests(db);
-        }
+            PopulateRooms(db);
 
-        private static void PopulateServiceRequestAttachments(UniversityDbContext db)
-        {
-            // If there are already attachments, do nothing (so the data is not duplicated on every start)
-            if (db.ServiceRequestAttachments.Any()) return;
-
-            // An attachment belongs to a request: if there are none yet, create two sample ones
-            if (!db.ServiceRequests.Any())
-            {
-                var type = db.ServiceRequestTypes.OrderBy(t => t.ServiceRequestTypeId).FirstOrDefault();
-                if (type == null)
-                {
-                    type = new ServiceRequestType { Name = "Certificate" };
-                    db.ServiceRequestTypes.Add(type);
-                }
-
-                var status = db.ServiceRequestStatuses.OrderBy(s => s.DisplayOrder).FirstOrDefault();
-                if (status == null)
-                {
-                    status = new ServiceRequestStatus { Name = "Pending", DisplayOrder = 1, Color = "warning" };
-                    db.ServiceRequestStatuses.Add(status);
-                }
-
-                db.ServiceRequests.AddRange(
-                    new ServiceRequest { Title = "Enrolment certificate for 2026", Type = type, Status = status, RequesterName = "Ana Silva", RequesterEmail = "ana.silva@example.com" },
-                    new ServiceRequest { Title = "Grades transcript", Type = type, Status = status, RequesterName = "Rui Costa", RequesterEmail = "rui.costa@example.com" }
-                );
-                db.SaveChanges();
-            }
-
-            var requests = db.ServiceRequests.OrderBy(r => r.ServiceRequestId).Take(2).ToList();
-            var first = requests[0].ServiceRequestId;
-            var second = requests[requests.Count - 1].ServiceRequestId;
-
-            var attachments = new List<ServiceRequestAttachment> {
-                new ServiceRequestAttachment { ServiceRequestId = first, FileName = "enrolment-form.pdf", SizeInKb = 240, Description = "Signed enrolment form." },
-                new ServiceRequestAttachment { ServiceRequestId = first, FileName = "student-card.jpg", SizeInKb = 850, Description = "Front of the student card." },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "payment-receipt.pdf", SizeInKb = 120, Description = "Receipt of the transcript fee." },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "id-document.png", SizeInKb = 1500 },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "justification.docx", SizeInKb = 64, Description = "Why the document is needed." }
-            };
-
-            db.ServiceRequestAttachments.AddRange(attachments);
+            db.SaveChanges();
         }
 
         private static void PopulateEstadoPossivel(UniversityDbContext db)
@@ -451,20 +486,93 @@ namespace UnivManagement.Data
             dbContext.SaveChanges();
         }
 
-        private static void PopulateFuncoesDocentes(UniversityDbContext db)
+        private static void PopulateRooms(UniversityDbContext db)
         {
-            if (db.FuncaoDocente.Any()) return;
+            var rooms = db.Set<Room>();
 
-            var funcoes = new List<FuncaoDocente>
+            if (rooms.Any()) return;
+
+            var edificios = db.Set<Building>();
+            var tipos = db.Set<RoomType>();
+            var estados = db.Set<RoomStatus>();
+
+            var edificioA = edificios.FirstOrDefault(b => b.NomeEdificio == "Edifício A");
+            var edificioB = edificios.FirstOrDefault(b => b.NomeEdificio == "Edifício B");
+            var edificioC = edificios.FirstOrDefault(b => b.NomeEdificio == "Edifício C");
+
+            var geral = tipos.FirstOrDefault(t => t.TipoEquipamento == TipoEquipamento.Geral);
+            var informatica = tipos.FirstOrDefault(t => t.TipoEquipamento == TipoEquipamento.Informatica);
+            var saude = tipos.FirstOrDefault(t => t.TipoEquipamento == TipoEquipamento.Saude);
+            var artes = tipos.FirstOrDefault(t => t.TipoEquipamento == TipoEquipamento.Artes);
+
+            var disponivel = estados.FirstOrDefault(s => s.Designacao == "Disponível");
+            var manutencao = estados.FirstOrDefault(s => s.Designacao == "Em manutenção");
+            var indisponivel = estados.FirstOrDefault(s => s.Designacao == "Indisponível");
+
+            if (edificioA == null || edificioB == null || edificioC == null ||
+                geral == null || informatica == null || saude == null ||
+                artes == null || disponivel == null || manutencao == null ||
+                indisponivel == null) return;
+
+            var salas = new List<Room>
             {
-                new FuncaoDocente { Nome = "Professor Catedrático" },
-                new FuncaoDocente { Nome = "ProfessorCoordenador " },
-                new FuncaoDocente { Nome = "Professor Auxiliar" },
-                new FuncaoDocente { Nome = "Assistente" },
-                new FuncaoDocente { Nome = "Monitor" }
+                new Room
+                {
+                    NumeroSala = "A.01",
+                    Piso = 0,
+                    Lotacao = 30,
+                    BuildingId = edificioA.BuildingId,
+                    RoomTypeId = geral.RoomTypeId,
+                    RoomStatusId = disponivel.RoomStatusId
+                },
+                new Room
+                {
+                    NumeroSala = "A.101",
+                    Piso = 1,
+                    Lotacao = 25,
+                    BuildingId = edificioA.BuildingId,
+                    RoomTypeId = informatica.RoomTypeId,
+                    RoomStatusId = disponivel.RoomStatusId
+                },
+                new Room
+                {
+                    NumeroSala = "B.01",
+                    Piso = 0,
+                    Lotacao = 40,
+                    BuildingId = edificioB.BuildingId,
+                    RoomTypeId = geral.RoomTypeId,
+                    RoomStatusId = disponivel.RoomStatusId
+                },
+                new Room
+                {
+                    NumeroSala = "B.101",
+                    Piso = 1,
+                    Lotacao = 24,
+                    BuildingId = edificioB.BuildingId,
+                    RoomTypeId = saude.RoomTypeId,
+                    RoomStatusId = disponivel.RoomStatusId
+                },
+                new Room
+                {
+                    NumeroSala = "C.01",
+                    Piso = 0,
+                    Lotacao = 25,
+                    BuildingId = edificioC.BuildingId,
+                    RoomTypeId = artes.RoomTypeId,
+                    RoomStatusId = manutencao.RoomStatusId
+                },
+                new Room
+                {
+                    NumeroSala = "C.101",
+                    Piso = 1,
+                    Lotacao = 30,
+                    BuildingId = edificioC.BuildingId,
+                    RoomTypeId = informatica.RoomTypeId,
+                    RoomStatusId = indisponivel.RoomStatusId
+                }
             };
 
-            db.FuncaoDocente.AddRange(funcoes);
+            rooms.AddRange(salas);
             db.SaveChanges();
         }
     }

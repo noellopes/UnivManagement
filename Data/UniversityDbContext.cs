@@ -230,8 +230,6 @@ namespace UnivManagement.Data
         public DbSet<Avaliacao> Avaliacoes { get; set; }
         public DbSet<RelatorioEstagio> RelatoriosEstagio { get; set; }        
         public DbSet<EstadoPossivel> EstadoPossivel { get; set; } = default!;
-        public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
-        public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.RoomStatus> RoomStatus { get; set; }
     }
 }
