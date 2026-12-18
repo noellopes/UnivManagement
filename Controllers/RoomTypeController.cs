@@ -1,9 +1,10 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Data;
 
+[Authorize(Roles = "Administrator,RoomManager")]
 public class RoomTypeController : Controller
 {
     private readonly UniversityDbContext _context;
@@ -14,7 +15,7 @@ public class RoomTypeController : Controller
     }
 
     // GET: ROOMTYPES
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.RoomType.ToListAsync());
     }
