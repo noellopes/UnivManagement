@@ -1,11 +1,88 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using UnivManagement.Models.AcademicManagement;
 using UnivManagement.Models;
+using UnivManagement.Models.AcademicManagement;
 
 namespace UnivManagement.Data
 {
     public class SeedData
     {
+        private const string ADMIN = "Administrator";
+        private const string ROOM_MANAGER = "RoomManager";
+
+        // Contas e passwords destinadas exclusivamente a testes locais.
+        private const string ADMIN_PASSWORD = "AdminTeste2026$";
+        private const string ROOM_MANAGER_PASSWORD = "SalasTeste2026$";
+
+        internal static void PopulateDefaultAdmin(UserManager<IdentityUser> userManager)
+        {
+            const string username = "admin@ipg.pt";
+            var existingUser = userManager.FindByNameAsync(username)
+                .GetAwaiter().GetResult();
+
+            // Não atribuir privilégios de administrador a uma conta preexistente.
+            if (existingUser != null &&
+                !userManager.IsInRoleAsync(existingUser, ADMIN).GetAwaiter().GetResult())
+            {
+                throw new InvalidOperationException(
+                    "A conta admin@ipg.pt já existe sem a role Administrator. Verifique a conta antes de atribuir permissões.");
+            }
+
+            EnsureUserIsCreatedAsync(userManager, username, ADMIN_PASSWORD, [ADMIN])
+                .GetAwaiter().GetResult();
+        }
+
+        internal static void PopulateUsers(UserManager<IdentityUser> userManager)
+        {
+            EnsureUserIsCreatedAsync(
+                userManager, "gestorsalas@ipg.pt", ROOM_MANAGER_PASSWORD, [ROOM_MANAGER])
+                .GetAwaiter().GetResult();
+        }
+
+        private static async Task EnsureUserIsCreatedAsync(
+            UserManager<IdentityUser> userManager, string username,
+            string password, string[] roles)
+        {
+            IdentityUser? user = await userManager.FindByNameAsync(username);
+
+            if (user == null)
+            {
+                user = new IdentityUser { UserName = username, Email = username };
+                EnsureIdentitySucceeded(await userManager.CreateAsync(user, password));
+            }
+
+            foreach (var role in roles)
+            {
+                if (!await userManager.IsInRoleAsync(user, role))
+                {
+                    EnsureIdentitySucceeded(await userManager.AddToRoleAsync(user, role));
+                }
+            }
+        }
+
+        internal static void PopulateRoles(RoleManager<IdentityRole> roleManager)
+        {
+            EnsureRoleIsCreatedAsync(roleManager, ADMIN).GetAwaiter().GetResult();
+            EnsureRoleIsCreatedAsync(roleManager, ROOM_MANAGER).GetAwaiter().GetResult();
+        }
+
+        private static async Task EnsureRoleIsCreatedAsync(
+            RoleManager<IdentityRole> roleManager, string role)
+        {
+            if (await roleManager.RoleExistsAsync(role)) return;
+
+            EnsureIdentitySucceeded(await roleManager.CreateAsync(new IdentityRole(role)));
+        }
+
+        private static void EnsureIdentitySucceeded(IdentityResult result)
+        {
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
+        }
+
         internal static void Populate(UniversityDbContext? db)
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
@@ -22,14 +99,15 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            PopulateRoomTypes(db);
+
+            db.SaveChanges();
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
         {
-            // If there are already attachments, do nothing (so the data is not duplicated on every start)
             if (db.ServiceRequestAttachments.Any()) return;
 
-            // An attachment belongs to a request: if there are none yet, create two sample ones
             if (!db.ServiceRequests.Any())
             {
                 var type = db.ServiceRequestTypes.OrderBy(t => t.ServiceRequestTypeId).FirstOrDefault();
@@ -57,7 +135,8 @@ namespace UnivManagement.Data
             var first = requests[0].ServiceRequestId;
             var second = requests[requests.Count - 1].ServiceRequestId;
 
-            var attachments = new List<ServiceRequestAttachment> {
+            var attachments = new List<ServiceRequestAttachment>
+            {
                 new ServiceRequestAttachment { ServiceRequestId = first, FileName = "enrolment-form.pdf", SizeInKb = 240, Description = "Signed enrolment form." },
                 new ServiceRequestAttachment { ServiceRequestId = first, FileName = "student-card.jpg", SizeInKb = 850, Description = "Front of the student card." },
                 new ServiceRequestAttachment { ServiceRequestId = second, FileName = "payment-receipt.pdf", SizeInKb = 120, Description = "Receipt of the transcript fee." },
@@ -72,28 +151,35 @@ namespace UnivManagement.Data
         {
             if (db.EstadoPossivel.Any()) return;
 
-            db.EstadoPossivel.AddRange(new List<EstadoPossivel> {
-                new EstadoPossivel {
+            db.EstadoPossivel.AddRange(new List<EstadoPossivel>
+            {
+                new EstadoPossivel
+                {
                     NomeEstado = "Submetida",
                     Descricao = "A candidatura foi submetida pelo estudante e aguarda análise."
                 },
-                new EstadoPossivel {
+                new EstadoPossivel
+                {
                     NomeEstado = "Em análise",
                     Descricao = "A candidatura está a ser analisada por um técnico dos serviços de ação social."
                 },
-                new EstadoPossivel {
+                new EstadoPossivel
+                {
                     NomeEstado = "A aguardar documentos",
                     Descricao = "Foram pedidos documentos em falta ou correções ao estudante."
                 },
-                new EstadoPossivel {
+                new EstadoPossivel
+                {
                     NomeEstado = "Aprovada",
                     Descricao = "A candidatura cumpre os critérios de elegibilidade e a bolsa foi atribuída."
                 },
-                new EstadoPossivel {
+                new EstadoPossivel
+                {
                     NomeEstado = "Rejeitada",
                     Descricao = "A candidatura não cumpre os critérios de elegibilidade."
                 },
-                new EstadoPossivel {
+                new EstadoPossivel
+                {
                     NomeEstado = "Cancelada",
                     Descricao = "A candidatura foi cancelada pelo estudante ou anulada pelos serviços."
                 }
@@ -121,7 +207,6 @@ namespace UnivManagement.Data
             };
 
             db.ServicoFuncionario.AddRange(servicos);
-
             db.SaveChanges();
         }
 
@@ -140,10 +225,8 @@ namespace UnivManagement.Data
 
         private static void PopulateServiceRequestCatalogItems(UniversityDbContext db)
         {
-            // If there are already services, do nothing (so the data is not duplicated on every start)
             if (db.ServiceRequestCatalogItems.Any()) return;
 
-            // Request types: reuse the ones that exist (by name) and create only the missing ones
             var types = db.ServiceRequestTypes.ToDictionary(t => t.Name, t => t.ServiceRequestTypeId, StringComparer.OrdinalIgnoreCase);
             var typeNames = new[] { "Certificate", "Official document", "Student support", "Maintenance" };
 
@@ -156,10 +239,10 @@ namespace UnivManagement.Data
             }
             db.SaveChanges();
 
-            // Read them again so every type has its id
             types = db.ServiceRequestTypes.ToDictionary(t => t.Name, t => t.ServiceRequestTypeId, StringComparer.OrdinalIgnoreCase);
 
-            var services = new List<ServiceRequestCatalogItem> {
+            var services = new List<ServiceRequestCatalogItem>
+            {
                 new ServiceRequestCatalogItem { Name = "Enrolment certificate", Description = "Official proof that the student is enrolled this year.", ServiceRequestTypeId = types["Certificate"], ProcessingDays = 3, RequiredDocuments = "Student card", IsActive = true },
                 new ServiceRequestCatalogItem { Name = "Attendance certificate", Description = "Proof of attendance to the classes of a course.", ServiceRequestTypeId = types["Certificate"], ProcessingDays = 3, RequiredDocuments = "Student card", IsActive = true },
                 new ServiceRequestCatalogItem { Name = "Grades transcript", Description = "Official list of the grades obtained so far.", ServiceRequestTypeId = types["Official document"], ProcessingDays = 5, RequiredDocuments = "Student card and payment receipt", IsActive = true },
@@ -176,7 +259,8 @@ namespace UnivManagement.Data
         {
             if (db.ServiceRequestStatuses.Any()) return;
 
-            var statuses = new List<ServiceRequestStatus> {
+            var statuses = new List<ServiceRequestStatus>
+            {
                 new ServiceRequestStatus { Name = "Submitted", DisplayOrder = 1, Color = "secondary",
                     Description = "The request was received and is waiting to be reviewed." },
                 new ServiceRequestStatus { Name = "In progress", DisplayOrder = 2, Color = "primary",
@@ -196,10 +280,10 @@ namespace UnivManagement.Data
 
         private static void PopulateServiceRequestPriorities(UniversityDbContext db)
         {
-            // If there are already priorities, do nothing (so the data is not duplicated on every start)
             if (db.ServiceRequestPriorities.Any()) return;
 
-            var priorities = new List<ServiceRequestPriority> {
+            var priorities = new List<ServiceRequestPriority>
+            {
                 new ServiceRequestPriority { Name = "Low", Level = 1, ResponseDays = 14, Color = "success" },
                 new ServiceRequestPriority { Name = "Medium", Level = 2, ResponseDays = 7, Color = "info" },
                 new ServiceRequestPriority { Name = "High", Level = 3, ResponseDays = 3, Color = "warning" },
@@ -211,10 +295,10 @@ namespace UnivManagement.Data
 
         private static void PopulateFuncionarios(UniversityDbContext db)
         {
-            // 1. Garantir que existem Serviços na BD
             if (!db.ServicoFuncionario.Any())
             {
-                var servicos = new List<ServicoFuncionario> {
+                var servicos = new List<ServicoFuncionario>
+                {
                     new ServicoFuncionario { Nome = "Recursos Humanos", Ativo = true },
                     new ServicoFuncionario { Nome = "Serviços Académicos", Ativo = true },
                     new ServicoFuncionario { Nome = "Tecnologias de Informação", Ativo = true },
@@ -225,10 +309,8 @@ namespace UnivManagement.Data
                 db.SaveChanges();
             }
 
-            // 2. Se a tabela Funcionario já tiver registos, não faz nada
             if (db.Funcionario.Any()) return;
 
-            // Obter os serviços da BD (ou o primeiro disponível como fallback seguro)
             var servicoPadrao = db.ServicoFuncionario.First();
 
             var servicoRH = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Recursos Humanos") ?? servicoPadrao;
@@ -236,9 +318,10 @@ namespace UnivManagement.Data
             var servicoTI = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Tecnologias de Informação") ?? servicoPadrao;
             var servicoFin = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Gestão Financeira") ?? servicoPadrao;
 
-            // 3. Adicionar lista de Funcionários iniciais
-            var funcionarios = new List<Funcionario> {
-                new Funcionario {
+            var funcionarios = new List<Funcionario>
+            {
+                new Funcionario
+                {
                     Nome = "Ana Maria Silva",
                     Nif = "234567890",
                     Email = "ana.silva@upg.pt",
@@ -248,7 +331,8 @@ namespace UnivManagement.Data
                     Morada = "Av. são bento, 12, Guarda",
                     ServicoFuncionarioId = servicoRH.ServicoFuncionarioId
                 },
-                new Funcionario {
+                new Funcionario
+                {
                     Nome = "Carlos Alberto Santos",
                     Nif = "245678901",
                     Email = "carlos.santos@upg.pt",
@@ -258,7 +342,8 @@ namespace UnivManagement.Data
                     Morada = "Rua Direita, 45, Guarda",
                     ServicoFuncionarioId = servicoTI.ServicoFuncionarioId
                 },
-                new Funcionario {
+                new Funcionario
+                {
                     Nome = "Beatriz Rocha",
                     Nif = "256789012",
                     Email = "beatriz.rocha@upg.pt",
@@ -268,7 +353,8 @@ namespace UnivManagement.Data
                     Morada = "Rua Duque de bragança, 8, Guarda",
                     ServicoFuncionarioId = servicoAcad.ServicoFuncionarioId
                 },
-                new Funcionario {
+                new Funcionario
+                {
                     Nome = "João Pedro Ferreira",
                     Nif = "267890123",
                     Email = "joao.ferreira@upg.pt",
@@ -284,7 +370,6 @@ namespace UnivManagement.Data
             db.SaveChanges();
         }
 
-        // A request needs a type and a status, so it is only added when they already exist
         internal static void PopulateServiceRequests(UniversityDbContext? db)
         {
             if (db == null || db.ServiceRequests.Any()) return;
@@ -295,7 +380,6 @@ namespace UnivManagement.Data
             var closed = statuses.FirstOrDefault(s => s.IsFinal);
             if (types.Count == 0 || open.Count == 0) return;
 
-            // The type with this name, or the first one if it does not exist
             int TypeId(string name) => (types.FirstOrDefault(t => t.Name == name) ?? types[0]).ServiceRequestTypeId;
 
             var submitted = open[0];
@@ -440,11 +524,11 @@ namespace UnivManagement.Data
 
             var courseStates = new List<CourseState>
             {
-                new CourseState { Name = "DRAFT", Description = "Curso em preparação, ainda não publicado."},
-                new CourseState { Name = "ACTIVE", Description = "Curso a decorrer normalmente."},
-                new CourseState { Name = "SUSPENDED", Description = "Curso temporariamente suspenso."},
-                new CourseState { Name = "CONCLUDED", Description = "Curso terminado, sem novas inscrições."},
-                new CourseState { Name = "ARCHIVED", Description = "Curso arquivado historicamente."}
+                new CourseState { Name = "DRAFT", Description = "Curso em preparação, ainda não publicado." },
+                new CourseState { Name = "ACTIVE", Description = "Curso a decorrer normalmente." },
+                new CourseState { Name = "SUSPENDED", Description = "Curso temporariamente suspenso." },
+                new CourseState { Name = "CONCLUDED", Description = "Curso terminado, sem novas inscrições." },
+                new CourseState { Name = "ARCHIVED", Description = "Curso arquivado historicamente." }
             };
 
             dbContext.CourseState.AddRange(courseStates);
@@ -465,6 +549,40 @@ namespace UnivManagement.Data
             };
 
             db.FuncaoDocente.AddRange(funcoes);
+            db.SaveChanges();
+        }
+
+        private static void PopulateRoomTypes(UniversityDbContext db)
+        {
+            var roomTypes = db.Set<RoomType>();
+
+            if (roomTypes.Any()) return;
+
+            var tiposSala = new List<RoomType>
+            {
+                new RoomType
+                {
+                    Designacao = "Sala de aula",
+                    TipoEquipamento = TipoEquipamento.Geral
+                },
+                new RoomType
+                {
+                    Designacao = "Laboratório de Informática",
+                    TipoEquipamento = TipoEquipamento.Informatica
+                },
+                new RoomType
+                {
+                    Designacao = "Laboratório de Saúde",
+                    TipoEquipamento = TipoEquipamento.Saude
+                },
+                new RoomType
+                {
+                    Designacao = "Sala de Artes",
+                    TipoEquipamento = TipoEquipamento.Artes
+                }
+            };
+
+            roomTypes.AddRange(tiposSala);
             db.SaveChanges();
         }
     }
