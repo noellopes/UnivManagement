@@ -1,10 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using UnivManagement.Models;
 using UnivManagement.Data;
+using UnivManagement.Models;
 
 namespace UnivManagement.Controllers
 {
+    [Authorize(Roles = "Administrator,RoomManager")]
     public class BuildingController : Controller
     {
         private readonly UniversityDbContext _context;
@@ -78,7 +80,6 @@ namespace UnivManagement.Controllers
         }
 
         // POST: Building/Edit/5
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("BuildingId,NomeEdificio,Localizacao")] Building building)
