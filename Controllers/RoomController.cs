@@ -1,9 +1,10 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Data;
 
+[Authorize(Roles = "Administrator,RoomManager")]
 public class RoomController : Controller
 {
     private readonly UniversityDbContext _context;
@@ -115,7 +116,7 @@ public class RoomController : Controller
     }
 
     // GET: ROOMS/Delete/5
-    [HttpGet("Room/Delete/{RoomId}")]   
+    [HttpGet("Room/Delete/{RoomId}")]
     public async Task<IActionResult> Delete(int? roomid)
     {
         if (roomid == null)
