@@ -19,6 +19,7 @@ namespace UnivManagement.Data
             PopulateServiceRequestStatuses(db);
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
+            PopulateRoomStatuses(db);
         }
 
         private static void PopulateEstadoPossivel(UniversityDbContext db)
@@ -324,6 +325,22 @@ namespace UnivManagement.Data
 
             dbContext.CourseState.AddRange(courseStates);
             dbContext.SaveChanges();
+        }
+        private static void PopulateRoomStatuses(UniversityDbContext db)
+        {
+            var roomStatuses = db.Set<RoomStatus>();
+
+            if (roomStatuses.Any()) return;
+
+            var estados = new List<RoomStatus>
+    {
+        new RoomStatus { Designacao = "Disponível" },
+        new RoomStatus { Designacao = "Em manutenção" },
+        new RoomStatus { Designacao = "Indisponível" }
+    };
+
+            roomStatuses.AddRange(estados);
+            db.SaveChanges();
         }
     }
 }
