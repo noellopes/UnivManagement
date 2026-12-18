@@ -18,6 +18,7 @@ namespace UnivManagement.Data
             PopulateServiceRequestStatuses(db);
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
+            PopulateBuildings(db);
         }
       
         private static void PopulateServicosFuncionarios(UniversityDbContext db)
@@ -289,6 +290,34 @@ namespace UnivManagement.Data
 
             dbContext.CourseState.AddRange(courseStates);
             dbContext.SaveChanges();
+        }
+        private static void PopulateBuildings(UniversityDbContext db)
+        {
+            var buildings = db.Set<Building>();
+
+            if (buildings.Any()) return;
+
+            var edificios = new List<Building>
+    {
+        new Building
+        {
+            NomeEdificio = "Edifício A",
+            Localizacao = "Campus principal"
+        },
+        new Building
+        {
+            NomeEdificio = "Edifício B",
+            Localizacao = "Campus principal"
+        },
+        new Building
+        {
+            NomeEdificio = "Edifício C",
+            Localizacao = "Campus principal"
+        }
+    };
+
+            buildings.AddRange(edificios);
+            db.SaveChanges();
         }
     }
 }
