@@ -3,12 +3,11 @@ using UnivManagement.Models;
 using UnivManagement.Models.AccommodationManagement;
 using UnivManagement.Models.AcademicManagement;
 
-namespace UnivManagement.Data
-{
-    public class UniversityDbContext(DbContextOptions<UniversityDbContext> options) : DbContext(options)
-    {
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
+namespace UnivManagement.Data {
+    public class UniversityDbContext(DbContextOptions<UniversityDbContext> options) : DbContext(options) {
+        public DbSet<UnivManagement.Models.Building> Building { get; set; } = default!;
+        public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
+        protected override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
 
             // Biblioteca: impedir associações duplicadas entre obras e autores
@@ -214,7 +213,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.ServicoFuncionario> ServicoFuncionario { get; set; } = default!;
         public DbSet<PossibleStatus> PossibleStatus { get; set; } = default!;
         public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;      
-        public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
+
         public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;     
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
