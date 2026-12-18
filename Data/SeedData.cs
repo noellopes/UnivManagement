@@ -22,6 +22,7 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            PopulateRoomTypes(db);
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
@@ -465,6 +466,39 @@ namespace UnivManagement.Data
             };
 
             db.FuncaoDocente.AddRange(funcoes);
+            db.SaveChanges();
+        }
+        private static void PopulateRoomTypes(UniversityDbContext db)
+        {
+            var roomTypes = db.Set<RoomType>();
+
+            if (roomTypes.Any()) return;
+
+            var tiposSala = new List<RoomType>
+    {
+        new RoomType
+        {
+            Designacao = "Sala de aula",
+            TipoEquipamento = TipoEquipamento.Geral
+        },
+        new RoomType
+        {
+            Designacao = "Laboratório de Informática",
+            TipoEquipamento = TipoEquipamento.Informatica
+        },
+        new RoomType
+        {
+            Designacao = "Laboratório de Saúde",
+            TipoEquipamento = TipoEquipamento.Saude
+        },
+        new RoomType
+        {
+            Designacao = "Sala de Artes",
+            TipoEquipamento = TipoEquipamento.Artes
+        }
+    };
+
+            roomTypes.AddRange(tiposSala);
             db.SaveChanges();
         }
     }
