@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 using UnivManagement.Data;
 
 public class CategoriaDocenteController : Controller
@@ -14,14 +15,17 @@ public class CategoriaDocenteController : Controller
     }
 
     // GET: CATEGORIADOCENTES
-    public async Task<IActionResult> Index(string? successMessage = null)    
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)    
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        return View(await _context.CategoriaDocente.ToListAsync());
+        var categoriasDocente = _context.CategoriaDocente;
+        var queryOptions = await QueryOptions<CategoriaDocente>.CreateAsync(categoriasDocente, page);
+
+        return View(queryOptions);
     }
 
     // GET: CATEGORIADOCENTES/Details/5
