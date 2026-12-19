@@ -13,7 +13,7 @@
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
-Migrations/
+/Migrations/
 
 # Mono auto generated files
 mono_crash.*
