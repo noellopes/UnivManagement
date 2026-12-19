@@ -76,7 +76,7 @@ public class Student : IValidatableObject
     public required string NIF { get; set; }
 
     [Required(ErrorMessage = "O {0} é obrigatório.")]
-    [StringLength(100, ErrorMessage = "O {0} não pode ter mais de {1} caracteres.")]
+    [StringLength(256, ErrorMessage = "O {0} não pode ter mais de {1} caracteres.")]
     [EmailAddress(ErrorMessage = "O {0} não é válido.")]
     [Display(Name = "Email")]
     public required string Email { get; set; }
