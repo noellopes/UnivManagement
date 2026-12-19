@@ -1,7 +1,8 @@
-@model IEnumerable<UnivManagement.Models.Funcionario>
+@model QueryOptions<Funcionario>
 
 @{
     ViewData["Title"] = "Gestão de Funcionários";
+    var funcionarios = Model.Items;
 }
 
 
@@ -38,14 +39,14 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="ps-4">@Html.DisplayNameFor(model => model.Nome)</th>
+                        <th class="ps-4">@Html.DisplayNameFor(model => funcionarios.First().Nome)</th>
                         <th>Serviço</th>
-                        <th class="text-center">@Html.DisplayNameFor(model => model.Ativo)</th>
+                        <th class="text-center">@Html.DisplayNameFor(model => funcionarios.First().Ativo)</th>
                         <th class="text-end pe-4">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (!Model.Any())
+                    @if (!funcionarios.Any())
                     {
                         <tr>
                             <td colspan="8" class="text-center py-4 text-muted">
@@ -56,24 +57,24 @@
                     }
                     else
                     {
-                        @foreach (var item in Model)
+                        @foreach (var funcionario in funcionarios)
                         {
                             <tr>
                                 <!-- Nome e -->
                                 <td class="ps-4">
-                                    <div class="fw-bold text-dark">@item.Nome</div>
+                                    <div class="fw-bold text-dark">@funcionario.Nome</div>
                                 </td>
 
                                 <!-- Serviço Relacionado -->
                                 <td>
                                     <span class="fw-semibold text-primary">
-                                        <i class="bi bi-briefcase me-1"></i>@(item.Servico != null ? item.Servico.Nome : "Sem Serviço")
+                                        <i class="bi bi-briefcase me-1"></i>@(funcionario.Servico != null ? funcionario.Servico.Nome : "Sem Serviço")
                                     </span>
                                 </td>
 
                                 <!-- Estado Ativo / Inativo -->
                                 <td class="text-center">
-                                    @if (item.Ativo)
+                                    @if (funcionario.Ativo)
                                     {
                                         <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1">
                                             <i class="bi bi-check-circle-fill me-1"></i>Ativo
@@ -90,13 +91,13 @@
                                 <!-- Botões de Ação com a tua convenção funcionarioid -->
                                 <td class="text-end pe-4">
                                     <div class="btn-group" role="group">
-                                        <a asp-action="Edit" asp-route-id="@item.FuncionarioId" class="btn btn-sm btn-outline-warning" title="Editar">
+                                        <a asp-action="Edit" asp-route-id="@funcionario.FuncionarioId" class="btn btn-sm btn-outline-warning" title="Editar">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
-                                        <a asp-action="Details" asp-route-funcionarioid="@item.FuncionarioId" class="btn btn-sm btn-outline-info" title="Detalhes">
+                                        <a asp-action="Details" asp-route-funcionarioid="@funcionario.FuncionarioId" class="btn btn-sm btn-outline-info" title="Detalhes">
                                             <i class="bi bi-eye"></i>
                                         </a>
-                                        <a asp-action="Delete" asp-route-funcionarioid="@item.FuncionarioId" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                        <a asp-action="Delete" asp-route-funcionarioid="@funcionario.FuncionarioId" class="btn btn-sm btn-outline-danger" title="Eliminar">
                                             <i class="bi bi-trash"></i>
                                         </a>
                                     </div>

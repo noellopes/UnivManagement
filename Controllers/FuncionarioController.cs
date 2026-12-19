@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
+using UnivManagement.ViewModels;
 using UnivManagement.Models;
 
 public class FuncionarioController : Controller
@@ -14,18 +15,17 @@ public class FuncionarioController : Controller
     }
 
     // GET: FUNCIONARIOS
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1,string? successMessage = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        var funcionarios = await _context.Funcionario
-            .Include(f => f.Servico)
-            .ToListAsync();
+        var funcionarios = _context.Funcionario.Include(f => f.Servico);
 
-        return View(funcionarios);
+        var queryOptions = await QueryOptions<Funcionario>.CreateAsync(funcionarios, page);
+        return View(queryOptions);
     }
 
     // GET: FUNCIONARIOS/Details/5
