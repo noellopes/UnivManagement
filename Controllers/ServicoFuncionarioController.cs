@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 using UnivManagement.Data;
 
 public class ServicoFuncionarioController : Controller
@@ -14,14 +15,17 @@ public class ServicoFuncionarioController : Controller
     }
 
     // GET: SERVICOFUNCIONARIOS  
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        return View(await _context.ServicoFuncionario.ToListAsync());
+        var servicofuncionarios = _context.ServicoFuncionario;
+        var queryOptions = await QueryOptions<ServicoFuncionario>.CreateAsync(servicofuncionarios, page);
+
+        return View(queryOptions);
     }
 
     // GET: SERVICOFUNCIONARIOS/Details/5
