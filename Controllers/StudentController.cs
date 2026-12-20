@@ -63,7 +63,7 @@ public class StudentController : Controller
         }
 
         // Ordenação por defeito (ex.: por Nome)
-        students = students.OrderBy(s => s.Name);
+        //students = students.OrderBy(s => s.Name);
 
 
 
