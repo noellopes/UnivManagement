@@ -1,8 +1,9 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using UnivManagement.Models.AcademicManagement;
 using UnivManagement.Data;
+using UnivManagement.Models.AcademicManagement;
+using UnivManagement.ViewModels;
 
 public class NationalityController : Controller
 {
@@ -14,15 +15,34 @@ public class NationalityController : Controller
     }
 
     // GET: NATIONALITYS
-    public async Task<IActionResult> Index(string? successMessage = null)    
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null,
+        string? warningMessage = null, string? searchName = null)    
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        return View(await _context.Nationality
-            .ToListAsync());
+        if (warningMessage != null)
+        {
+            ViewBag.WarningMessage = warningMessage;
+        }
+
+        ViewBag.SearchName = searchName;
+
+        var query = _context.Nationality.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchName))
+        {
+            var term = searchName.Trim();
+            query = query.Where(n => n.Name.Contains(term));
+        }
+
+        //query = query.OrderBy(n => n.Name);
+
+        var queryOptions = await QueryOptions<Nationality>.CreateAsync(query, page);
+
+        return View(queryOptions);
     }
 
     // GET: NATIONALITYS/Details/5
@@ -172,7 +192,7 @@ public class NationalityController : Controller
         if (nationality == null)
         {
             return RedirectToAction(nameof(Index),
-                new { successMessage = "Aviso: A Nacionalidade já tinha sido eliminada por outro utilizador." });
+                new { warningMessage = "Aviso: A Nacionalidade já tinha sido eliminada por outro utilizador." });
         }
 
 
@@ -200,7 +220,7 @@ public class NationalityController : Controller
         if (nationality == null)
         {
             return RedirectToAction(nameof(Index),
-                new { successMessage = "Aviso: A Nacionalidade já não existe." });
+                new { warningMessage = "Aviso: A Nacionalidade já não existe." });
         }
 
 
@@ -213,7 +233,7 @@ public class NationalityController : Controller
         {
             // FK violation: a nacionalidade está a ser usada por alunos
             return RedirectToAction(nameof(Index),
-                new { successMessage = "Não é possível eliminar esta Nacionalidade porque está a ser usada por alunos." });
+                new { warningMessage = "Não é possível eliminar esta Nacionalidade porque está a ser usada por alunos." });
         }
 
         return RedirectToAction(nameof(Index),
