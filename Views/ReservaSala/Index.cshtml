@@ -1,7 +1,21 @@
-@model IEnumerable<UnivManagement.Models.ReservaSala>
+@model QueryOptions<UnivManagement.Models.ReservaSala>
 
 @{
     ViewData["Title"] = "Reservas de Salas";
+    var reservas = Model.Items;
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        @ViewBag.SuccessMessage
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Fechar">
+        </button>
+    </div>
 }
 
 <div class="container-fluid px-4 py-5">
@@ -36,7 +50,7 @@
                 </h5>
 
                 <span class="badge bg-primary rounded-pill px-3 py-2">
-                    @Model.Count() reservas
+                    @Model.TotalItems reservas
                 </span>
             </div>
 
@@ -48,27 +62,27 @@
                     <thead class="table-light">
                         <tr>
                             <th class="py-3">
-                                @Html.DisplayNameFor(model => model.Responsavel)
+                                @Html.DisplayNameFor(model => reservas.First().StudentId)
                             </th>
 
                             <th class="py-3">
-                                @Html.DisplayNameFor(model => model.Motivo)
+                                @Html.DisplayNameFor(model => reservas.First().Motivo)
                             </th>
 
                             <th class="py-3">
-                                @Html.DisplayNameFor(model => model.DataInicio)
+                                @Html.DisplayNameFor(model => reservas.First().DataInicio)
                             </th>
 
                             <th class="py-3">
-                                @Html.DisplayNameFor(model => model.DataFim)
+                                @Html.DisplayNameFor(model => reservas.First().DataFim)
                             </th>
 
                             <th class="py-3">
-                                @Html.DisplayNameFor(model => model.Estado)
+                                @Html.DisplayNameFor(model => reservas.First().Estado)
                             </th>
 
                             <th class="py-3">
-                                @Html.DisplayNameFor(model => model.SalaFk)
+                                @Html.DisplayNameFor(model => reservas.First().SalaFk)
                             </th>
 
                             <th class="py-3 text-end">
@@ -78,13 +92,13 @@
                     </thead>
 
                     <tbody>
-                        @foreach (var item in Model)
+                        @foreach (var item in reservas)
                         {
                             <tr>
 
                                 <!-- Responsável -->
                                 <td class="fw-semibold">
-                                    @Html.DisplayFor(model => item.Responsavel)
+                                    @Html.DisplayFor(model => item.Student!.Name)
                                 </td>
 
                                 <!-- Motivo -->
@@ -166,9 +180,10 @@
             </div>
 
             <!-- Sem reservas -->
-            @if (!Model.Any())
+            @if (!reservas.Any())
             {
                 <div class="text-center py-5">
+
                     <div class="fs-1 mb-3">📭</div>
 
                     <h5 class="fw-semibold">
@@ -183,8 +198,14 @@
                        class="btn btn-primary px-4">
                         + Criar Reserva
                     </a>
+
                 </div>
             }
+
+            <!-- Paginação -->
+            <div class="m-2 mt-4">
+                <partial name="_Pagination" model="Model" />
+            </div>
 
         </div>
     </div>
