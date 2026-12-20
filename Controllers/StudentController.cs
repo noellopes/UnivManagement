@@ -15,16 +15,57 @@ public class StudentController : Controller
     }
 
     // GET: STUDENT
-    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null,
+        string? searchName = null, string? searchNumStudent = null, string? searchNIF = null,
+            string? searchEmail = null)
     {
+
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
+        // guarda o valor da pesquisa na ViewBag para que possa ser usado na View
+        ViewBag.SearchName = searchName;
+        ViewBag.SearchNumStudent = searchNumStudent;
+        ViewBag.SearchNIF = searchNIF;
+        ViewBag.SearchEmail = searchEmail;
+
         var students = _context.Student
              .Include(s => s.Nationality)
-             .Include(s => s.CountryPhoneCode);
+             .Include(s => s.CountryPhoneCode)
+             .AsQueryable();
+
+
+        // Aplica o filtro se o utilizador tiver escrito algo
+        if (!string.IsNullOrWhiteSpace(searchName))
+        {
+            var term = searchName.Trim();
+            students = students.Where(s => s.Name.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchNumStudent))
+        {
+            var term = searchNumStudent.Trim();
+            students = students.Where(s => s.NumStudent.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchNIF))
+        {
+            var term = searchNIF.Trim();
+            students = students.Where(s => s.NIF.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchEmail))
+        {
+            var term = searchEmail.Trim();
+            students = students.Where(s => s.Email.Contains(term));
+        }
+
+        // Ordenação por defeito (ex.: por Nome)
+        students = students.OrderBy(s => s.Name);
+
+
 
         var queryOptions = await QueryOptions<Student>.CreateAsync(students, page);
 
