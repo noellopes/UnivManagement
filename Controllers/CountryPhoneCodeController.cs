@@ -1,8 +1,10 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using UnivManagement.Models.AcademicManagement;
 using UnivManagement.Data;
+using UnivManagement.Models.AcademicManagement;
+using UnivManagement.ViewModels;
 
 public class CountryPhoneCodeController : Controller
 {
@@ -14,14 +16,48 @@ public class CountryPhoneCodeController : Controller
     }
 
     // GET: COUNTRYPHONECODES
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1,string? successMessage = null, string? warningMessage = null,
+        string? searchName = null, string? searchCode = null, string? searchFlag = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
+        if (warningMessage != null)
+        {
+            ViewBag.WarningMessage = warningMessage;
+        }
 
-        return View(await _context.CountryPhoneCode.ToListAsync());
+        ViewBag.SearchName = searchName;
+        ViewBag.SearchCode = searchCode;
+        ViewBag.SearchFlag = searchFlag;
+
+        var query = _context.CountryPhoneCode.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchName))
+        {
+            var term = searchName.Trim();
+            query = query.Where(c => c.Name.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchCode))
+        {
+            var term = searchCode.Trim();
+            query = query.Where(c => c.Code.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchFlag))
+        {
+            var term = searchFlag.Trim();
+            query = query.Where(c => c.Flag != null && c.Flag.Contains(term));
+        }
+
+        //query = query.OrderBy(c => c.Name);
+
+        var queryOptions = await QueryOptions<CountryPhoneCode>.CreateAsync(query, page);
+
+        return View(queryOptions);
+
     }
 
     // GET: COUNTRYPHONECODES/Details/5
@@ -176,7 +212,7 @@ public class CountryPhoneCodeController : Controller
         if (countryphonecode == null)
         {
             return RedirectToAction(nameof(Index),
-                new { successMessage = "Aviso: O Indicativo já tinha sido eliminado por outro utilizador." });
+                new { warningMessage = "O Indicativo já tinha sido eliminado por outro utilizador." });
         }
 
         return View(countryphonecode);
@@ -192,7 +228,7 @@ public class CountryPhoneCodeController : Controller
         if (countryphonecode == null)
         {
             return RedirectToAction(nameof(Index),
-                new { successMessage = "Aviso: O Indicativo já não existe." });
+                new { warningMessage = "Aviso: O Indicativo já não existe." });
         }
 
         try
@@ -204,7 +240,7 @@ public class CountryPhoneCodeController : Controller
         {
             // FK violation: o indicativo está a ser usado por alunos
             return RedirectToAction(nameof(Index),
-                new { successMessage = "Não é possível eliminar este Indicativo porque está a ser usado por alunos." });
+                new { warningMessage = "Não é possível eliminar este Indicativo porque está a ser usado por alunos." });
         }
 
         return RedirectToAction(nameof(Index),
