@@ -1,0 +1,291 @@
+@model UnivManagement.ViewModels.QueryOptions<UnivManagement.Models.AcademicManagement.CountryPhoneCode>
+
+@{
+    ViewData["Title"] = "Indicativos Telefónicos";
+
+    var activeFilters = new List<string>();
+
+    if (!string.IsNullOrWhiteSpace(ViewBag.SearchName))
+    {
+        activeFilters.Add($"Nome: '{ViewBag.SearchName}'");
+    }
+
+    if (!string.IsNullOrWhiteSpace(ViewBag.SearchCode))
+    {
+        activeFilters.Add($"Código: '{ViewBag.SearchCode}'");
+    }
+
+    if (!string.IsNullOrWhiteSpace(ViewBag.SearchFlag))
+    {
+        activeFilters.Add($"Sigla/Bandeira: '{ViewBag.SearchFlag}'");
+    }
+
+    // Helper local — cor do badge conforme a região geográfica (ISO 3166-1 alpha-2)
+    string FlagColor(string? flag) => flag?.ToLower() switch
+    {
+        // ── Europa ──
+        "pt" or "es" or "fr" or "de" or "it" or "gb" or "ie" or "nl" or "be"
+            or "ch" or "at" or "pl" or "se" or "no" or "dk" or "ro" or "gr"
+            or "ru" or "ua" => "text-bg-primary",
+
+        // ── América ──
+        "br" or "us" or "ar" or "mx" or "co" or "pe" or "cl" or "ve" or "uy"
+            => "text-bg-success",
+
+        // ── África ──
+        "ao" or "mz" or "cv" or "st" or "gw" or "ma" or "za" or "ng" or "ke"
+            => "text-bg-warning",
+
+        // ── Ásia ──
+        "tl" or "cn" or "jp" or "in" or "kr" => "text-bg-danger",
+
+        // ── Oceânia ──
+        "au" or "nz" => "text-bg-info",
+
+        // ── Fallback ──
+        _ => "text-bg-secondary"
+    };
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        @ViewBag.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (ViewBag.WarningMessage != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+        @ViewBag.WarningMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Indicativos Telefónicos</h1>
+        <p class="text-muted mb-0">Gestão dos indicativos telefónicos por país</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#searchCard"
+                aria-expanded="false"
+                aria-controls="searchCard">
+            <i class="bi bi-search me-2" aria-hidden="true"></i>
+            Pesquisar
+        </button>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+            Novo Indicativo
+        </a>
+    </div>
+</div>
+
+@if (activeFilters.Any())
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                    <span class="fw-semibold">
+                        <i class="bi bi-funnel-fill text-primary me-1" aria-hidden="true"></i>
+                        Filtros ativos
+                    </span>
+                    <span class="badge rounded-pill text-bg-primary">
+                        @activeFilters.Count
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    @foreach (var filter in activeFilters)
+                    {
+                        <span class="badge rounded-pill bg-body border text-body-secondary px-3 py-2 fw-normal">
+                            <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>
+                            @filter
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary flex-shrink-0">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                Limpar filtros
+            </a>
+        </div>
+    </div>
+}
+
+<div class="collapse mb-4" id="searchCard">
+    <div class="card shadow-sm">
+        <div class="card-header bg-body py-3">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+                Pesquisar Indicativos Telefónicos
+            </h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchName">Nome</label>
+                        <input type="text"
+                               id="searchName"
+                               name="searchName"
+                               value="@ViewBag.SearchName"
+                               class="form-control"
+                               placeholder="Ex.: Portugal" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchCode">Código</label>
+                        <input type="text"
+                               id="searchCode"
+                               name="searchCode"
+                               value="@ViewBag.SearchCode"
+                               class="form-control"
+                               placeholder="Ex.: +351" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchFlag">Sigla / Bandeira</label>
+                        <input type="text"
+                               id="searchFlag"
+                               name="searchFlag"
+                               value="@ViewBag.SearchFlag"
+                               class="form-control"
+                               placeholder="Ex.: pt" />
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                            Limpar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1" aria-hidden="true"></i>
+                            Aplicar Filtros
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-telephone me-2" aria-hidden="true"></i>
+            Lista de Indicativos Telefónicos
+        </h2>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">
+                            @Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.Name)
+                        </th>
+                        <th scope="col">
+                            @Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.Code)
+                        </th>
+                        <th scope="col">
+                            @Html.DisplayNameFor(model => model.Items.FirstOrDefault()!.Flag)
+                        </th>
+                        <th scope="col" class="text-end">
+                            Ações
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @Html.DisplayFor(modelItem => item.Name)
+                                </td>
+                                <td>
+                                    <span class="badge text-bg-secondary">
+                                        @Html.DisplayFor(modelItem => item.Code)
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (string.IsNullOrWhiteSpace(item.Flag))
+                                    {
+                                        <span class="text-muted fst-italic small">—</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge @FlagColor(item.Flag) text-uppercase">
+                                            @Html.DisplayFor(modelItem => item.Flag)
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end text-nowrap">
+                                    <div class="btn-group" role="group" aria-label="Ações para @item.Name">
+
+                                        <a asp-action="Edit" asp-route-id="@item.CountryPhoneCodeId"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Editar" aria-label="Editar @item.Name">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Details" asp-route-id="@item.CountryPhoneCodeId"
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="Detalhes" aria-label="Detalhes de @item.Name">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Delete" asp-route-id="@item.CountryPhoneCodeId"
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Eliminar" aria-label="Eliminar @item.Name">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <i class="bi bi-inbox fs-2 text-muted d-block mb-2" aria-hidden="true"></i>
+                                <p class="text-muted mb-0">
+                                    @(activeFilters.Any() ? "Não existem indicativos telefónicos correspondentes aos filtros aplicados." : "Não existem indicativos telefónicos registados.")
+                                </p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="card-footer bg-body text-muted d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <small>
+                <i class="bi bi-list-ul me-1" aria-hidden="true"></i>
+                Total de indicativos telefónicos: @Model.TotalItems
+            </small>
+
+            <partial name="_Pagination" model="Model" />
+        </div>
+    }
+</div>
