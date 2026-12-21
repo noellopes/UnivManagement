@@ -105,6 +105,14 @@ public class SchoolCalendarController : Controller
         [Bind("SchoolCalendarId,Code,TotalSemesters,StartDate,EndDate,StartSpecialExam,EndSpecialExam,StartInscrPeriod,EndInscrPeriod,AcademicYearId")]
         SchoolCalendar schoolCalendar)
     {
+        /* Code único */
+        if (!string.IsNullOrWhiteSpace(schoolCalendar.Code) &&
+            await _context.SchoolCalendar.AnyAsync(sc => sc.Code == schoolCalendar.Code.Trim()))
+        {
+            ModelState.AddModelError(nameof(SchoolCalendar.Code),
+                "Já existe um calendário escolar com este Código.");
+        }
+
         if (ModelState.IsValid)
         {
             try
@@ -155,6 +163,15 @@ public class SchoolCalendarController : Controller
         if (id != schoolCalendar.SchoolCalendarId)
         {
             return View("NotFound");
+        }
+
+        /* Code único (excluindo o próprio) */
+        if (!string.IsNullOrWhiteSpace(schoolCalendar.Code) &&
+            await _context.SchoolCalendar.AnyAsync(sc =>
+                sc.Code == schoolCalendar.Code.Trim() && sc.SchoolCalendarId != schoolCalendar.SchoolCalendarId))
+        {
+            ModelState.AddModelError(nameof(SchoolCalendar.Code),
+                "Já existe outro calendário escolar com este Código.");
         }
 
         if (ModelState.IsValid)
