@@ -4,55 +4,76 @@
     ViewData["Title"] = "Detalhes do trabalho";
 }
 
-<div class="container py-4">
-    <h1 class="h3 mb-4">Detalhes do trabalho</h1>
+<link rel="stylesheet"
+      href="~/css.trabalhosegrupos/trabalhos.css"
+      asp-append-version="true" />
 
-    <dl class="row">
-        <dt class="col-sm-3">Título</dt>
-        <dd class="col-sm-9">@Model.Titulo</dd>
+<div class="trabalhos-page">
+    <header class="trabalhos-cabecalho">
+        <div>
+            <h1>Detalhes do trabalho</h1>
+            <p>Consulte o enunciado e organize os grupos.</p>
+        </div>
 
-        <dt class="col-sm-3">Descrição</dt>
-        <dd class="col-sm-9 text-break"
-            style="white-space: pre-wrap;">@Model.Descricao</dd>
-
-        <dt class="col-sm-3">Tipo de trabalho</dt>
-        <dd class="col-sm-9">
-            @(Model.EIndividual ? "Individual" : "Em grupo")
-        </dd>
-
-        <dt class="col-sm-3">Data-limite de entrega</dt>
-        <dd class="col-sm-9">
-            @Model.DataLimite.ToString("dd/MM/yyyy")
-        </dd>
-
-        <dt class="col-sm-3">Docente</dt>
-        <dd class="col-sm-9">
-            @(Model.Docente?.Nome ?? $"ID {Model.DocenteId}")
-        </dd>
-
-        <dt class="col-sm-3">Unidade curricular</dt>
-        <dd class="col-sm-9">
-            @(Model.UC?.Name ?? $"ID {Model.UcId}")
-        </dd>
-    </dl>
-
-    <div class="d-flex gap-2">
         <a asp-action="Edit"
            asp-route-id="@Model.TrabalhoId"
-           class="btn btn-primary">
-            Editar
+           class="btn trabalhos-publicar">
+            Editar trabalho
         </a>
+    </header>
 
-        <a asp-action="IndexDocente"
-           class="btn btn-outline-secondary">
-            Voltar à lista
-        </a>
-    </div>
+    <article class="trabalho-cartao trabalho-detalhe">
+        <div class="trabalho-topo">
+            <h2>@Model.Titulo</h2>
+
+            <span class="trabalho-tipo">
+                @(Model.EIndividual ? "Individual" : "Em grupo")
+            </span>
+        </div>
+
+        <dl class="trabalho-dados">
+            <div>
+                <dt>Unidade curricular</dt>
+                <dd>
+                    @(Model.UC?.Name ?? $"ID {Model.UcId}")
+                </dd>
+            </div>
+
+            <div>
+                <dt>Docente</dt>
+                <dd>
+                    @(Model.Docente?.Nome ?? $"ID {Model.DocenteId}")
+                </dd>
+            </div>
+
+            <div>
+                <dt>Data-limite de entrega</dt>
+                <dd>
+                    <time datetime="@Model.DataLimite.ToString("yyyy-MM-dd")">
+                        @Model.DataLimite.ToString("dd/MM/yyyy")
+                    </time>
+                </dd>
+            </div>
+        </dl>
+
+        <section class="trabalho-enunciado"
+                 aria-labelledby="tituloEnunciado">
+            <h3 id="tituloEnunciado">Enunciado</h3>
+
+            <p>@Model.Descricao</p>
+        </section>
+    </article>
 
     @if (!Model.EIndividual)
     {
-        <section class="mt-4">
-            <h2 class="h5">Grupos do trabalho</h2>
+        <section id="grupos"
+                 class="trabalho-grupos"
+                 aria-labelledby="tituloGrupos">
+
+            <div class="trabalho-grupos-cabecalho">
+                <h2 id="tituloGrupos">Gestão de grupos</h2>
+                <p>Organize as equipas deste trabalho.</p>
+            </div>
 
             @if (TempData["GrupoCriado"] is string mensagemCriacao)
             {
@@ -75,53 +96,85 @@
                 </div>
             }
 
-            @if (ViewData["GruposTrabalho"]
-                is IEnumerable<UnivManagement.Models.GrupoTrabalho> grupos
-                && grupos.Any())
-            {
-                <ul class="list-group mb-3">
-                    @foreach (var grupo in grupos)
-                    {
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>@grupo.Nome</span>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="trabalho-grupos-painel">
+                        <h3>Grupos do trabalho</h3>
 
-                            <a asp-action="GerirMembros"
-                               asp-route-grupoId="@grupo.GrupoTrabalhoId"
-                               class="btn btn-sm btn-outline-primary">
-                                Gerir membros
-                            </a>
-                        </li>
-                    }
-                </ul>
-            }
-            else
-            {
-                <p class="text-muted">
-                    Ainda não existem grupos neste trabalho.
-                </p>
-            }
+                        @if (ViewData["GruposTrabalho"]
+                            is IEnumerable<UnivManagement.Models.GrupoTrabalho> grupos
+                            && grupos.Any())
+                        {
+                            <ul class="trabalho-grupos-lista">
+                                @foreach (var grupo in grupos)
+                                {
+                                    <li class="trabalho-grupo-item">
+                                        <span class="trabalho-grupo-nome">
+                                            @grupo.Nome
+                                        </span>
 
-            <form asp-action="CriarGrupo" method="post">
-                <input type="hidden"
-                       name="trabalhoId"
-                       value="@Model.TrabalhoId" />
-
-                <div class="mb-3">
-                    <label for="nomeGrupo" class="form-label">
-                        Nome do grupo
-                    </label>
-
-                    <input id="nomeGrupo"
-                           name="nome"
-                           class="form-control"
-                           maxlength="100"
-                           required />
+                                        <a asp-action="GerirMembros"
+                                           asp-route-grupoId="@grupo.GrupoTrabalhoId"
+                                           class="btn trabalho-detalhes">
+                                            Gerir membros
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <div class="trabalho-grupos-vazio">
+                                <p>Ainda não existem grupos neste trabalho.</p>
+                                <p>Crie um grupo para começar a organizar os membros.</p>
+                            </div>
+                        }
+                    </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Criar grupo
-                </button>
-            </form>
+                <div class="col-lg-5">
+                    <div class="trabalho-grupos-painel">
+                        <h3>Criar grupo</h3>
+
+                        <form asp-action="CriarGrupo" method="post">
+                            <input type="hidden"
+                                   name="trabalhoId"
+                                   value="@Model.TrabalhoId" />
+
+                            <div class="mb-3">
+                                <label for="nomeGrupo" class="form-label">
+                                    Nome do novo grupo
+                                </label>
+
+                                <input id="nomeGrupo"
+                                       name="nome"
+                                       class="form-control"
+                                       placeholder="Ex.: Grupo 1"
+                                       maxlength="100"
+                                       aria-describedby="ajudaGrupo"
+                                       required />
+
+                                <p id="ajudaGrupo"
+                                   class="trabalho-grupo-ajuda">
+                                    Depois de criar o grupo, pode gerir os seus membros.
+                                </p>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn trabalhos-publicar">
+                                Criar grupo
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </section>
     }
+
+    <div class="trabalho-formulario-acoes">
+        <a asp-action="IndexDocente"
+           class="btn trabalhos-limpar">
+            Voltar à lista
+        </a>
+    </div>
 </div>

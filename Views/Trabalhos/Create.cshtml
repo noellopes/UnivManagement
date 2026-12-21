@@ -1,88 +1,138 @@
 @model UnivManagement.Models.Trabalho
 
 @{
-    ViewData["Title"] = "Criar trabalho";
+    ViewData["Title"] = "Publicar trabalho";
 }
 
-<div class="container py-4">
-    <h1 class="h3 mb-4">Criar trabalho</h1>
+<link rel="stylesheet"
+      href="~/css.trabalhosegrupos/trabalhos.css"
+      asp-append-version="true" />
 
-    <form asp-action="Create" method="post" class="col-lg-8">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-        <div class="mb-3">
-            <label asp-for="Titulo" class="form-label">Título</label>
-            <input asp-for="Titulo" class="form-control" />
-            <span asp-validation-for="Titulo" class="text-danger"></span>
+<div class="trabalhos-page">
+    <header class="trabalhos-cabecalho">
+        <div>
+            <h1>Publicar trabalho</h1>
+            <p>Prepare o enunciado e defina o prazo de entrega.</p>
         </div>
+    </header>
 
-        <div class="mb-3">
-            <label asp-for="Descricao" class="form-label">Descrição</label>
-            <textarea asp-for="Descricao"
-                      class="form-control"
-                      rows="4"></textarea>
-            <span asp-validation-for="Descricao" class="text-danger"></span>
-        </div>
+    <form asp-action="Create" method="post">
+        <section class="trabalho-formulario"
+                 aria-labelledby="tituloFormulario">
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label asp-for="DocenteId" class="form-label">Docente</label>
-                <select asp-for="DocenteId"
-                        asp-items="ViewBag.Docentes"
-                        class="form-select"
-                        required>
-                    <option value="">Seleciona um docente</option>
-                </select>
-                <span asp-validation-for="DocenteId"
-                      class="text-danger"></span>
+            <h2 id="tituloFormulario">
+                Enunciado e dados do trabalho
+            </h2>
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="Titulo" class="form-label">
+                        Título
+                    </label>
+
+                    <input asp-for="Titulo"
+                           class="form-control"
+                           placeholder="Ex.: Projeto de programação" />
+
+                    <span asp-validation-for="Titulo"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="UcId" class="form-label">
+                        Unidade curricular
+                    </label>
+
+                    <select asp-for="UcId"
+                            asp-items="ViewBag.Ucs"
+                            class="form-select"
+                            required>
+                        <option value="">Seleciona uma UC</option>
+                    </select>
+
+                    <span asp-validation-for="UcId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DocenteId" class="form-label">
+                        Docente
+                    </label>
+
+                    <select asp-for="DocenteId"
+                            asp-items="ViewBag.Docentes"
+                            class="form-select"
+                            required>
+                        <option value="">Seleciona um docente</option>
+                    </select>
+
+                    <span asp-validation-for="DocenteId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="EIndividual" class="form-label">
+                        Tipo de trabalho
+                    </label>
+
+                    <select asp-for="EIndividual" class="form-select">
+                        <option value="false">Em grupo</option>
+                        <option value="true">Individual</option>
+                    </select>
+
+                    <span asp-validation-for="EIndividual"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DataLimite" class="form-label">
+                        Data-limite de entrega
+                    </label>
+
+                    <input asp-for="DataLimite"
+                           type="date"
+                           class="form-control"
+                           required />
+
+                    <span asp-validation-for="DataLimite"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Descricao" class="form-label">
+                        Enunciado
+                    </label>
+
+                    <textarea asp-for="Descricao"
+                              class="form-control"
+                              rows="6"
+                              placeholder="Descreva os objetivos e as instruções do trabalho."></textarea>
+
+                    <span asp-validation-for="Descricao"
+                          class="text-danger"></span>
+                </div>
             </div>
+        </section>
 
-            <div class="col-md-6 mb-3">
-                <label asp-for="UcId" class="form-label">
-                    Unidade curricular
-                </label>
-                <select asp-for="UcId"
-                        asp-items="ViewBag.Ucs"
-                        class="form-select"
-                        required>
-                    <option value="">Seleciona uma UC</option>
-                </select>
-                <span asp-validation-for="UcId"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label asp-for="EIndividual" class="form-label">
-                    Tipo de trabalho
-                </label>
-                <select asp-for="EIndividual" class="form-select">
-                    <option value="false">Em grupo</option>
-                    <option value="true">Individual</option>
-                </select>
-                <span asp-validation-for="EIndividual"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label asp-for="DataLimite" class="form-label">
-                    Data-limite de entrega
-                </label>
-                <input asp-for="DataLimite"
-                       type="date"
-                       required
-                       class="form-control" />
-                <span asp-validation-for="DataLimite"
-                      class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-
+        <div class="trabalho-formulario-acoes">
             <a asp-action="IndexDocente"
-               class="btn btn-outline-secondary">
+               class="btn trabalhos-limpar">
                 Cancelar
             </a>
+
+            <button type="submit"
+                    class="btn trabalhos-publicar">
+                Publicar trabalho
+            </button>
         </div>
     </form>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

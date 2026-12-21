@@ -4,42 +4,65 @@
     ViewData["Title"] = "Consultar grupo";
 }
 
-<div class="container py-4">
-    <h1 class="h3 mb-2">@Model.Nome</h1>
+<link rel="stylesheet"
+      href="~/css.trabalhosegrupos/trabalhos.css"
+      asp-append-version="true" />
 
-    <p class="text-body-secondary">
-        Trabalho: @Model.Trabalho?.Titulo
-    </p>
+<div class="trabalhos-page">
+    <header class="trabalhos-cabecalho">
+        <div>
+            <h1>@Model.Nome</h1>
+            <p>Trabalho: @Model.Trabalho?.Titulo</p>
+        </div>
 
-    <h2 class="h5 mt-4">Membros do grupo</h2>
+        <a asp-action="DetailsAluno"
+           asp-route-id="@Model.TrabalhoId"
+           class="btn trabalhos-limpar">
+            Voltar ao trabalho
+        </a>
+    </header>
 
-    @if (ViewBag.Membros != null && ViewBag.Membros.Count > 0)
-    {
-        <ul class="list-group mb-4">
-            @foreach (var membro in ViewBag.Membros)
-            {
-                <li class="list-group-item">
-                    @if (membro.Student != null)
-                    {
-                        <span>
-                            @membro.Student.Name
-                            (@membro.Student.NumStudent)
-                        </span>
-                    }
-                </li>
-            }
-        </ul>
-    }
-    else
-    {
-        <p class="text-body-secondary">
-            Este grupo ainda não tem membros.
-        </p>
-    }
+    <section class="trabalho-grupos-painel"
+             aria-labelledby="tituloMembros">
 
-    <a asp-action="DetailsAluno"
-       asp-route-id="@Model.TrabalhoId"
-       class="btn btn-outline-secondary">
-        Voltar ao trabalho
-    </a>
+        <h2 id="tituloMembros" class="grupo-painel-titulo">
+            Membros do grupo
+        </h2>
+
+        @if (ViewBag.Membros != null && ViewBag.Membros.Count > 0)
+        {
+            <ul class="grupo-membros-lista">
+                @foreach (var membro in ViewBag.Membros)
+                {
+                    <li class="grupo-membro">
+                        <div class="grupo-membro-dados">
+                            @if (membro.Student != null)
+                            {
+                                <span class="grupo-membro-nome">
+                                    @membro.Student.Name
+                                </span>
+
+                                <span class="grupo-membro-numero">
+                                    Número de aluno:
+                                    @membro.Student.NumStudent
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="grupo-membro-nome">
+                                    Dados do aluno indisponíveis
+                                </span>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div class="trabalho-grupos-vazio">
+                <p>Este grupo ainda não tem membros.</p>
+            </div>
+        }
+    </section>
 </div>

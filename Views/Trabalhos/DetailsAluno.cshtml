@@ -4,67 +4,99 @@
     ViewData["Title"] = "Consultar trabalho";
 }
 
-<div class="container py-4">
-    <h1 class="h3 mb-4">Detalhes do trabalho</h1>
+<link rel="stylesheet"
+      href="~/css.trabalhosegrupos/trabalhos.css"
+      asp-append-version="true" />
 
-    <dl class="row">
-        <dt class="col-sm-3">Título</dt>
-        <dd class="col-sm-9">@Model.Titulo</dd>
+<div class="trabalhos-page">
+    <header class="trabalhos-cabecalho">
+        <div>
+            <h1>Consultar trabalho</h1>
+            <p>Consulte o enunciado, o prazo e os grupos.</p>
+        </div>
 
-        <dt class="col-sm-3">Descrição</dt>
-        <dd class="col-sm-9 text-break"
-            style="white-space: pre-wrap;">@Model.Descricao</dd>
+        <a asp-action="IndexAluno"
+           class="btn trabalhos-limpar">
+            Voltar aos trabalhos
+        </a>
+    </header>
 
-        <dt class="col-sm-3">Tipo de trabalho</dt>
-        <dd class="col-sm-9">
-            @(Model.EIndividual ? "Individual" : "Em grupo")
-        </dd>
+    <article class="trabalho-cartao trabalho-detalhe">
+        <div class="trabalho-topo">
+            <h2>@Model.Titulo</h2>
 
-        <dt class="col-sm-3">Data-limite de entrega</dt>
-        <dd class="col-sm-9">
-            @Model.DataLimite.ToString("dd/MM/yyyy")
-        </dd>
+            <span class="trabalho-tipo">
+                @(Model.EIndividual ? "Individual" : "Em grupo")
+            </span>
+        </div>
 
-        <dt class="col-sm-3">Docente</dt>
-        <dd class="col-sm-9">@Model.Docente?.Nome</dd>
+        <dl class="trabalho-dados">
+            <div>
+                <dt>Unidade curricular</dt>
+                <dd>@Model.UC?.Name</dd>
+            </div>
 
-        <dt class="col-sm-3">Unidade curricular</dt>
-        <dd class="col-sm-9">@Model.UC?.Name</dd>
-    </dl>
+            <div>
+                <dt>Docente</dt>
+                <dd>@Model.Docente?.Nome</dd>
+            </div>
+
+            <div>
+                <dt>Data-limite de entrega</dt>
+                <dd>
+                    <time datetime="@Model.DataLimite.ToString("yyyy-MM-dd")">
+                        @Model.DataLimite.ToString("dd/MM/yyyy")
+                    </time>
+                </dd>
+            </div>
+        </dl>
+
+        <section class="trabalho-enunciado"
+                 aria-labelledby="tituloEnunciado">
+            <h3 id="tituloEnunciado">Enunciado</h3>
+
+            <p>@Model.Descricao</p>
+        </section>
+    </article>
 
     @if (!Model.EIndividual)
     {
-        <section class="mt-4 mb-4">
-            <h2 class="h5">Grupos do trabalho</h2>
+        <section id="grupos"
+                 class="trabalho-grupos"
+                 aria-labelledby="tituloGrupos">
 
-            @if (ViewBag.Grupos != null && ViewBag.Grupos.Count > 0)
-            {
-                <ul class="list-group">
-                    @foreach (var grupo in ViewBag.Grupos)
-                    {
-                        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-                            <span>@grupo.Nome</span>
+            <div class="trabalho-grupos-cabecalho">
+                <h2 id="tituloGrupos">Grupos do trabalho</h2>
+                <p>Consulte os grupos e os respetivos membros.</p>
+            </div>
 
-                            <a asp-action="ConsultarMembrosAluno"
-                               asp-route-grupoId="@grupo.GrupoTrabalhoId"
-                               class="btn btn-sm btn-outline-primary">
-                                Consultar membros
-                            </a>
-                        </li>
-                    }
-                </ul>
-            }
-            else
-            {
-                <p class="text-body-secondary">
-                    Ainda não existem grupos neste trabalho.
-                </p>
-            }
+            <div class="trabalho-grupos-painel">
+                @if (ViewBag.Grupos != null && ViewBag.Grupos.Count > 0)
+                {
+                    <ul class="trabalho-grupos-lista">
+                        @foreach (var grupo in ViewBag.Grupos)
+                        {
+                            <li class="trabalho-grupo-item">
+                                <span class="trabalho-grupo-nome">
+                                    @grupo.Nome
+                                </span>
+
+                                <a asp-action="ConsultarMembrosAluno"
+                                   asp-route-grupoId="@grupo.GrupoTrabalhoId"
+                                   class="btn trabalho-detalhes">
+                                    Consultar membros
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="trabalho-grupos-vazio">
+                        <p>Ainda não existem grupos neste trabalho.</p>
+                    </div>
+                }
+            </div>
         </section>
     }
-
-    <a asp-action="IndexAluno"
-       class="btn btn-outline-secondary">
-        Voltar aos trabalhos
-    </a>
 </div>
