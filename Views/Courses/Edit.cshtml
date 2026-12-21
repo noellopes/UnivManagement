@@ -19,7 +19,8 @@
 }
 
 @functions {
-    private static string CalendarYearLabel(SchoolCalendar calendar) {
+    private static string CalendarYearLabel(SchoolCalendar calendar)
+    {
         var year = calendar.AcademicYear;
         return year == null ? "—" : $"{year.StartYear}/{year.EndYear}";
     }
@@ -118,13 +119,15 @@
         </div>
 
         <div class="card-body p-0">
-            @if (!calendarOptions.Any()) {
+            @if (!calendarOptions.Any())
+            {
                 <div class="p-4 text-muted">
                     <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
                     Ainda não existem calendários escolares disponíveis. Crie um calendário escolar primeiro.
                 </div>
             }
-            else {
+            else
+            {
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
                         <thead class="table-light">
@@ -140,9 +143,10 @@
                         </thead>
 
                         <tbody id="calendarRows">
-                            @foreach (var calendar in selectedCalendars) {
-                                var start = calendar.StartDate.ToString("dd/MM/yyyy");
-                                var end = calendar.EndDate.ToString("dd/MM/yyyy");
+                            @foreach (var calendar in selectedCalendars)
+                            {
+                                var start = calendar.StartDate?.ToString("dd/MM/yyyy") ?? "—";
+                                var end = calendar.EndDate?.ToString("dd/MM/yyyy") ?? "—";
                                 var special = $"{calendar.StartSpecialExam:dd/MM/yyyy} – {calendar.EndSpecialExam:dd/MM/yyyy}";
 
                                 <tr data-calendar-row data-academic-year="@calendar.AcademicYearId">
@@ -174,9 +178,10 @@
                             <select id="calendarToAdd" class="form-select">
                                 <option value="">-- Selecione um calendário --</option>
 
-                                @foreach (var calendar in calendarOptions) {
-                                    var start = calendar.StartDate.ToString("dd/MM/yyyy");
-                                    var end = calendar.EndDate.ToString("dd/MM/yyyy");
+                                @foreach (var calendar in calendarOptions)
+                                {
+                                    var start = calendar.StartDate?.ToString("dd/MM/yyyy") ?? "—";
+                                    var end = calendar.EndDate?.ToString("dd/MM/yyyy") ?? "—";
                                     var special = $"{calendar.StartSpecialExam:dd/MM/yyyy} – {calendar.EndSpecialExam:dd/MM/yyyy}";
 
                                     <option value="@calendar.SchoolCalendarId"

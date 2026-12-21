@@ -305,7 +305,6 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
-        public DbSet<UnivManagement.Models.AcademicManagement.AcademicDegree> AcademicDegree { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.CourseCalendar> CourseCalendar { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.Semester> Semester { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.CountryPhoneCode> CountryPhoneCode { get; set; } = default!;

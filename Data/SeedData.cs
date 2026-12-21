@@ -15,9 +15,6 @@ namespace UnivManagement.Data
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateAcademicDegrees(db);
-            PopulateAcademicYears(db);
-            PopulateSchoolCalendars(db);
-            PopulateAcademicDegrees(db);
             PopulateCourseStates(db);
             PopulateCourses(db);
             PopulateCountryPhoneCodes(db);
@@ -34,98 +31,8 @@ namespace UnivManagement.Data
             PopulateSemesters(db);
         }
 
-        internal static void PopulateAcademicDegrees(UniversityDbContext db) {
-            if (db.AcademicDegree.Any()) return;
-
-            db.AcademicDegree.AddRange(
-                new AcademicDegree {
-                    Name = "CTeSP",
-                    Level = 5,
-                    Description = "Curso Técnico Superior Profissional."
-                },
-                new AcademicDegree {
-                    Name = "Licenciatura",
-                    Level = 6,
-                    Description = "Licenciatura."
-                },
-                new AcademicDegree {
-                    Name = "Mestrado",
-                    Level = 7,
-                    Description = "Mestrado."
-                },
-                new AcademicDegree {
-                    Name = "Doutoramento",
-                    Level = 8,
-                    Description = "Doutoramento."
-                }
-            );
-            db.SaveChanges();
-        }
-
-        internal static void PopulateAcademicYears(UniversityDbContext db) {
-            if (db.AcademicYear.Any()) return;
-
-            db.AcademicYear.AddRange(
-                new AcademicYear { StartYear = 2024, EndYear = 2025 },
-                new AcademicYear { StartYear = 2025, EndYear = 2026 },
-                new AcademicYear { StartYear = 2026, EndYear = 2027 }
-            );
-            db.SaveChanges();
-        }
-
-        internal static void PopulateSchoolCalendars(UniversityDbContext db) {
-            if (db.SchoolCalendar.Any()) return;
-
-            var years = db.AcademicYear.OrderBy(y => y.StartYear).ToList();
-            if (years.Count == 0) return;
-
-            // One calendar per academic year; the code stays short and unique.
-            var calendars = years.Select(year => new SchoolCalendar {
-                AcademicYearId = year.AcademicYearId,
-                Code = $"CAL{year.StartYear % 100:00}",
-                TotalSemesters = 2,
-                StartDate = new DateOnly(year.StartYear, 9, 1),
-                EndDate = new DateOnly(year.EndYear, 7, 31),
-                StartSpecialExam = new DateOnly(year.EndYear, 7, 1),
-                EndSpecialExam = new DateOnly(year.EndYear, 7, 15)
-            }).ToList();
-
-            db.SchoolCalendar.AddRange(calendars);
-            db.SaveChanges();
-
-            // A SchoolCalendar must contain at least one Semester, so seed two.
-            /*foreach (var calendar in calendars) {
-                var year = years.First(y => y.AcademicYearId == calendar.AcademicYearId);
-                var startYear = year.StartYear;
-                var endYear = year.EndYear;
-
-                db.Semester.AddRange(
-                    new Semester {
-                        SchoolCalendarId = calendar.SchoolCalendarId,
-                        OrderNum = 1,
-                        StartSemester = new DateOnly(startYear, 9, 1),
-                        EndSemester = new DateOnly(endYear, 1, 31),
-                        StartFreqExam = new DateOnly(endYear, 1, 5),
-                        EndFreqExam = new DateOnly(endYear, 1, 20),
-                        StartResitExam = new DateOnly(endYear, 2, 1),
-                        EndResitExam = new DateOnly(endYear, 2, 15)
-                    },
-                    new Semester {
-                        SchoolCalendarId = calendar.SchoolCalendarId,
-                        OrderNum = 2,
-                        StartSemester = new DateOnly(endYear, 2, 1),
-                        EndSemester = new DateOnly(endYear, 6, 30),
-                        StartFreqExam = new DateOnly(endYear, 6, 1),
-                        EndFreqExam = new DateOnly(endYear, 6, 20),
-                        StartResitExam = new DateOnly(endYear, 7, 1),
-                        EndResitExam = new DateOnly(endYear, 7, 15)
-                    }
-                );
-            }*/
-            db.SaveChanges();
-        }
-
-        internal static void PopulateCourses(UniversityDbContext db) {
+        internal static void PopulateCourses(UniversityDbContext db)
+        {
             if (db.Course.Any()) return;
 
             var ctesp = db.AcademicDegree.First(d => d.Name == "CTeSP");
@@ -133,7 +40,8 @@ namespace UnivManagement.Data
             var mestrado = db.AcademicDegree.First(d => d.Name == "Mestrado");
 
             db.Course.AddRange(
-                new Course {
+                new Course
+                {
                     Code = "LEI",
                     Name = "Engenharia Informática",
                     Acronym = "LEI",
@@ -142,7 +50,8 @@ namespace UnivManagement.Data
                     AcademicDegreeId = licenciatura.AcademicDegreeId,
                     CourseState = CourseStateEnum.Draft
                 },
-                new Course {
+                new Course
+                {
                     Code = "LEMat",
                     Name = "Matemática",
                     Acronym = "LMAT",
@@ -151,7 +60,8 @@ namespace UnivManagement.Data
                     AcademicDegreeId = licenciatura.AcademicDegreeId,
                     CourseState = CourseStateEnum.Active
                 },
-                new Course {
+                new Course
+                {
                     Code = "LEC",
                     Name = "Engenharia Civil",
                     Acronym = "LEC",
@@ -160,7 +70,8 @@ namespace UnivManagement.Data
                     AcademicDegreeId = licenciatura.AcademicDegreeId,
                     CourseState = CourseStateEnum.Active
                 },
-                new Course {
+                new Course
+                {
                     Code = "LEG",
                     Name = "Gestão",
                     Acronym = "LGES",
@@ -169,7 +80,8 @@ namespace UnivManagement.Data
                     AcademicDegreeId = licenciatura.AcademicDegreeId,
                     CourseState = CourseStateEnum.Active
                 },
-                new Course {
+                new Course
+                {
                     Code = "MEI",
                     Name = "Engenharia Informática",
                     Acronym = "MEI",
@@ -178,7 +90,8 @@ namespace UnivManagement.Data
                     AcademicDegreeId = mestrado.AcademicDegreeId,
                     CourseState = CourseStateEnum.Archived
                 },
-                new Course {
+                new Course
+                {
                     Code = "MES",
                     Name = "Engenharia de Software",
                     Acronym = "MES",
@@ -187,7 +100,8 @@ namespace UnivManagement.Data
                     AcademicDegreeId = mestrado.AcademicDegreeId,
                     CourseState = CourseStateEnum.Suspended
                 },
-                new Course {
+                new Course
+                {
                     Code = "TPSI",
                     Name = "Tecnologias e Programação de Sistemas de Informação",
                     Acronym = "TPSI",
@@ -196,7 +110,8 @@ namespace UnivManagement.Data
                     AcademicDegreeId = ctesp.AcademicDegreeId,
                     CourseState = CourseStateEnum.Concluded
                 },
-                new Course {
+                new Course
+                {
                     Code = "REDES",
                     Name = "Redes e Infraestruturas",
                     Acronym = "CRINF",
@@ -749,69 +664,69 @@ namespace UnivManagement.Data
                 .ToDictionary(c => c.Code, c => c.CountryPhoneCodeId);
 
             var students = new List<Student>
-        {
-            /* 1000001 */ new Student { NumStudent = "1000001", Name = "Ana Maria Silva Santos",            Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 3, 15),  Street = "Rua das Flores, 12",        Apartment = "3.º Dto", PostalCode = "1100-585", City = "Lisboa",          Country = "Portugal", NIF = "123456789", Email = "ana.silva@upg.pt",          CountryPhoneCodeId = tel["+351"], Telephone = "912345678" },
-            /* 1000002 */ new Student { NumStudent = "1000002", Name = "Bruno Miguel Costa Ferreira",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 7, 22),  Street = "Avenida da Liberdade, 45",  Apartment = null,      PostalCode = "4000-322", City = "Porto",           Country = "Portugal", NIF = "987654322", Email = "bruno.costa@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "913456789" },
-            /* 1000003 */ new Student { NumStudent = "1000003", Name = "Carla Sofia Mendes Oliveira",       Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2012, 1, 10),  Street = "Praça do Comércio, 3",      Apartment = "Apt 2B",  PostalCode = "3000-300", City = "Coimbra",         Country = "Portugal", NIF = "111222338", Email = "carla.mendes@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "914567890" },
-            /* 1000004 */ new Student { NumStudent = "1000004", Name = "David James Johnson Smith",         Gender = "M", NationalityId = nac["Britânica"],  BirthDate = new DateOnly(2001, 11, 5),  Street = "Rua de São Bento, 78",      Apartment = null,      PostalCode = "4700-000", City = "Braga",           Country = "Portugal", NIF = "222333448", Email = "david.johnson@upg.pt",      CountryPhoneCodeId = tel["+44"],  Telephone = "7911123456" },
-            /* 1000005 */ new Student { NumStudent = "1000005", Name = "Eva Cristina Rodrigues Almeida",    Gender = "F", NationalityId = nac["Brasileira"], BirthDate = new DateOnly(1998, 9, 30),  Street = "Rua Augusta, 100",          Apartment = "5.º Esq", PostalCode = "1100-053", City = "Lisboa",          Country = "Portugal", NIF = "333444558", Email = "eva.rodrigues@upg.pt",      CountryPhoneCodeId = tel["+55"],  Telephone = "11987654321" },
-            /* 1000006 */ new Student { NumStudent = "1000006", Name = "Pedro Miguel Silva Rodrigues",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 5, 18),  Street = "Rua das Flores, 12",        Apartment = null,      PostalCode = "1100-585", City = "Lisboa",          Country = "Portugal", NIF = "555666492", Email = "pedro.silva@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "912345698" },
+            {
+                /* 1000001 */ new Student { NumStudent = "1000001", Name = "Ana Maria Silva Santos",            Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 3, 15),  Street = "Rua das Flores, 12",          Apartment = "3.º Dto",  PostalCode = "1100-585", City = "Lisboa",           Country = "Portugal", NIF = "123456789", Email = "ana.silva@upg.pt",          CountryPhoneCodeId = tel["+351"], Telephone = "912345678" },
+                /* 1000002 */ new Student { NumStudent = "1000002", Name = "Bruno Miguel Costa Ferreira",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 7, 22),  Street = "Avenida da Liberdade, 45",    Apartment = null,       PostalCode = "4000-322", City = "Porto",            Country = "Portugal", NIF = "987654322", Email = "bruno.costa@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "913456789" },
+                /* 1000003 */ new Student { NumStudent = "1000003", Name = "Carla Sofia Mendes Oliveira",       Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2012, 1, 10),  Street = "Praça do Comércio, 3",        Apartment = "Apt 2B",   PostalCode = "3000-300", City = "Coimbra",          Country = "Portugal", NIF = "111222338", Email = "carla.mendes@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "914567890" },
+                /* 1000004 */ new Student { NumStudent = "1000004", Name = "David James Johnson Smith",         Gender = "M", NationalityId = nac["Britânica"],  BirthDate = new DateOnly(2001, 11, 5),  Street = "Rua de São Bento, 78",        Apartment = null,       PostalCode = "4700-000", City = "Braga",            Country = "Portugal", NIF = "222333448", Email = "david.johnson@upg.pt",      CountryPhoneCodeId = tel["+44"],  Telephone = "7911123456" },
+                /* 1000005 */ new Student { NumStudent = "1000005", Name = "Eva Cristina Rodrigues Almeida",    Gender = "F", NationalityId = nac["Brasileira"], BirthDate = new DateOnly(1998, 9, 30),  Street = "Rua Augusta, 100",            Apartment = "5.º Esq",  PostalCode = "1100-053", City = "Lisboa",           Country = "Portugal", NIF = "333444558", Email = "eva.rodrigues@upg.pt",      CountryPhoneCodeId = tel["+55"],  Telephone = "11987654321" },
+                /* 1000006 */ new Student { NumStudent = "1000006", Name = "Pedro Miguel Silva Rodrigues",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 5, 18),  Street = "Rua das Flores, 12",          Apartment = null,       PostalCode = "1100-585", City = "Lisboa",           Country = "Portugal", NIF = "555666492", Email = "pedro.silva@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "912345698" },
 
-            /* 1000007 */ new Student { NumStudent = "1000007", Name = "João Pedro Pereira Sousa",          Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 4, 12),  Street = "Rua do Sol, 8",             Apartment = null,      PostalCode = "3800-000", City = "Aveiro",          Country = "Portugal", NIF = "200000004", Email = "joao.pereira@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "916000001" },
-            /* 1000008 */ new Student { NumStudent = "1000008", Name = "Maria Inês Santos Rodrigues",       Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 6, 3),   Street = "Travessa do Carmo, 14",     Apartment = "Fração A", PostalCode = "2900-000", City = "Setúbal",         Country = "Portugal", NIF = "200000012", Email = "maria.santos@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "916000002" },
-            /* 1000009 */ new Student { NumStudent = "1000009", Name = "Miguel Ângelo Ferreira Lopes",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 9, 21),  Street = "Rua Nova, 27",              Apartment = null,      PostalCode = "3500-000", City = "Viseu",           Country = "Portugal", NIF = "200000020", Email = "miguel.ferreira@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "916000003" },
-            /* 1000010 */ new Student { NumStudent = "1000010", Name = "Sofia Alexandra Oliveira Costa",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 1, 8),   Street = "Alameda D. Afonso, 3",      Apartment = "2.º Dto", PostalCode = "4800-000", City = "Guimarães",       Country = "Portugal", NIF = "200000039", Email = "sofia.oliveira@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "916000004" },
-            /* 1000011 */ new Student { NumStudent = "1000011", Name = "Tiago Filipe Almeida Correia",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 11, 30), Street = "Rua das Pedras, 22",        Apartment = null,      PostalCode = "8000-000", City = "Faro",            Country = "Portugal", NIF = "200000047", Email = "tiago.almeida@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "916000005" },
-            /* 1000012 */ new Student { NumStudent = "1000012", Name = "Beatriz Mariana Costa Pinheiro",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 3, 5),   Street = "Praça Velha, 9",            Apartment = null,      PostalCode = "2400-000", City = "Leiria",          Country = "Portugal", NIF = "200000055", Email = "beatriz.costa@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "916000006" },
-            /* 1000013 */ new Student { NumStudent = "1000013", Name = "Ricardo Manuel Rodrigues Nunes",    Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 7, 17),  Street = "Rua da Sé, 55",             Apartment = null,      PostalCode = "7000-000", City = "Évora",           Country = "Portugal", NIF = "200000063", Email = "ricardo.rodrigues@upg.pt",  CountryPhoneCodeId = tel["+351"], Telephone = "916000007" },
-            /* 1000014 */ new Student { NumStudent = "1000014", Name = "Inês Filipa Martins Carvalho",      Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 2, 14),  Street = "Rua do Comércio, 18",       Apartment = "Apt 3C",  PostalCode = "2000-000", City = "Santarém",        Country = "Portugal", NIF = "200000071", Email = "ines.martins@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "916000008" },
-            /* 1000015 */ new Student { NumStudent = "1000015", Name = "André Luís Sousa Ribeiro",          Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 8, 22),  Street = "Avenida Central, 41",       Apartment = null,      PostalCode = "5000-000", City = "Vila Real",       Country = "Portugal", NIF = "200000080", Email = "andre.sousa@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "916000009" },
-            /* 1000016 */ new Student { NumStudent = "1000016", Name = "Mariana Beatriz Fernandes Castro",  Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 12, 9),  Street = "Rua do Carmo, 7",           Apartment = "1.º Esq", PostalCode = "5300-000", City = "Bragança",        Country = "Portugal", NIF = "200000098", Email = "mariana.fernandes@upg.pt",  CountryPhoneCodeId = tel["+351"], Telephone = "916000010" },
+                /* 1000007 */ new Student { NumStudent = "1000007", Name = "João Pedro Pereira Sousa",          Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 4, 12),  Street = "Rua do Sol, 8",               Apartment = null,       PostalCode = "3800-000", City = "Aveiro",           Country = "Portugal", NIF = "200000004", Email = "joao.pereira@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "916000001" },
+                /* 1000008 */ new Student { NumStudent = "1000008", Name = "Maria Inês Santos Rodrigues",       Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 6, 3),   Street = "Travessa do Carmo, 14",       Apartment = "Fração A", PostalCode = "2900-000", City = "Setúbal",          Country = "Portugal", NIF = "200000012", Email = "maria.santos@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "916000002" },
+                /* 1000009 */ new Student { NumStudent = "1000009", Name = "Miguel Ângelo Ferreira Lopes",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 9, 21),  Street = "Rua Nova, 27",                Apartment = null,       PostalCode = "3500-000", City = "Viseu",            Country = "Portugal", NIF = "200000020", Email = "miguel.ferreira@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "916000003" },
+                /* 1000010 */ new Student { NumStudent = "1000010", Name = "Sofia Alexandra Oliveira Costa",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 1, 8),   Street = "Alameda D. Afonso, 3",        Apartment = "2.º Dto",  PostalCode = "4800-000", City = "Guimarães",        Country = "Portugal", NIF = "200000039", Email = "sofia.oliveira@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "916000004" },
+                /* 1000011 */ new Student { NumStudent = "1000011", Name = "Tiago Filipe Almeida Correia",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 11, 30), Street = "Rua das Pedras, 22",          Apartment = null,       PostalCode = "8000-000", City = "Faro",             Country = "Portugal", NIF = "200000047", Email = "tiago.almeida@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "916000005" },
+                /* 1000012 */ new Student { NumStudent = "1000012", Name = "Beatriz Mariana Costa Pinheiro",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 3, 5),   Street = "Praça Velha, 9",              Apartment = null,       PostalCode = "2400-000", City = "Leiria",           Country = "Portugal", NIF = "200000055", Email = "beatriz.costa@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "916000006" },
+                /* 1000013 */ new Student { NumStudent = "1000013", Name = "Ricardo Manuel Rodrigues Nunes",    Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 7, 17),  Street = "Rua da Sé, 55",               Apartment = null,       PostalCode = "7000-000", City = "Évora",            Country = "Portugal", NIF = "200000063", Email = "ricardo.rodrigues@upg.pt",  CountryPhoneCodeId = tel["+351"], Telephone = "916000007" },
+                /* 1000014 */ new Student { NumStudent = "1000014", Name = "Inês Filipa Martins Carvalho",      Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 2, 14),  Street = "Rua do Comércio, 18",         Apartment = "Apt 3C",   PostalCode = "2000-000", City = "Santarém",         Country = "Portugal", NIF = "200000071", Email = "ines.martins@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "916000008" },
+                /* 1000015 */ new Student { NumStudent = "1000015", Name = "André Luís Sousa Ribeiro",          Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 8, 22),  Street = "Avenida Central, 41",         Apartment = null,       PostalCode = "5000-000", City = "Vila Real",        Country = "Portugal", NIF = "200000080", Email = "andre.sousa@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "916000009" },
+                /* 1000016 */ new Student { NumStudent = "1000016", Name = "Mariana Beatriz Fernandes Castro",  Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 12, 9),  Street = "Rua do Carmo, 7",             Apartment = "1.º Esq",  PostalCode = "5300-000", City = "Bragança",         Country = "Portugal", NIF = "200000098", Email = "mariana.fernandes@upg.pt",  CountryPhoneCodeId = tel["+351"], Telephone = "916000010" },
 
-            /* 1000017 */ new Student { NumStudent = "1000017", Name = "Filipe Duarte Gonçalves Mota",     Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 5, 27),  Street = "Rua Nova do Almada, 30",    Apartment = null,      PostalCode = "6300-000", City = "Guarda",          Country = "Portugal", NIF = "200000101", Email = "filipe.goncalves@upg.pt",   CountryPhoneCodeId = tel["+351"], Telephone = "916000011" },
-            /* 1000018 */ new Student { NumStudent = "1000018", Name = "Catarina Raquel Gomes Tavares",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 9, 11),  Street = "Largo do Município, 5",     Apartment = null,      PostalCode = "6000-000", City = "Castelo Branco",  Country = "Portugal", NIF = "200000110", Email = "catarina.gomes@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "916000012" },
-            /* 1000019 */ new Student { NumStudent = "1000019", Name = "Rui Filipe Lopes Barbosa",         Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 4, 3),   Street = "Rua Direita, 12",           Apartment = "4.º Dto", PostalCode = "7800-000", City = "Beja",            Country = "Portugal", NIF = "200000128", Email = "rui.lopes@upg.pt",          CountryPhoneCodeId = tel["+351"], Telephone = "916000013" },
-            /* 1000020 */ new Student { NumStudent = "1000020", Name = "Joana Margarida Marques Simões",   Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 6, 18),  Street = "Rua da República, 66",      Apartment = null,      PostalCode = "7300-000", City = "Portalegre",      Country = "Portugal", NIF = "200000136", Email = "joana.marques@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "916000014" },
-            /* 1000021 */ new Student { NumStudent = "1000021", Name = "Nuno Miguel Alves Figueiredo",     Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 10, 25), Street = "Avenida dos Combatentes, 19", Apartment = null,    PostalCode = "9000-000", City = "Funchal",         Country = "Portugal", NIF = "200000144", Email = "nuno.alves@upg.pt",         CountryPhoneCodeId = tel["+351"], Telephone = "916000015" },
-            /* 1000022 */ new Student { NumStudent = "1000022", Name = "Rita Sofia Ribeiro Matos",          Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 7, 4),   Street = "Rua do Mercado, 33",        Apartment = "Apt 1A",  PostalCode = "9500-000", City = "Ponta Delgada",   Country = "Portugal", NIF = "200000152", Email = "rita.ribeiro@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "916000016" },
-            /* 1000023 */ new Student { NumStudent = "1000023", Name = "Diogo André Pinto Azevedo",         Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 11, 14), Street = "Rua da Liberdade, 87",      Apartment = null,      PostalCode = "4900-000", City = "Viana do Castelo", Country = "Portugal", NIF = "200000160", Email = "diogo.pinto@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "916000017" },
-            /* 1000024 */ new Student { NumStudent = "1000024", Name = "Teresa Cristina Carvalho Neves",   Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 3, 21),  Street = "Largo da Sé, 2",            Apartment = null,      PostalCode = "4700-000", City = "Braga",           Country = "Portugal", NIF = "200000179", Email = "teresa.carvalho@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "916000018" },
-            /* 1000025 */ new Student { NumStudent = "1000025", Name = "Pedro Henrique Teixeira Cardoso",   Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 5, 30),  Street = "Rua de Santa Catarina, 55", Apartment = "5.º Esq", PostalCode = "4000-000", City = "Porto",           Country = "Portugal", NIF = "200000187", Email = "pedro.teixeira@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "916000019" },
-            /* 1000026 */ new Student { NumStudent = "1000026", Name = "Marta Isabel Moreira Fonseca",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 8, 12),  Street = "Avenida da Boavista, 120",  Apartment = null,      PostalCode = "4100-000", City = "Porto",           Country = "Portugal", NIF = "200000195", Email = "marta.moreira@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "916000020" },
+                /* 1000017 */ new Student { NumStudent = "1000017", Name = "Filipe Duarte Gonçalves Mota",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 5, 27),  Street = "Rua Nova do Almada, 30",      Apartment = null,       PostalCode = "6300-000", City = "Guarda",           Country = "Portugal", NIF = "200000101", Email = "filipe.goncalves@upg.pt",   CountryPhoneCodeId = tel["+351"], Telephone = "916000011" },
+                /* 1000018 */ new Student { NumStudent = "1000018", Name = "Catarina Raquel Gomes Tavares",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 9, 11),  Street = "Largo do Município, 5",       Apartment = null,       PostalCode = "6000-000", City = "Castelo Branco",   Country = "Portugal", NIF = "200000110", Email = "catarina.gomes@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "916000012" },
+                /* 1000019 */ new Student { NumStudent = "1000019", Name = "Rui Filipe Lopes Barbosa",          Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 4, 3),   Street = "Rua Direita, 12",             Apartment = "4.º Dto",  PostalCode = "7800-000", City = "Beja",             Country = "Portugal", NIF = "200000128", Email = "rui.lopes@upg.pt",          CountryPhoneCodeId = tel["+351"], Telephone = "916000013" },
+                /* 1000020 */ new Student { NumStudent = "1000020", Name = "Joana Margarida Marques Simões",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 6, 18),  Street = "Rua da República, 66",        Apartment = null,       PostalCode = "7300-000", City = "Portalegre",       Country = "Portugal", NIF = "200000136", Email = "joana.marques@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "916000014" },
+                /* 1000021 */ new Student { NumStudent = "1000021", Name = "Nuno Miguel Alves Figueiredo",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 10, 25), Street = "Avenida dos Combatentes, 19", Apartment = null,       PostalCode = "9000-000", City = "Funchal",          Country = "Portugal", NIF = "200000144", Email = "nuno.alves@upg.pt",         CountryPhoneCodeId = tel["+351"], Telephone = "916000015" },
+                /* 1000022 */ new Student { NumStudent = "1000022", Name = "Rita Sofia Ribeiro Matos",          Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 7, 4),   Street = "Rua do Mercado, 33",          Apartment = "Apt 1A",   PostalCode = "9500-000", City = "Ponta Delgada",    Country = "Portugal", NIF = "200000152", Email = "rita.ribeiro@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "916000016" },
+                /* 1000023 */ new Student { NumStudent = "1000023", Name = "Diogo André Pinto Azevedo",         Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 11, 14), Street = "Rua da Liberdade, 87",        Apartment = null,       PostalCode = "4900-000", City = "Viana do Castelo", Country = "Portugal", NIF = "200000160", Email = "diogo.pinto@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "916000017" },
+                /* 1000024 */ new Student { NumStudent = "1000024", Name = "Teresa Cristina Carvalho Neves",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 3, 21),  Street = "Largo da Sé, 2",              Apartment = null,       PostalCode = "4700-000", City = "Braga",            Country = "Portugal", NIF = "200000179", Email = "teresa.carvalho@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "916000018" },
+                /* 1000025 */ new Student { NumStudent = "1000025", Name = "Pedro Henrique Teixeira Cardoso",   Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 5, 30),  Street = "Rua de Santa Catarina, 55",   Apartment = "5.º Esq",  PostalCode = "4000-000", City = "Porto",            Country = "Portugal", NIF = "200000187", Email = "pedro.teixeira@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "916000019" },
+                /* 1000026 */ new Student { NumStudent = "1000026", Name = "Marta Isabel Moreira Fonseca",      Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 8, 12),  Street = "Avenida da Boavista, 120",    Apartment = null,       PostalCode = "4100-000", City = "Porto",            Country = "Portugal", NIF = "200000195", Email = "marta.moreira@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "916000020" },
 
-            /* 1000027 */ new Student { NumStudent = "1000027", Name = "Luís Carlos Correia Antunes",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 2, 27),  Street = "Rua Garrett, 88",           Apartment = null,      PostalCode = "1200-000", City = "Lisboa",          Country = "Portugal", NIF = "200000209", Email = "luis.correia@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "917000001" },
-            /* 1000028 */ new Student { NumStudent = "1000028", Name = "Ana Patrícia Mendes Baptista",      Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 7, 9),   Street = "Avenida Almirante Reis, 42", Apartment = "6.º Dto", PostalCode = "1150-000", City = "Lisboa",         Country = "Portugal", NIF = "200000217", Email = "ana.mendes@upg.pt",         CountryPhoneCodeId = tel["+351"], Telephone = "917000002" },
-            /* 1000029 */ new Student { NumStudent = "1000029", Name = "Carlos Eduardo Nunes Pacheco",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 1, 15),  Street = "Rua do Ouro, 31",           Apartment = null,      PostalCode = "1100-000", City = "Lisboa",          Country = "Portugal", NIF = "200000225", Email = "carlos.nunes@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "917000003" },
-            /* 1000030 */ new Student { NumStudent = "1000030", Name = "Patrícia Sofia Soares Marinho",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 4, 6),   Street = "Rua Augusta, 200",          Apartment = "Apt 4D",  PostalCode = "1100-000", City = "Lisboa",          Country = "Portugal", NIF = "200000233", Email = "patricia.soares@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "917000004" },
-            /* 1000031 */ new Student { NumStudent = "1000031", Name = "António Joaquim Vieira Borges",     Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 6, 22),  Street = "Praça do Município, 14",    Apartment = null,      PostalCode = "1100-000", City = "Lisboa",          Country = "Portugal", NIF = "200000241", Email = "antonio.vieira@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "917000005" },
-            /* 1000032 */ new Student { NumStudent = "1000032", Name = "Helena Cristina Monteiro Freitas",  Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 12, 3),  Street = "Travessa do Sol, 8",        Apartment = null,      PostalCode = "2750-000", City = "Cascais",         Country = "Portugal", NIF = "200000250", Email = "helena.monteiro@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "917000006" },
-            /* 1000033 */ new Student { NumStudent = "1000033", Name = "Paulo Alexandre Cardoso Queirós",   Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 8, 17),  Street = "Avenida do Mar, 26",        Apartment = "2.º Esq", PostalCode = "2970-000", City = "Sesimbra",        Country = "Portugal", NIF = "200000268", Email = "paulo.cardoso@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000007" },
-            /* 1000034 */ new Student { NumStudent = "1000034", Name = "Cláudia Raquel Rocha Vaz",         Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 5, 29),  Street = "Rua das Amoreiras, 11",     Apartment = null,      PostalCode = "2710-000", City = "Sintra",          Country = "Portugal", NIF = "200000276", Email = "claudia.rocha@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000008" },
-            /* 1000035 */ new Student { NumStudent = "1000035", Name = "Bruno Alexandre Neves Sequeira",    Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 10, 12), Street = "Estrada da Luz, 99",        Apartment = null,      PostalCode = "2780-000", City = "Oeiras",          Country = "Portugal", NIF = "200000284", Email = "bruno.neves@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "917000009" },
-            /* 1000036 */ new Student { NumStudent = "1000036", Name = "Sandra Cristina Coelho Lemos",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 3, 8),   Street = "Rua dos Navegantes, 45",    Apartment = "3.º Dto", PostalCode = "2800-000", City = "Almada",          Country = "Portugal", NIF = "200000292", Email = "sandra.coelho@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000010" },
+                /* 1000027 */ new Student { NumStudent = "1000027", Name = "Luís Carlos Correia Antunes",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 2, 27),  Street = "Rua Garrett, 88",             Apartment = null,       PostalCode = "1200-000", City = "Lisboa",           Country = "Portugal", NIF = "200000209", Email = "luis.correia@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "917000001" },
+                /* 1000028 */ new Student { NumStudent = "1000028", Name = "Ana Patrícia Mendes Baptista",      Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 7, 9),   Street = "Avenida Almirante Reis, 42",  Apartment = "6.º Dto",  PostalCode = "1150-000", City = "Lisboa",           Country = "Portugal", NIF = "200000217", Email = "ana.mendes@upg.pt",         CountryPhoneCodeId = tel["+351"], Telephone = "917000002" },
+                /* 1000029 */ new Student { NumStudent = "1000029", Name = "Carlos Eduardo Nunes Pacheco",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 1, 15),  Street = "Rua do Ouro, 31",             Apartment = null,       PostalCode = "1100-000", City = "Lisboa",           Country = "Portugal", NIF = "200000225", Email = "carlos.nunes@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "917000003" },
+                /* 1000030 */ new Student { NumStudent = "1000030", Name = "Patrícia Sofia Soares Marinho",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 4, 6),   Street = "Rua Augusta, 200",            Apartment = "Apt 4D",   PostalCode = "1100-000", City = "Lisboa",           Country = "Portugal", NIF = "200000233", Email = "patricia.soares@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "917000004" },
+                /* 1000031 */ new Student { NumStudent = "1000031", Name = "António Joaquim Vieira Borges",     Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 6, 22),  Street = "Praça do Município, 14",      Apartment = null,       PostalCode = "1100-000", City = "Lisboa",           Country = "Portugal", NIF = "200000241", Email = "antonio.vieira@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "917000005" },
+                /* 1000032 */ new Student { NumStudent = "1000032", Name = "Helena Cristina Monteiro Freitas",  Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 12, 3),  Street = "Travessa do Sol, 8",          Apartment = null,       PostalCode = "2750-000", City = "Cascais",          Country = "Portugal", NIF = "200000250", Email = "helena.monteiro@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "917000006" },
+                /* 1000033 */ new Student { NumStudent = "1000033", Name = "Paulo Alexandre Cardoso Queirós",   Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 8, 17),  Street = "Avenida do Mar, 26",          Apartment = "2.º Esq",  PostalCode = "2970-000", City = "Sesimbra",         Country = "Portugal", NIF = "200000268", Email = "paulo.cardoso@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000007" },
+                /* 1000034 */ new Student { NumStudent = "1000034", Name = "Cláudia Raquel Rocha Vaz",          Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 5, 29),  Street = "Rua das Amoreiras, 11",       Apartment = null,       PostalCode = "2710-000", City = "Sintra",           Country = "Portugal", NIF = "200000276", Email = "claudia.rocha@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000008" },
+                /* 1000035 */ new Student { NumStudent = "1000035", Name = "Bruno Alexandre Neves Sequeira",    Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 10, 12), Street = "Estrada da Luz, 99",          Apartment = null,       PostalCode = "2780-000", City = "Oeiras",           Country = "Portugal", NIF = "200000284", Email = "bruno.neves@upg.pt",        CountryPhoneCodeId = tel["+351"], Telephone = "917000009" },
+                /* 1000036 */ new Student { NumStudent = "1000036", Name = "Sandra Cristina Coelho Lemos",      Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 3, 8),   Street = "Rua dos Navegantes, 45",      Apartment = "3.º Dto",  PostalCode = "2800-000", City = "Almada",           Country = "Portugal", NIF = "200000292", Email = "sandra.coelho@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000010" },
 
-            /* 1000037 */ new Student { NumStudent = "1000037", Name = "Hugo Miguel Cruz Fernandes",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 9, 19),  Street = "Avenida da República, 22",  Apartment = null,      PostalCode = "2830-000", City = "Barreiro",        Country = "Portugal", NIF = "200000306", Email = "hugo.cruz@upg.pt",          CountryPhoneCodeId = tel["+351"], Telephone = "917000011" },
-            /* 1000038 */ new Student { NumStudent = "1000038", Name = "Vera Lúcia Cunha Magalhães",        Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 6, 25),  Street = "Rua do Mercado, 7",         Apartment = null,      PostalCode = "2900-000", City = "Setúbal",         Country = "Portugal", NIF = "200000314", Email = "vera.cunha@upg.pt",         CountryPhoneCodeId = tel["+351"], Telephone = "917000012" },
-            /* 1000039 */ new Student { NumStudent = "1000039", Name = "Sérgio Filipe Pires Godinho",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 11, 2),  Street = "Largo do Chafariz, 3",      Apartment = "Apt 5B",  PostalCode = "2400-000", City = "Leiria",          Country = "Portugal", NIF = "200000322", Email = "sergio.pires@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "917000013" },
-            /* 1000040 */ new Student { NumStudent = "1000040", Name = "Cristina Isabel Ramos Varela",      Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 1, 30),  Street = "Rua da Estação, 68",        Apartment = null,      PostalCode = "3000-000", City = "Coimbra",         Country = "Portugal", NIF = "200000330", Email = "cristina.ramos@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "917000014" },
-            /* 1000041 */ new Student { NumStudent = "1000041", Name = "Marco António Reis Bandeira",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 7, 7),   Street = "Avenida Sá da Bandeira, 15", Apartment = null,     PostalCode = "3800-000", City = "Aveiro",          Country = "Portugal", NIF = "200000349", Email = "marco.reis@upg.pt",         CountryPhoneCodeId = tel["+351"], Telephone = "917000015" },
-            /* 1000042 */ new Student { NumStudent = "1000042", Name = "Susana Filipa Simões Loureiro",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 4, 24),  Street = "Rua do Pinhal, 40",         Apartment = "4.º Esq", PostalCode = "3500-000", City = "Viseu",           Country = "Portugal", NIF = "200000357", Email = "susana.simoes@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000016" },
-            /* 1000043 */ new Student { NumStudent = "1000043", Name = "Alexandre José Antunes Salgado",    Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 12, 13), Street = "Praça da República, 11",    Apartment = null,      PostalCode = "4700-000", City = "Braga",           Country = "Portugal", NIF = "200000365", Email = "alexandre.antunes@upg.pt",  CountryPhoneCodeId = tel["+351"], Telephone = "917000017" },
-            /* 1000044 */ new Student { NumStudent = "1000044", Name = "Daniela Sofia Matos Gonçalves",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 8, 5),   Street = "Rua dos Combatentes, 84",   Apartment = "7.º Dto", PostalCode = "4800-000", City = "Guimarães",       Country = "Portugal", NIF = "200000373", Email = "daniela.matos@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000018" },
-            /* 1000045 */ new Student { NumStudent = "1000045", Name = "Gonçalo Duarte Fonseca Cabral",     Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 5, 16),  Street = "Avenida Central, 5",        Apartment = null,      PostalCode = "8000-000", City = "Faro",            Country = "Portugal", NIF = "200000381", Email = "goncalo.fonseca@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "917000019" },
-            /* 1000046 */ new Student { NumStudent = "1000046", Name = "Bárbara Raquel Machado Esteves",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 2, 21),  Street = "Rua do Carmo, 60",          Apartment = null,      PostalCode = "7000-000", City = "Évora",           Country = "Portugal", NIF = "200000390", Email = "barbara.machado@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "917000020" },
+                /* 1000037 */ new Student { NumStudent = "1000037", Name = "Hugo Miguel Cruz Fernandes",        Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 9, 19),  Street = "Avenida da República, 22",    Apartment = null,       PostalCode = "2830-000", City = "Barreiro",         Country = "Portugal", NIF = "200000306", Email = "hugo.cruz@upg.pt",          CountryPhoneCodeId = tel["+351"], Telephone = "917000011" },
+                /* 1000038 */ new Student { NumStudent = "1000038", Name = "Vera Lúcia Cunha Magalhães",        Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 6, 25),  Street = "Rua do Mercado, 7",           Apartment = null,       PostalCode = "2900-000", City = "Setúbal",          Country = "Portugal", NIF = "200000314", Email = "vera.cunha@upg.pt",         CountryPhoneCodeId = tel["+351"], Telephone = "917000012" },
+                /* 1000039 */ new Student { NumStudent = "1000039", Name = "Sérgio Filipe Pires Godinho",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 11, 2),  Street = "Largo do Chafariz, 3",        Apartment = "Apt 5B",   PostalCode = "2400-000", City = "Leiria",           Country = "Portugal", NIF = "200000322", Email = "sergio.pires@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "917000013" },
+                /* 1000040 */ new Student { NumStudent = "1000040", Name = "Cristina Isabel Ramos Varela",      Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 1, 30),  Street = "Rua da Estação, 68",          Apartment = null,       PostalCode = "3000-000", City = "Coimbra",          Country = "Portugal", NIF = "200000330", Email = "cristina.ramos@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "917000014" },
+                /* 1000041 */ new Student { NumStudent = "1000041", Name = "Marco António Reis Bandeira",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 7, 7),   Street = "Avenida Sá da Bandeira, 15",  Apartment = null,       PostalCode = "3800-000", City = "Aveiro",           Country = "Portugal", NIF = "200000349", Email = "marco.reis@upg.pt",         CountryPhoneCodeId = tel["+351"], Telephone = "917000015" },
+                /* 1000042 */ new Student { NumStudent = "1000042", Name = "Susana Filipa Simões Loureiro",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 4, 24),  Street = "Rua do Pinhal, 40",           Apartment = "4.º Esq",  PostalCode = "3500-000", City = "Viseu",            Country = "Portugal", NIF = "200000357", Email = "susana.simoes@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000016" },
+                /* 1000043 */ new Student { NumStudent = "1000043", Name = "Alexandre José Antunes Salgado",    Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 12, 13), Street = "Praça da República, 11",      Apartment = null,       PostalCode = "4700-000", City = "Braga",            Country = "Portugal", NIF = "200000365", Email = "alexandre.antunes@upg.pt",  CountryPhoneCodeId = tel["+351"], Telephone = "917000017" },
+                /* 1000044 */ new Student { NumStudent = "1000044", Name = "Daniela Sofia Matos Gonçalves",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 8, 5),   Street = "Rua dos Combatentes, 84",     Apartment = "7.º Dto",  PostalCode = "4800-000", City = "Guimarães",        Country = "Portugal", NIF = "200000373", Email = "daniela.matos@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "917000018" },
+                /* 1000045 */ new Student { NumStudent = "1000045", Name = "Gonçalo Duarte Fonseca Cabral",     Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 5, 16),  Street = "Avenida Central, 5",          Apartment = null,       PostalCode = "8000-000", City = "Faro",             Country = "Portugal", NIF = "200000381", Email = "goncalo.fonseca@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "917000019" },
+                /* 1000046 */ new Student { NumStudent = "1000046", Name = "Bárbara Raquel Machado Esteves",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 2, 21),  Street = "Rua do Carmo, 60",            Apartment = null,       PostalCode = "7000-000", City = "Évora",            Country = "Portugal", NIF = "200000390", Email = "barbara.machado@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "917000020" },
 
-            /* 1000047 */ new Student { NumStudent = "1000047", Name = "Rodrigo Nuno Araújo Teixeira",     Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 3, 29),  Street = "Largo da Matriz, 4",        Apartment = "Apt 6C",  PostalCode = "5300-000", City = "Bragança",        Country = "Portugal", NIF = "200000403", Email = "rodrigo.araujo@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "918000001" },
-            /* 1000048 */ new Student { NumStudent = "1000048", Name = "Liliana Andreia Barbosa Faria",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 10, 8),  Street = "Rua Nova, 56",              Apartment = null,      PostalCode = "6300-000", City = "Guarda",          Country = "Portugal", NIF = "200000411", Email = "liliana.barbosa@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "918000002" },
-            /* 1000049 */ new Student { NumStudent = "1000049", Name = "Fernando Manuel Tavares Abreu",    Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 6, 12),  Street = "Avenida do Brasil, 12",     Apartment = null,      PostalCode = "6000-000", City = "Castelo Branco",  Country = "Portugal", NIF = "200000420", Email = "fernando.tavares@upg.pt",   CountryPhoneCodeId = tel["+351"], Telephone = "918000003" },
-            /* 1000050 */ new Student { NumStudent = "1000050", Name = "Sónia Cristina Campos Ferreira",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 1, 4),   Street = "Rua das Flores, 77",        Apartment = "2.º Dto", PostalCode = "2000-000", City = "Santarém",        Country = "Portugal", NIF = "200000438", Email = "sonia.campos@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "918000004" },
-            /* 1000051 */ new Student { NumStudent = "1000051", Name = "Jorge Filipe Baptista Moura",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 9, 27),  Street = "Travessa do Rosário, 9",    Apartment = null,      PostalCode = "7800-000", City = "Beja",            Country = "Portugal", NIF = "200000446", Email = "jorge.baptista@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "918000005" },
-            /* 1000052 */ new Student { NumStudent = "1000052", Name = "Andreia Filipa Freitas Lourenço",  Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 5, 11),  Street = "Rua do Sol, 30",            Apartment = null,      PostalCode = "7300-000", City = "Portalegre",      Country = "Portugal", NIF = "200000454", Email = "andreia.freitas@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "918000006" },
-            /* 1000053 */ new Student { NumStudent = "1000053", Name = "Raquel Sofia Amaral Pessoa",        Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 8, 15),  Street = "Avenida das Descobertas, 27", Apartment = "3.º Esq", PostalCode = "9000-000", City = "Funchal",        Country = "Portugal", NIF = "200000462", Email = "raquel.amaral@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "918000007" },
-            /* 1000054 */ new Student { NumStudent = "1000054", Name = "Simão Pedro Barros Gouveia",        Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 11, 23), Street = "Rua Nova, 3",               Apartment = null,      PostalCode = "9500-000", City = "Ponta Delgada",   Country = "Portugal", NIF = "200000470", Email = "simao.barros@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "918000008" },
-            /* 1000055 */ new Student { NumStudent = "1000055", Name = "Elena María García Rodríguez",     Gender = "F", NationalityId = nac["Espanhola"],  BirthDate = new DateOnly(2001, 4, 18),  Street = "Rua de São Bento, 100",     Apartment = null,      PostalCode = "1200-000", City = "Lisboa",          Country = "Portugal", NIF = "200000489", Email = "elena.garcia@upg.pt",       CountryPhoneCodeId = tel["+34"],  Telephone = "612345678" },
-            /* 1000056 */ new Student { NumStudent = "1000056", Name = "Lukas Maximilian Meyer Hoffmann",  Gender = "M", NationalityId = nac["Alemã"],       BirthDate = new DateOnly(1999, 12, 6),  Street = "Avenida da Liberdade, 50",  Apartment = null,      PostalCode = "1250-000", City = "Lisboa",          Country = "Portugal", NIF = "200000497", Email = "lukas.meyer@upg.pt",        CountryPhoneCodeId = tel["+49"],  Telephone = "15112345678" },
-        };
+                /* 1000047 */ new Student { NumStudent = "1000047", Name = "Rodrigo Nuno Araújo Teixeira",      Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1999, 3, 29),  Street = "Largo da Matriz, 4",          Apartment = "Apt 6C",   PostalCode = "5300-000", City = "Bragança",         Country = "Portugal", NIF = "200000403", Email = "rodrigo.araujo@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "918000001" },
+                /* 1000048 */ new Student { NumStudent = "1000048", Name = "Liliana Andreia Barbosa Faria",     Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 10, 8),  Street = "Rua Nova, 56",                Apartment = null,       PostalCode = "6300-000", City = "Guarda",           Country = "Portugal", NIF = "200000411", Email = "liliana.barbosa@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "918000002" },
+                /* 1000049 */ new Student { NumStudent = "1000049", Name = "Fernando Manuel Tavares Abreu",     Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(1998, 6, 12),  Street = "Avenida do Brasil, 12",       Apartment = null,       PostalCode = "6000-000", City = "Castelo Branco",   Country = "Portugal", NIF = "200000420", Email = "fernando.tavares@upg.pt",   CountryPhoneCodeId = tel["+351"], Telephone = "918000003" },
+                /* 1000050 */ new Student { NumStudent = "1000050", Name = "Sónia Cristina Campos Ferreira",    Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2002, 1, 4),   Street = "Rua das Flores, 77",          Apartment = "2.º Dto",  PostalCode = "2000-000", City = "Santarém",         Country = "Portugal", NIF = "200000438", Email = "sonia.campos@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "918000004" },
+                /* 1000051 */ new Student { NumStudent = "1000051", Name = "Jorge Filipe Baptista Moura",       Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 9, 27),  Street = "Travessa do Rosário, 9",      Apartment = null,       PostalCode = "7800-000", City = "Beja",             Country = "Portugal", NIF = "200000446", Email = "jorge.baptista@upg.pt",     CountryPhoneCodeId = tel["+351"], Telephone = "918000005" },
+                /* 1000052 */ new Student { NumStudent = "1000052", Name = "Andreia Filipa Freitas Lourenço",   Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2003, 5, 11),  Street = "Rua do Sol, 30",              Apartment = null,       PostalCode = "7300-000", City = "Portalegre",       Country = "Portugal", NIF = "200000454", Email = "andreia.freitas@upg.pt",    CountryPhoneCodeId = tel["+351"], Telephone = "918000006" },
+                /* 1000053 */ new Student { NumStudent = "1000053", Name = "Raquel Sofia Amaral Pessoa",        Gender = "F", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2001, 8, 15),  Street = "Avenida das Descobertas, 27", Apartment = "3.º Esq",  PostalCode = "9000-000", City = "Funchal",          Country = "Portugal", NIF = "200000462", Email = "raquel.amaral@upg.pt",      CountryPhoneCodeId = tel["+351"], Telephone = "918000007" },
+                /* 1000054 */ new Student { NumStudent = "1000054", Name = "Simão Pedro Barros Gouveia",        Gender = "M", NationalityId = nac["Portuguesa"], BirthDate = new DateOnly(2000, 11, 23), Street = "Rua Nova, 3",                 Apartment = null,       PostalCode = "9500-000", City = "Ponta Delgada",    Country = "Portugal", NIF = "200000470", Email = "simao.barros@upg.pt",       CountryPhoneCodeId = tel["+351"], Telephone = "918000008" },
+                /* 1000055 */ new Student { NumStudent = "1000055", Name = "Elena María García Rodríguez",      Gender = "F", NationalityId = nac["Espanhola"],  BirthDate = new DateOnly(2001, 4, 18),  Street = "Rua de São Bento, 100",       Apartment = null,       PostalCode = "1200-000", City = "Lisboa",           Country = "Portugal", NIF = "200000489", Email = "elena.garcia@upg.pt",       CountryPhoneCodeId = tel["+34"],  Telephone = "612345678" },
+                /* 1000056 */ new Student { NumStudent = "1000056", Name = "Lukas Maximilian Meyer Hoffmann",   Gender = "M", NationalityId = nac["Alemã"],      BirthDate = new DateOnly(1999, 12, 6),  Street = "Avenida da Liberdade, 50",    Apartment = null,       PostalCode = "1250-000", City = "Lisboa",           Country = "Portugal", NIF = "200000497", Email = "lukas.meyer@upg.pt",        CountryPhoneCodeId = tel["+49"],  Telephone = "15112345678" }
+            };
 
             db.Student.AddRange(students);
             db.SaveChanges();

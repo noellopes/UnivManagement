@@ -140,8 +140,8 @@
                                     @(year == null ? "—" : $"{year.StartYear}/{year.EndYear}")
                                 </td>
                                 <td>@(calendar?.Code ?? "—")</td>
-                                <td>@(calendar == null ? "—" : calendar.StartDate.ToString("dd/MM/yyyy"))</td>
-                                <td>@(calendar == null ? "—" : calendar.EndDate.ToString("dd/MM/yyyy"))</td>
+                                <td>@(calendar?.StartDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>@(calendar?.EndDate?.ToString("dd/MM/yyyy") ?? "—")</td>
                                 <td class="text-center">@(calendar?.TotalSemesters.ToString() ?? "—")</td>
                                 <td>
                                     @if (calendar == null) {
