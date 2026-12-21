@@ -4,50 +4,73 @@
     ViewData["Title"] = "Eliminar trabalho";
 }
 
-<div class="container py-4">
-    <h1 class="h3 mb-4">Eliminar trabalho</h1>
+<link rel="stylesheet"
+      href="~/css.trabalhosegrupos/trabalhos.css"
+      asp-append-version="true" />
 
-    <div class="alert alert-warning">
-        Tens a certeza de que queres eliminar este trabalho?
+<div class="trabalhos-page">
+    <header class="trabalhos-cabecalho">
+        <div>
+            <h1>Eliminar trabalho</h1>
+            <p>Confirme os dados antes de eliminar o trabalho.</p>
+        </div>
+    </header>
+
+    <div class="alert alert-warning" role="alert">
+        Tem a certeza de que pretende eliminar este trabalho?
     </div>
 
-    <dl class="row">
-        <dt class="col-sm-3">Título</dt>
-        <dd class="col-sm-9">@Model.Titulo</dd>
+    <article class="trabalho-cartao trabalho-detalhe">
+        <div class="trabalho-topo">
+            <h2>@Model.Titulo</h2>
 
-        <dt class="col-sm-3">Descrição</dt>
-        <dd class="col-sm-9 text-break"
-            style="white-space: pre-wrap;">@Model.Descricao</dd>
+            <span class="trabalho-tipo">
+                @(Model.EIndividual ? "Individual" : "Em grupo")
+            </span>
+        </div>
 
-        <dt class="col-sm-3">Tipo de trabalho</dt>
-        <dd class="col-sm-9">
-            @(Model.EIndividual ? "Individual" : "Em grupo")
-        </dd>
+        <dl class="trabalho-dados">
+            <div>
+                <dt>ID da unidade curricular</dt>
+                <dd>@Model.UcId</dd>
+            </div>
 
-        <dt class="col-sm-3">Data-limite de entrega</dt>
-        <dd class="col-sm-9">
-            @Model.DataLimite.ToString("dd/MM/yyyy")
-        </dd>
+            <div>
+                <dt>ID do docente</dt>
+                <dd>@Model.DocenteId</dd>
+            </div>
 
-        <dt class="col-sm-3">ID do docente</dt>
-        <dd class="col-sm-9">@Model.DocenteId</dd>
+            <div>
+                <dt>Data-limite de entrega</dt>
+                <dd>
+                    <time datetime="@Model.DataLimite.ToString("yyyy-MM-dd")">
+                        @Model.DataLimite.ToString("dd/MM/yyyy")
+                    </time>
+                </dd>
+            </div>
+        </dl>
 
-        <dt class="col-sm-3">ID da unidade curricular</dt>
-        <dd class="col-sm-9">@Model.UcId</dd>
-    </dl>
+        <section class="trabalho-enunciado"
+                 aria-labelledby="tituloEnunciado">
+            <h3 id="tituloEnunciado">Enunciado</h3>
+
+            <p>@Model.Descricao</p>
+        </section>
+    </article>
 
     <form asp-action="Delete"
           asp-route-id="@Model.TrabalhoId"
           method="post"
-          class="d-flex gap-2">
-
-        <button type="submit" class="btn btn-danger">
-            Eliminar
-        </button>
+          class="trabalho-formulario-acoes">
 
         <a asp-action="IndexDocente"
-           class="btn btn-outline-secondary">
+           class="btn trabalhos-limpar">
             Cancelar
         </a>
+
+        <button type="submit"
+                class="btn btn-danger">
+            Eliminar trabalho
+        </button>
     </form>
 </div>
