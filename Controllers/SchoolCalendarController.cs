@@ -17,19 +17,51 @@ public class SchoolCalendarController : Controller
     }
 
     // GET: SchoolCalendar
-    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null, 
+        string? warningMessage = null, string? searchCode = null, int? searchAcademicYearId = null,
+        int? searchTotalSemesters = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        var calendars = _context.SchoolCalendar
+        if (warningMessage != null)
+        {
+            ViewBag.WarningMessage = warningMessage;
+        }
+
+        ViewBag.SearchCode = searchCode;
+        ViewBag.SearchAcademicYearId = searchAcademicYearId;
+        ViewBag.SearchTotalSemesters = searchTotalSemesters;
+
+        // Preenche o dropdown de anos letivos para o filtro
+        PopulateAcademicYearsDropDownList(searchAcademicYearId);
+
+        var query = _context.SchoolCalendar
             .Include(sc => sc.AcademicYear)
+            .AsQueryable();
+
+        // Aplica os filtros de pesquisa
+        if (!string.IsNullOrWhiteSpace(searchCode))
+        {
+            var term = searchCode.Trim();
+            query = query.Where(sc => sc.Code.Contains(term));
+        }
+        if (searchAcademicYearId.HasValue)
+        {
+            query = query.Where(sc => sc.AcademicYearId == searchAcademicYearId.Value);
+        }
+        if (searchTotalSemesters.HasValue)
+        {
+            query = query.Where(sc => sc.TotalSemesters == searchTotalSemesters.Value);
+        }
+
+        query = query
             .OrderByDescending(sc => sc.AcademicYear!.StartYear)
             .ThenBy(sc => sc.Code);
 
-        var queryOptions = await QueryOptions<SchoolCalendar>.CreateAsync(calendars, page);
+        var queryOptions = await QueryOptions<SchoolCalendar>.CreateAsync(query, page);
 
         return View(queryOptions);
     }
@@ -173,7 +205,7 @@ public class SchoolCalendarController : Controller
         if (schoolCalendar == null)
         {
             return RedirectToAction(nameof(Index),
-                new { successMessage = "O calendário escolar já tinha sido eliminado por outro utilizador." });
+                new { warningMessage = "O calendário escolar já tinha sido eliminado por outro utilizador." });
         }
 
         return View(schoolCalendar);
@@ -195,7 +227,7 @@ public class SchoolCalendarController : Controller
             catch (DbUpdateException)
             {
                 return RedirectToAction(nameof(Details),
-                    new { id, successMessage = "Não é possível eliminar este calendário escolar porque existem cursos associados a ele." });
+                    new { id, warningMessage = "Não é possível eliminar este calendário escolar porque existem cursos associados a ele." });
             }
         }
 

@@ -28,3 +28,12 @@ public class ApplicationStatusHistory
     [Display(Name = "Notes")]
     public string? Notes { get; set; }
 }
+
+
+public enum ApplicationStatus
+{
+    Pending,
+    Approved,
+    Rejected,
+    Cancelled
+}
