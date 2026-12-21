@@ -1,0 +1,157 @@
+@model UnivManagement.Models.AcademicManagement.Semester
+
+@{
+    ViewData["Title"] = "Criar Semestre";
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Criar Semestre</h1>
+    <p class="text-muted mb-0">Adicione um novo semestre e defina os respetivos períodos.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-calendar-plus me-2" aria-hidden="true"></i>
+            Informação do Novo Semestre
+        </h2>
+    </div>
+
+    <form asp-action="Create" method="post">
+        <div class="card-body p-4">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            @* ── Identificação ── *@
+            <div class="mb-4">
+                <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                    <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                    Identificação
+                </h3>
+
+                <div class="border rounded p-3 bg-body-tertiary">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="SchoolCalendarId" class="form-label fw-semibold"></label>
+                            <select asp-for="SchoolCalendarId"
+                                    class="form-select"
+                                    asp-items="ViewBag.SchoolCalendarId"
+                                    autofocus>
+                                <option value="">-- Selecione o Calendário Escolar --</option>
+                            </select>
+                            <span asp-validation-for="SchoolCalendarId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="OrderNum" class="form-label fw-semibold"></label>
+                            <input asp-for="OrderNum"
+                                   type="number"
+                                   min="1"
+                                   max="4"
+                                   class="form-control"
+                                   placeholder="1 a 4" />
+                            <span asp-validation-for="OrderNum" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            @* ── Períodos e Datas ── *@
+            <div>
+                <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                    <i class="bi bi-calendar-week me-2" aria-hidden="true"></i>
+                    Períodos e Datas
+                </h3>
+
+                <div class="row g-3">
+                    @* Duração do Semestre *@
+                    <div class="col-lg-4">
+                        <div class="border rounded p-3 h-100">
+                            <div class="fw-semibold mb-3">
+                                <i class="bi bi-calendar-event text-primary me-2" aria-hidden="true"></i>
+                                Período do Semestre
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="StartSemester" class="form-label small text-muted mb-1">Início</label>
+                                <input asp-for="StartSemester" type="date" class="form-control" />
+                                <span asp-validation-for="StartSemester" class="text-danger small"></span>
+                            </div>
+
+                            <div>
+                                <label asp-for="EndSemester" class="form-label small text-muted mb-1">Fim</label>
+                                <input asp-for="EndSemester" type="date" class="form-control" />
+                                <span asp-validation-for="EndSemester" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Época Normal *@
+                    <div class="col-lg-4">
+                        <div class="border rounded p-3 h-100">
+                            <div class="fw-semibold mb-3">
+                                <i class="bi bi-journal-check text-success me-2" aria-hidden="true"></i>
+                                Época Normal / Frequências
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="StartFreqExam" class="form-label small text-muted mb-1">Início</label>
+                                <input asp-for="StartFreqExam" type="date" class="form-control" />
+                                <span asp-validation-for="StartFreqExam" class="text-danger small"></span>
+                            </div>
+
+                            <div>
+                                <label asp-for="EndFreqExam" class="form-label small text-muted mb-1">Fim</label>
+                                <input asp-for="EndFreqExam" type="date" class="form-control" />
+                                <span asp-validation-for="EndFreqExam" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Época de Recurso *@
+                    <div class="col-lg-4">
+                        <div class="border rounded p-3 h-100">
+                            <div class="fw-semibold mb-3">
+                                <i class="bi bi-arrow-repeat text-warning me-2" aria-hidden="true"></i>
+                                Época de Recurso
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="StartResitExam" class="form-label small text-muted mb-1">Início</label>
+                                <input asp-for="StartResitExam" type="date" class="form-control" />
+                                <span asp-validation-for="StartResitExam" class="text-danger small"></span>
+                            </div>
+
+                            <div>
+                                <label asp-for="EndResitExam" class="form-label small text-muted mb-1">Fim</label>
+                                <input asp-for="EndResitExam" type="date" class="form-control" />
+                                <span asp-validation-for="EndResitExam" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-body">
+            <div class="d-flex justify-content-end flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                    Voltar à Lista
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
+                    Criar Semestre
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

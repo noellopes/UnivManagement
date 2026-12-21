@@ -1,0 +1,171 @@
+@model UnivManagement.Models.AcademicManagement.Semester
+
+@{
+    ViewData["Title"] = "Detalhes do Semestre";
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        @ViewBag.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (ViewBag.WarningMessage != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+        @ViewBag.WarningMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Detalhes do Semestre</h1>
+    <p class="text-muted mb-0">Consulte a informação e os períodos do semestre selecionado.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-calendar-range me-2" aria-hidden="true"></i>
+            Dados do Semestre
+        </h2>
+        <span class="badge text-bg-primary fs-6">
+            @(Model.OrderNum).º Semestre
+        </span>
+    </div>
+
+    <div class="card-body p-4">
+        @* ── Identificação ── *@
+        <div class="mb-4">
+            <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                Identificação
+            </h3>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-body-tertiary">
+                        <div class="small text-muted mb-1">
+                            @Html.DisplayNameFor(model => model.SchoolCalendarId)
+                        </div>
+                        <div class="fw-semibold d-flex align-items-center flex-wrap gap-2">
+                            @if (Model.SchoolCalendar != null)
+                            {
+                                <span>@Model.SchoolCalendar.Code</span>
+                                @if (Model.SchoolCalendar.AcademicYear != null)
+                                {
+                                    <span class="badge text-bg-secondary">
+                                        @Model.SchoolCalendar.AcademicYear.StartYear | @Model.SchoolCalendar.AcademicYear.EndYear
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted fst-italic">—</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-body-tertiary">
+                        <div class="small text-muted mb-1">
+                            @Html.DisplayNameFor(model => model.OrderNum)
+                        </div>
+                        <div class="fw-semibold">
+                            <span class="badge text-bg-primary">@(Model.OrderNum).º Semestre</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        @* ── Períodos e Datas ── *@
+        <div>
+            <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                <i class="bi bi-calendar-week me-2" aria-hidden="true"></i>
+                Períodos e Datas
+            </h3>
+
+            <div class="row g-3">
+                @* Duração do Semestre *@
+                <div class="col-lg-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-semibold mb-3">
+                            <i class="bi bi-calendar-event text-primary me-2" aria-hidden="true"></i>
+                            Período do Semestre
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">Início</span>
+                            <span class="fw-semibold">@(Model.StartSemester?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">Fim</span>
+                            <span class="fw-semibold">@(Model.EndSemester?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* Época Normal *@
+                <div class="col-lg-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-semibold mb-3">
+                            <i class="bi bi-journal-check text-success me-2" aria-hidden="true"></i>
+                            Época Normal / Frequências e Exames
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">Início</span>
+                            <span class="fw-semibold">@(Model.StartFreqExam?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">Fim</span>
+                            <span class="fw-semibold">@(Model.EndFreqExam?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* Época de Recurso *@
+                <div class="col-lg-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-semibold mb-3">
+                            <i class="bi bi-arrow-repeat text-warning me-2" aria-hidden="true"></i>
+                            Época de Recurso
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">Início</span>
+                            <span class="fw-semibold">@(Model.StartResitExam?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">Fim</span>
+                            <span class="fw-semibold">@(Model.EndResitExam?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer bg-body">
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                Voltar à Lista
+            </a>
+
+            <a asp-action="Edit" asp-route-id="@Model?.SemesterId" class="btn btn-primary">
+                <i class="bi bi-pencil me-2" aria-hidden="true"></i>
+                Editar
+            </a>
+
+            <a asp-action="Delete" asp-route-id="@Model?.SemesterId" class="btn btn-danger">
+                <i class="bi bi-trash me-2" aria-hidden="true"></i>
+                Eliminar
+            </a>
+        </div>
+    </div>
+</div>

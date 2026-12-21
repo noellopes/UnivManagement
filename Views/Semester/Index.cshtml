@@ -1,0 +1,259 @@
+@model UnivManagement.ViewModels.QueryOptions<UnivManagement.Models.AcademicManagement.Semester>
+
+@{
+    ViewData["Title"] = "Semestres";
+
+    var activeFilters = new List<string>();
+
+    if (ViewBag.SearchSchoolCalendarId != null)
+    {
+        var calendars = ViewBag.SchoolCalendarId as SelectList;
+        var selectedCalendar = calendars?.FirstOrDefault(c => c.Value == ViewBag.SearchSchoolCalendarId.ToString())?.Text;
+        activeFilters.Add($"Calendário: '{selectedCalendar ?? ViewBag.SearchSchoolCalendarId.ToString()}'");
+    }
+
+    if (ViewBag.SearchAcademicYearId != null)
+    {
+        var years = ViewBag.AcademicYearId as SelectList;
+        var selectedYear = years?.FirstOrDefault(y => y.Value == ViewBag.SearchAcademicYearId.ToString())?.Text;
+        activeFilters.Add($"Ano Letivo: '{selectedYear ?? ViewBag.SearchAcademicYearId.ToString()}'");
+    }
+
+    if (ViewBag.SearchOrderNum != null)
+    {
+        activeFilters.Add($"Semestre: '{ViewBag.SearchOrderNum}.º Semestre'");
+    }
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        @ViewBag.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (ViewBag.WarningMessage != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+        @ViewBag.WarningMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Semestres</h1>
+        <p class="text-muted mb-0">Gestão dos semestres por calendário escolar</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#searchCard"
+                aria-expanded="false"
+                aria-controls="searchCard">
+            <i class="bi bi-search me-2" aria-hidden="true"></i>
+            Pesquisar
+        </button>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+            Novo Semestre
+        </a>
+    </div>
+</div>
+
+@if (activeFilters.Any())
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                    <span class="fw-semibold">
+                        <i class="bi bi-funnel-fill text-primary me-1" aria-hidden="true"></i>
+                        Filtros ativos
+                    </span>
+                    <span class="badge rounded-pill text-bg-primary">
+                        @activeFilters.Count
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    @foreach (var filter in activeFilters)
+                    {
+                        <span class="badge rounded-pill bg-body border text-body-secondary px-3 py-2 fw-normal">
+                            <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>
+                            @filter
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary flex-shrink-0">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                Limpar filtros
+            </a>
+        </div>
+    </div>
+}
+
+<div class="collapse mb-4" id="searchCard">
+    <div class="card shadow-sm">
+        <div class="card-header bg-body py-3">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+                Pesquisar Semestres
+            </h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchSchoolCalendarId">Calendário Escolar</label>
+                        <select id="searchSchoolCalendarId"
+                                name="searchSchoolCalendarId"
+                                class="form-select"
+                                asp-items="ViewBag.SchoolCalendarId">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchAcademicYearId">Ano Letivo</label>
+                        <select id="searchAcademicYearId"
+                                name="searchAcademicYearId"
+                                class="form-select"
+                                asp-items="ViewBag.AcademicYearId">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchOrderNum">Número do Semestre</label>
+                        <select id="searchOrderNum"
+                                name="searchOrderNum"
+                                class="form-select">
+                            <option value="">Todos</option>
+                            @for (int i = 1; i <= 4; i++)
+                            {
+                                <option value="@i" selected="@(ViewBag.SearchOrderNum != null && (int)ViewBag.SearchOrderNum == i)">
+                                    @(i).º Semestre
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                            Limpar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1" aria-hidden="true"></i>
+                            Aplicar Filtros
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-calendar-range me-2" aria-hidden="true"></i>
+            Lista de Semestres
+        </h2>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Calendário Escolar</th>
+                        <th scope="col">Semestre</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @if (item.SchoolCalendar != null)
+                                    {
+                                        <span>@item.SchoolCalendar.Code</span>
+                                        if (item.SchoolCalendar.AcademicYear != null)
+                                        {
+                                            <span class="badge text-bg-secondary ms-1">
+                                                @item.SchoolCalendar.AcademicYear.StartYear | @item.SchoolCalendar.AcademicYear.EndYear
+                                            </span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge text-bg-primary">@(item.OrderNum).º Semestre</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <div class="btn-group" role="group" aria-label="Ações para @(item.OrderNum).º Semestre">
+                                        <a asp-action="Edit" asp-route-id="@item.SemesterId"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Editar" aria-label="Editar @(item.OrderNum).º Semestre">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Details" asp-route-id="@item.SemesterId"
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="Detalhes" aria-label="Detalhes do @(item.OrderNum).º Semestre">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Delete" asp-route-id="@item.SemesterId"
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Eliminar" aria-label="Eliminar @(item.OrderNum).º Semestre">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center py-5">
+                                <i class="bi bi-inbox fs-2 text-muted d-block mb-2" aria-hidden="true"></i>
+                                <p class="text-muted mb-0">
+                                    @(activeFilters.Any()
+                                        ? "Não existem semestres correspondentes aos filtros aplicados."
+                                        : "Não existem semestres registados.")
+                                </p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <small class="text-muted">
+                <i class="bi bi-list-ul me-1" aria-hidden="true"></i>
+                Total de semestres: @Model.TotalItems
+            </small>
+
+            <partial name="_Pagination" model="Model" />
+        </div>
+    }
+</div>
