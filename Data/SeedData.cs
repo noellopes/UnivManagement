@@ -28,6 +28,10 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            UCSeeder.Seed(db);
+            StudyPlanSeeder.Seed(db);
+            StudyPlanYearSeeder.Seed(db);
+        }
             PopulateSchoolCalendars(db);
             PopulateSemesters(db);
         }

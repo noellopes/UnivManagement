@@ -1,4 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using UnivManagement.Data;
 
 namespace UnivManagement.Models.AcademicManagement;
 
@@ -26,4 +29,22 @@ public class StudyPlanYear
     public int StudyPlanId { get; set; }
 
     public StudyPlan? StudyPlan { get; set; }
+}
+
+public class StudyPlanYearConfiguration : IEntityTypeConfiguration<StudyPlanYear> {
+    public void Configure(EntityTypeBuilder<StudyPlanYear> builder) {
+        builder.HasIndex(y => new { y.StudyPlanId, y.NumYear }).IsUnique();
+
+        // Deleting a study plan also deletes its year rows.
+        builder.HasOne(y => y.StudyPlan)
+            .WithMany()
+            .HasForeignKey(y => y.StudyPlanId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public static class StudyPlanYearSeeder {
+    public static void Seed(UniversityDbContext db) {
+        // No predefined StudyPlanYear data: years are created with their plan.
+    }
 }

@@ -1,4 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using UnivManagement.Data;
 
 namespace UnivManagement.Models.AcademicManagement;
 
@@ -37,4 +40,22 @@ public class StudyPlan {
     public int CourseId { get; set; }
 
     public Course? Course { get; set; }
+}
+
+public class StudyPlanConfiguration : IEntityTypeConfiguration<StudyPlan> {
+    public void Configure(EntityTypeBuilder<StudyPlan> builder) {
+        builder.HasIndex(s => s.Code).IsUnique();
+
+        // Deleting a course is prohibited while it has study plans.
+        builder.HasOne(s => s.Course)
+            .WithMany()
+            .HasForeignKey(s => s.CourseId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public static class StudyPlanSeeder {
+    public static void Seed(UniversityDbContext db) {
+        // No predefined StudyPlan data: plans are created in the UI.
+    }
 }
