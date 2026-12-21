@@ -31,7 +31,6 @@ namespace UnivManagement.Data
             UCSeeder.Seed(db);
             StudyPlanSeeder.Seed(db);
             StudyPlanYearSeeder.Seed(db);
-        }
             PopulateSchoolCalendars(db);
             PopulateSemesters(db);
         }
