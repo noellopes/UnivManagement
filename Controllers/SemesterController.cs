@@ -16,31 +16,62 @@ public class SemesterController : Controller
     }
 
     // GET: Semester
-    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null,
+        string? warningMessage = null, int? searchSchoolCalendarId = null, int? searchOrderNum = null,
+        int? searchAcademicYearId = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
+        if (warningMessage != null)
+        {
+            ViewBag.WarningMessage = warningMessage;
+        }
 
-        var semesters = _context.Semester
+        ViewBag.SearchSchoolCalendarId = searchSchoolCalendarId;
+        ViewBag.SearchOrderNum = searchOrderNum;
+        ViewBag.SearchAcademicYearId = searchAcademicYearId;
+
+        PopulateSchoolCalendarsDropDownList(searchSchoolCalendarId);
+        PopulateAcademicYearsDropDownList(searchAcademicYearId);
+
+        var query = _context.Semester
             .Include(s => s.SchoolCalendar)
                 .ThenInclude(sc => sc!.AcademicYear)
+            .AsQueryable();
+
+        if (searchSchoolCalendarId.HasValue)
+        {
+            query = query.Where(s => s.SchoolCalendarId == searchSchoolCalendarId.Value);
+        }
+
+        if (searchOrderNum.HasValue)
+        {
+            query = query.Where(s => s.OrderNum == searchOrderNum.Value);
+        }
+
+        if (searchAcademicYearId.HasValue)
+        {
+            query = query.Where(s => s.SchoolCalendar != null && s.SchoolCalendar.AcademicYearId == searchAcademicYearId.Value);
+        }
+
+        query = query
             .OrderByDescending(s => s.SchoolCalendar!.AcademicYear!.StartYear)
             .ThenBy(s => s.SchoolCalendar!.Code)
             .ThenBy(s => s.OrderNum);
 
-        var queryOptions = await QueryOptions<Semester>.CreateAsync(semesters, page);
+        var queryOptions = await QueryOptions<Semester>.CreateAsync(query, page);
 
         return View(queryOptions);
     }
 
     // GET: Semester/Details/5
-    public async Task<IActionResult> Details(int? id, string? successMessage = null)
+    public async Task<IActionResult> Details(int? id, string? successMessage = null, string? warningMessage = null)
     {
         if (id == null)
         {
-            return NotFound();
+            return View("NotFound");
         }
 
         var semester = await _context.Semester
@@ -56,6 +87,10 @@ public class SemesterController : Controller
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
+        }
+        if (warningMessage != null)
+        {
+            ViewBag.WarningMessage = warningMessage;
         }
 
         return View(semester);
@@ -75,6 +110,16 @@ public class SemesterController : Controller
         [Bind("SemesterId,OrderNum,StartSemester,EndSemester,StartFreqExam,EndFreqExam,StartResitExam,EndResitExam,SchoolCalendarId")]
         Semester semester)
     {
+        /* Unicidade composta: OrderNum único dentro do mesmo SchoolCalendar */
+        if (semester.SchoolCalendarId.HasValue && semester.OrderNum.HasValue &&
+            await _context.Semester.AnyAsync(s =>
+                s.SchoolCalendarId == semester.SchoolCalendarId &&
+                s.OrderNum == semester.OrderNum))
+        {
+            ModelState.AddModelError(nameof(Semester.OrderNum),
+                "Já existe um semestre com este número no calendário escolar selecionado.");
+        }
+
         if (ModelState.IsValid)
         {
             try
@@ -107,7 +152,7 @@ public class SemesterController : Controller
         var semester = await _context.Semester.FindAsync(id);
         if (semester == null)
         {
-            return NotFound();
+            return View("NotFound");
         }
 
         PopulateSchoolCalendarsDropDownList(semester.SchoolCalendarId);
@@ -122,6 +167,18 @@ public class SemesterController : Controller
         [Bind("SemesterId,OrderNum,StartSemester,EndSemester,StartFreqExam,EndFreqExam,StartResitExam,EndResitExam,SchoolCalendarId")]
         Semester semester)
     {
+
+        /* Unicidade composta (excluindo o próprio) */
+        if (semester.SchoolCalendarId.HasValue && semester.OrderNum.HasValue &&
+            await _context.Semester.AnyAsync(s =>
+                s.SchoolCalendarId == semester.SchoolCalendarId &&
+                s.OrderNum == semester.OrderNum &&
+                s.SemesterId != semester.SemesterId))
+        {
+            ModelState.AddModelError(nameof(Semester.OrderNum),
+                "Já existe outro semestre com este número no calendário escolar selecionado.");
+        }
+
         if (id != semester.SemesterId)
         {
             return NotFound();
@@ -175,7 +232,7 @@ public class SemesterController : Controller
         if (semester == null)
         {
             return RedirectToAction(nameof(Index),
-                new { successMessage = "O semestre já tinha sido eliminado por outro utilizador." });
+                new { warningMessage = "O semestre já tinha sido eliminado por outro utilizador." });
         }
 
         return View(semester);
@@ -197,7 +254,7 @@ public class SemesterController : Controller
             catch (DbUpdateException)
             {
                 return RedirectToAction(nameof(Details),
-                    new { id, successMessage = "Não é possível eliminar este semestre porque existem registos associados a ele." });
+                    new { id, warningMessage = "Não é possível eliminar este semestre porque existem registos associados a ele." });
             }
         }
 
@@ -228,5 +285,19 @@ public class SemesterController : Controller
             .ToList();
 
         ViewBag.SchoolCalendarId = new SelectList(calendars, "SchoolCalendarId", "DisplayText", selectedSchoolCalendar);
+    }
+
+    private void PopulateAcademicYearsDropDownList(object? selectedAcademicYear = null)
+    {
+        var academicYears = _context.AcademicYear
+            .OrderByDescending(ay => ay.StartYear)
+            .Select(ay => new
+            {
+                ay.AcademicYearId,
+                DisplayText = $"{ay.StartYear} | {ay.EndYear}"
+            })
+            .ToList();
+
+        ViewBag.AcademicYearId = new SelectList(academicYears, "AcademicYearId", "DisplayText", selectedAcademicYear);
     }
 }

@@ -5,7 +5,7 @@ namespace UnivManagement.Models.AcademicManagement
     /// <summary>
     /// Semester model class from Academic Management domain.
     /// </summary>
-    public class Semester
+    public class Semester : IValidatableObject
     {
         public int SemesterId { get; set; }
 
