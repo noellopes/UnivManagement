@@ -2,6 +2,25 @@
 
 @{
     ViewData["Title"] = "Calendários Escolares";
+
+    var activeFilters = new List<string>();
+
+    if (!string.IsNullOrWhiteSpace(ViewBag.SearchCode))
+    {
+        activeFilters.Add($"Código: '{ViewBag.SearchCode}'");
+    }
+
+    if (ViewBag.SearchAcademicYearId != null)
+    {
+        var years = ViewBag.AcademicYearId as SelectList;
+        var selectedYear = years?.FirstOrDefault(y => y.Value == ViewBag.SearchAcademicYearId.ToString())?.Text;
+        activeFilters.Add($"Ano Letivo: '{selectedYear ?? ViewBag.SearchAcademicYearId.ToString()}'");
+    }
+
+    if (ViewBag.SearchTotalSemesters != null)
+    {
+        activeFilters.Add($"Semestres: '{ViewBag.SearchTotalSemesters}'");
+    }
 }
 
 @if (ViewBag.SuccessMessage != null)
@@ -13,16 +32,133 @@
     </div>
 }
 
+@if (ViewBag.WarningMessage != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+        @ViewBag.WarningMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
     <div>
         <h1 class="h2 mb-1">Calendários Escolares</h1>
         <p class="text-muted mb-0">Gestão dos calendários escolares por ano letivo</p>
     </div>
 
-    <a asp-action="Create" class="btn btn-primary">
-        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
-        Novo Calendário Escolar
-    </a>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#searchCard"
+                aria-expanded="false"
+                aria-controls="searchCard">
+            <i class="bi bi-search me-2" aria-hidden="true"></i>
+            Pesquisar
+        </button>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+            Novo Calendário Escolar
+        </a>
+    </div>
+</div>
+
+@if (activeFilters.Any())
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                    <span class="fw-semibold">
+                        <i class="bi bi-funnel-fill text-primary me-1" aria-hidden="true"></i>
+                        Filtros ativos
+                    </span>
+                    <span class="badge rounded-pill text-bg-primary">
+                        @activeFilters.Count
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    @foreach (var filter in activeFilters)
+                    {
+                        <span class="badge rounded-pill bg-body border text-body-secondary px-3 py-2 fw-normal">
+                            <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>
+                            @filter
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary flex-shrink-0">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                Limpar filtros
+            </a>
+        </div>
+    </div>
+}
+
+<div class="collapse mb-4" id="searchCard">
+    <div class="card shadow-sm">
+        <div class="card-header bg-body py-3">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+                Pesquisar Calendários Escolares
+            </h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchCode">Código do Calendário</label>
+                        <input type="text"
+                               id="searchCode"
+                               name="searchCode"
+                               value="@ViewBag.SearchCode"
+                               class="form-control"
+                               placeholder="Ex.: CAL-2025" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchAcademicYearId">Ano Letivo</label>
+                        <select id="searchAcademicYearId"
+                                name="searchAcademicYearId"
+                                class="form-select"
+                                asp-items="ViewBag.AcademicYearId">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchTotalSemesters">Total de Semestres</label>
+                        <select id="searchTotalSemesters"
+                                name="searchTotalSemesters"
+                                class="form-select">
+                            <option value="">Todos</option>
+                            @for (int i = 1; i <= 4; i++)
+                            {
+                                <option value="@i" selected="@(ViewBag.SearchTotalSemesters != null && (int)ViewBag.SearchTotalSemesters == i)">
+                                    @i @(i == 1 ? "semestre" : "semestres")
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                            Limpar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1" aria-hidden="true"></i>
+                            Aplicar Filtros
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <div class="card shadow-sm">
@@ -41,8 +177,6 @@
                         <th scope="col">Código do Calendário</th>
                         <th scope="col">Ano Letivo</th>
                         <th scope="col">Total de Semestres</th>
-                        <th scope="col">Período do Calendário</th>
-                        <th scope="col">Período de Inscrições</th>
                         <th scope="col" class="text-end">Ações</th>
                     </tr>
                 </thead>
@@ -54,6 +188,7 @@
                         {
                             <tr>
                                 <td class="fw-semibold">
+                                    <i class="bi bi-calendar-event text-primary me-2" aria-hidden="true"></i>
                                     @Html.DisplayFor(modelItem => item.Code)
                                 </td>
                                 <td>
@@ -63,15 +198,15 @@
                                             @item.AcademicYear.StartYear | @item.AcademicYear.EndYear
                                         </span>
                                     }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic small">—</span>
+                                    }
                                 </td>
                                 <td>
-                                    @Html.DisplayFor(modelItem => item.TotalSemesters)
-                                </td>
-                                <td>
-                                    @item.StartDate?.ToString("dd/MM/yyyy") &ndash; @item.EndDate?.ToString("dd/MM/yyyy")
-                                </td>
-                                <td>
-                                    @item.StartInscrPeriod?.ToString("dd/MM/yyyy") &ndash; @item.EndInscrPeriod?.ToString("dd/MM/yyyy")
+                                    <span class="badge rounded-pill text-bg-light border text-body">
+                                        @item.TotalSemesters @(item.TotalSemesters == 1 ? "semestre" : "semestres")
+                                    </span>
                                 </td>
                                 <td class="text-end text-nowrap">
                                     <div class="btn-group" role="group" aria-label="Ações para @item.Code">
@@ -100,9 +235,13 @@
                     else
                     {
                         <tr>
-                            <td colspan="6" class="text-center py-5">
+                            <td colspan="4" class="text-center py-5">
                                 <i class="bi bi-inbox fs-2 text-muted d-block mb-2" aria-hidden="true"></i>
-                                <p class="text-muted mb-0">Não existem calendários escolares registados.</p>
+                                <p class="text-muted mb-0">
+                                    @(activeFilters.Any()
+                                        ? "Não existem calendários escolares correspondentes aos filtros aplicados."
+                                        : "Não existem calendários escolares registados.")
+                                </p>
                             </td>
                         </tr>
                     }
