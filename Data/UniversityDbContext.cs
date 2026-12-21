@@ -103,11 +103,6 @@ namespace UnivManagement.Data
                 .HasIndex(u => u.Telephone)
                 .IsUnique();
 
-            // Indica que o atributo code é unico, não podendo haver duas UCs com o mesmo código:
-            modelBuilder.Entity<Models.AcademicManagement.UC>()
-                .HasIndex(u => u.Code)
-                .IsUnique();
-
             // AccommodationContract: relação com ContractStatus sem eliminação em cascata:
             modelBuilder.Entity<Models.AccommodationManagement.AccommodationContract>()
                 .HasOne(c => c.Status)
@@ -134,8 +129,6 @@ namespace UnivManagement.Data
                 new Models.AccommodationManagement.ContractStatus { ContractStatusId = 2, Name = "Ativo" },
                 new Models.AccommodationManagement.ContractStatus { ContractStatusId = 3, Name = "Terminado" },
                 new Models.AccommodationManagement.ContractStatus { ContractStatusId = 4, Name = "Expirado" });
-        
-        
 
             // Room: número único por residência:
             modelBuilder.Entity<Models.AccommodationManagement.Room>()
@@ -175,6 +168,10 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.ApplyConfiguration(new StudyPlanConfiguration());
+            modelBuilder.ApplyConfiguration(new StudyPlanYearConfiguration());
+            modelBuilder.ApplyConfiguration(new UCConfiguration());
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -210,7 +207,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.InscrUC> InscrUC { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.InscrCourse> InscrCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlan> StudyPlan { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanUC> StudyPlanUC { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanYear> StudyPlanYear { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServicoFuncionario> ServicoFuncionario { get; set; } = default!;
         public DbSet<PossibleStatus> PossibleStatus { get; set; } = default!;
         public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;      
