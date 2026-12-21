@@ -10,143 +10,166 @@
         || tipoSelecionado == "grupo";
 }
 
-<div class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 mb-0">Gestão de trabalhos</h1>
+<link rel="stylesheet"
+      href="~/css/trabalhos.css"
+      asp-append-version="true" />
 
-        <a asp-action="Create" class="btn btn-primary">
-            Criar trabalho
-        </a>
-    </div>
-
-    <form asp-action="IndexDocente"
-          method="get"
-          class="d-flex flex-wrap align-items-end gap-2 mb-3">
-
-        <input type="hidden" name="tipo" value="@tipoSelecionado" />
-
+<div class="trabalhos-page">
+    <header class="trabalhos-cabecalho">
         <div>
-            <label for="pesquisa" class="form-label">
-                Título do trabalho
-            </label>
-
-            <input id="pesquisa"
-                   name="pesquisa"
-                   type="search"
-                   value="@pesquisa"
-                   class="form-control" />
+            <h1>Trabalhos</h1>
+            <p>Consulte os enunciados, os prazos e os grupos.</p>
         </div>
 
-        <button type="submit" class="btn btn-outline-primary">
-            Pesquisar
-        </button>
-
-        <a asp-action="IndexDocente"
-           asp-route-tipo="@tipoSelecionado"
-           class="btn btn-outline-secondary">
-            Limpar pesquisa
+        <a asp-action="Create"
+           class="btn trabalhos-publicar">
+            + Publicar trabalho
         </a>
-    </form>
+    </header>
 
-    <div class="d-flex flex-wrap gap-2 mb-3"
-         role="group"
-         aria-label="Filtrar por tipo">
+    <section class="trabalhos-filtros" aria-label="Pesquisar trabalhos">
+        <form asp-action="IndexDocente"
+              method="get"
+              class="trabalhos-pesquisa">
 
-        <a asp-action="IndexDocente"
-           asp-route-tipo="todos"
-           asp-route-pesquisa="@pesquisa"
-           class="btn @(temFiltro ? "btn-outline-primary" : "btn-primary")">
-            Todos
-        </a>
+            <input type="hidden"
+                   name="tipo"
+                   value="@tipoSelecionado" />
 
-        <a asp-action="IndexDocente"
-           asp-route-tipo="individual"
-           asp-route-pesquisa="@pesquisa"
-           class="btn @(tipoSelecionado == "individual" ? "btn-primary" : "btn-outline-primary")">
-            Individuais
-        </a>
+            <div class="trabalhos-campo">
+                <label for="pesquisa" class="form-label">
+                    Pesquisar por título
+                </label>
 
-        <a asp-action="IndexDocente"
-           asp-route-tipo="grupo"
-           asp-route-pesquisa="@pesquisa"
-           class="btn @(tipoSelecionado == "grupo" ? "btn-primary" : "btn-outline-primary")">
-            Em grupo
-        </a>
-    </div>
+                <input id="pesquisa"
+                       name="pesquisa"
+                       type="search"
+                       value="@pesquisa"
+                       placeholder="Título do trabalho..."
+                       class="form-control" />
+            </div>
+
+            <button type="submit"
+                    class="btn trabalhos-pesquisar">
+                Pesquisar
+            </button>
+
+            <a asp-action="IndexDocente"
+               asp-route-tipo="@tipoSelecionado"
+               class="btn trabalhos-limpar">
+                Limpar pesquisa
+            </a>
+        </form>
+
+        <nav class="trabalhos-tipos"
+             aria-label="Filtrar por tipo de trabalho">
+
+            <a asp-action="IndexDocente"
+               asp-route-tipo="todos"
+               asp-route-pesquisa="@pesquisa"
+               class="trabalhos-filtro @(!temFiltro ? "ativo" : "")"
+               aria-current="@(!temFiltro ? "page" : null)">
+                Todos
+            </a>
+
+            <a asp-action="IndexDocente"
+               asp-route-tipo="individual"
+               asp-route-pesquisa="@pesquisa"
+               class="trabalhos-filtro @(tipoSelecionado == "individual" ? "ativo" : "")"
+               aria-current="@(tipoSelecionado == "individual" ? "page" : null)">
+                Individuais
+            </a>
+
+            <a asp-action="IndexDocente"
+               asp-route-tipo="grupo"
+               asp-route-pesquisa="@pesquisa"
+               class="trabalhos-filtro @(tipoSelecionado == "grupo" ? "ativo" : "")"
+               aria-current="@(tipoSelecionado == "grupo" ? "page" : null)">
+                Em grupo
+            </a>
+        </nav>
+    </section>
 
     @if (!Model.Any())
     {
-        <p class="text-body-secondary">
+        <div class="trabalhos-vazio">
+            <h2>Nenhum trabalho encontrado</h2>
+
             @if (!string.IsNullOrWhiteSpace(pesquisa))
             {
-                <text>Nenhum trabalho corresponde à pesquisa.</text>
+                <p>Nenhum trabalho corresponde à pesquisa.</p>
             }
             else if (temFiltro)
             {
-                <text>Não existem trabalhos deste tipo.</text>
+                <p>Não existem trabalhos deste tipo.</p>
             }
             else
             {
-                <text>Ainda não existem trabalhos registados.</text>
+                <p>Ainda não existem trabalhos registados.</p>
             }
-        </p>
+        </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Título</th>
-                        <th scope="col">Tipo</th>
-                        <th scope="col">Data-limite</th>
-                        <th scope="col">Docente</th>
-                        <th scope="col">Unidade curricular</th>
-                        <th scope="col">Ações</th>
-                    </tr>
-                </thead>
+        <div class="trabalhos-lista">
+            @foreach (var trabalho in Model)
+            {
+                <article class="trabalho-cartao">
+                    <div class="trabalho-topo">
+                        <h2>
+                            <a asp-action="Details"
+                               asp-route-id="@trabalho.TrabalhoId">
+                                @trabalho.Titulo
+                            </a>
+                        </h2>
 
-                <tbody>
-                    @foreach (var trabalho in Model)
-                    {
-                        <tr>
-                            <td>@trabalho.Titulo</td>
+                        <span class="trabalho-tipo">
+                            @(trabalho.EIndividual ? "Individual" : "Em grupo")
+                        </span>
+                    </div>
 
-                            <td>
-                                @(trabalho.EIndividual ? "Individual" : "Em grupo")
-                            </td>
+                    <div class="trabalho-informacao">
+                        <p>
+                            <strong>Unidade curricular:</strong>
+                            @trabalho.UC?.Name
+                        </p>
 
-                            <td>
+                        <p>
+                            <strong>Docente:</strong>
+                            @trabalho.Docente?.Nome
+                        </p>
+                    </div>
+
+                    <div class="trabalho-rodape">
+                        <p class="trabalho-prazo">
+                            Entrega:
+                            <time datetime="@trabalho.DataLimite.ToString("yyyy-MM-dd")">
                                 @trabalho.DataLimite.ToString("dd/MM/yyyy")
-                            </td>
+                            </time>
+                        </p>
 
-                            <td>@trabalho.Docente?.Nome</td>
+                        <div class="trabalho-acoes">
+                            <a asp-action="Details"
+                               asp-route-id="@trabalho.TrabalhoId"
+                               class="btn trabalho-detalhes">
+                                Detalhes
+                            </a>
 
-                            <td>@trabalho.UC?.Name</td>
+                            <a asp-action="Edit"
+                               asp-route-id="@trabalho.TrabalhoId"
+                               class="btn trabalho-editar">
+                                Editar
+                            </a>
 
-                            <td>
-                                <a asp-action="Details"
-                                   asp-route-id="@trabalho.TrabalhoId"
-                                   class="btn btn-sm btn-outline-secondary">
-                                    Detalhes
-                                </a>
-
-                                <a asp-action="Edit"
-                                   asp-route-id="@trabalho.TrabalhoId"
-                                   class="btn btn-sm btn-outline-primary">
-                                    Editar
-                                </a>
-
-                                <a asp-action="Delete"
-                                   asp-route-id="@trabalho.TrabalhoId"
-                                   class="btn btn-sm btn-outline-danger">
-                                    Eliminar
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                            <a asp-action="Delete"
+                               asp-route-id="@trabalho.TrabalhoId"
+                               class="btn trabalho-eliminar">
+                                Eliminar
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            }
         </div>
     }
 </div>
