@@ -38,3 +38,11 @@ public enum ApplicationStatus
     Rejected,
     Cancelled
 }
+
+public enum ApplicationStatus
+{
+    Pending,
+    Approved,
+    Rejected,
+    Cancelled
+}
