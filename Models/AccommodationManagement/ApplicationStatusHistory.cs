@@ -27,9 +27,8 @@ public class ApplicationStatusHistory
     [StringLength(250, ErrorMessage = "The {0} cannot be longer than {1} characters.")]
     [Display(Name = "Notes")]
     public string? Notes { get; set; }
-
-
 }
+
 
 public enum ApplicationStatus
 {
