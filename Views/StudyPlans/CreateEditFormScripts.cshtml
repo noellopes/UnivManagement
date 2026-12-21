@@ -1,0 +1,429 @@
+﻿@model UnivManagement.Models.AcademicManagement.StudyPlanFormModel
+
+<script>
+    (function () {
+        const form = document.getElementById('studyPlanForm');
+        if (!form) return;
+
+        // Element refs
+        const yearContainer = document.getElementById('yearContainer');
+        const addYearBtn = document.getElementById('addYearBtn');
+        const noYearsMessage = document.getElementById('noYearsMessage');
+        const yearTemplate = document.getElementById('yearCardTemplate');
+        const semesterTemplate = document.getElementById('semesterCardTemplate');
+        const ucTemplate = document.getElementById('ucRowTemplate');
+
+        // Bail if partial rendered without its markup
+        if (!yearContainer || !addYearBtn || !yearTemplate || !semesterTemplate || !ucTemplate) return;
+
+        // Business limits
+        const maxYears = 5;
+        const maxSemester = 10;
+
+        // Year cards
+        function yearCards() {
+            return Array.from(yearContainer.children)
+                .filter(function (child) { return child.matches('[data-year-card]'); });
+        }
+
+        // Semester cards
+        function semesterCards(yearCard) {
+            return Array.from(yearCard.querySelectorAll('[data-semester-card]'));
+        }
+
+        // UC rows in year
+        function ucRows(yearCard) {
+            return Array.from(yearCard.querySelectorAll('tr[data-uc-row]'));
+        }
+
+        // All UC rows inside this editor form.
+        function allUcRows() {
+            return Array.from(form.querySelectorAll('tr[data-uc-row]'));
+        }
+
+        // Used semesters
+        // Returns the set of semester numbers already present in this year.
+        function usedSemesters(yearCard) {
+            const used = new Set();
+            semesterCards(yearCard).forEach(function (card) {
+                const value = parseInt(card.dataset.semester, 10);
+                if (!isNaN(value)) used.add(value);
+            });
+            return used;
+        }
+
+        // Next free semester
+        // Picks the smallest unused 1..maxSemester, or null when the year is full.
+        function nextSemester(yearCard) {
+            const used = usedSemesters(yearCard);
+            for (let s = 1; s <= maxSemester; s++) {
+                if (!used.has(s)) return s;
+            }
+            return null;
+        }
+
+        // Fill dropdown
+        // Rebuilds the semester <select> options with `selected` pre-picked.
+        function fillSemesterSelect(select, selected) {
+            select.innerHTML = '';
+            for (let s = 1; s <= maxSemester; s++) {
+                const option = document.createElement('option');
+                option.value = String(s);
+                option.textContent = s + '.º Semestre';
+                option.selected = s === selected;
+                select.appendChild(option);
+            }
+        }
+
+        // Sync semester options
+        // Disables semester values already used by another card in the same year,
+        // so two cards can never claim the same semester.
+        function syncSemesterOptions(yearCard) {
+            const used = usedSemesters(yearCard);
+
+            semesterCards(yearCard).forEach(function (card) {
+                const own = parseInt(card.dataset.semester, 10);
+                const select = card.querySelector('[data-semester-select]');
+                if (!select) return;
+
+                Array.from(select.options).forEach(function (option) {
+                    const value = parseInt(option.value, 10);
+                    option.disabled = value !== own && used.has(value);
+                });
+            });
+        }
+
+        // Sync UC options
+        // Disables UCs already chosen in another row — one UC, one slot.
+        // Two passes: collect every selected value, then disable those in
+        // other rows (but never the row's own current pick).
+        function syncUcOptions() {
+            const rows = allUcRows();
+            const selected = new Set();
+
+            rows.forEach(function (row) {
+                const select = row.querySelector('[data-uc-select]');
+                if (select && select.value !== '0') selected.add(select.value);
+            });
+
+            rows.forEach(function (row) {
+                const select = row.querySelector('[data-uc-select]');
+                if (!select) return;
+
+                const own = select.value;
+                Array.from(select.options).forEach(function (option) {
+                    if (option.value === '0') return;
+                    option.disabled = option.value !== own && selected.has(option.value);
+                });
+            });
+        }
+
+        // Refresh totals
+        // Recomputes each year's UC-ECTS sum, plan totals, and the
+        // year mismatch banner (sum of UCs vs planned year ECTS).
+        function updateTotals() {
+            let planEcts = 0;
+            const years = yearCards();
+
+            years.forEach(function (yearCard) {
+                const ectsInput = yearCard.querySelector('[data-year-ects]');
+                const planned = ectsInput ? (parseInt(ectsInput.value, 10) || 0) : 0;
+                planEcts += planned;
+
+                let ucSum = 0;
+                ucRows(yearCard).forEach(function (row) {
+                    const select = row.querySelector('[data-uc-select]');
+                    if (!select || select.value === '0') return;   // empty rows don't count
+
+                    const input = row.querySelector('[data-uc-ects]');
+                    ucSum += input ? (parseInt(input.value, 10) || 0) : 0;
+                });
+
+                const sumLabel = yearCard.querySelector('[data-year-uc-sum]');
+                if (sumLabel) sumLabel.textContent = ucSum;
+
+                const mismatch = yearCard.querySelector('[data-year-mismatch]');
+                if (mismatch) {
+                    // Warning is purely informational; does not block submit.
+                    mismatch.classList.toggle('d-none', ucSum === planned);
+
+                    const mismatchSum = yearCard.querySelector('[data-mismatch-sum]');
+                    const mismatchPlanned = yearCard.querySelector('[data-mismatch-planned]');
+                    if (mismatchSum) mismatchSum.textContent = ucSum;
+                    if (mismatchPlanned) mismatchPlanned.textContent = planned;
+                }
+            });
+
+            const yearsLabel = form.querySelector('[data-plan-years]');
+            const ectsLabel = form.querySelector('[data-plan-ects]');
+            if (yearsLabel) yearsLabel.textContent = years.length;
+            if (ectsLabel) ectsLabel.textContent = planEcts;
+        }
+
+        // Toggle buttons
+        // Disables "Add Year" at 5 and "Add Semester" once 10 exist.
+        function updateYearButtons() {
+            const years = yearCards();
+            addYearBtn.disabled = years.length >= maxYears;
+
+            years.forEach(function (yearCard) {
+                const addSemester = yearCard.querySelector('[data-add-semester]');
+                if (addSemester) {
+                    addSemester.disabled = usedSemesters(yearCard).size >= maxSemester;
+                }
+            });
+        }
+
+        // Reindex everything
+        // The single source of truth for form binding:
+        //   - rewrites Years[i].* names from visual order
+        //   - rewrites Ucs[i].* names from visual order (year -> semester -> row)
+        //   - writes Ucs[i].Year / Ucs[i].Semester from DOM position
+        //   - refreshes labels, toggles, and totals
+        // Must be called after every add/remove/move.
+        function reindex() {
+            let ucIndex = 0;
+            const placedRows = new Set();
+
+            // Walk year cards top-down; their visual order = model order.
+            yearCards().forEach(function (yearCard, y) {
+                const title = yearCard.querySelector('[data-year-title]');
+                if (title) title.textContent = (y + 1) + '.º Ano';
+
+                // Rebind year fields to Years[y].*
+                const id = yearCard.querySelector('[data-year-id]');
+                if (id) id.name = 'Years[' + y + '].StudyPlanYearId';
+
+                const ects = yearCard.querySelector('[data-year-ects]');
+                if (ects) ects.name = 'Years[' + y + '].ECTSTotalYear';
+
+                const min = yearCard.querySelector('[data-year-min]');
+                if (min) min.name = 'Years[' + y + '].MinECTS';
+
+                // Show "no semesters" placeholder only when empty.
+                const emptyYear = yearCard.querySelector('[data-empty-year]');
+                if (emptyYear) {
+                    emptyYear.classList.toggle('d-none', semesterCards(yearCard).length > 0);
+                }
+
+                syncSemesterOptions(yearCard);
+
+                // Walk semester cards inside this year.
+                semesterCards(yearCard).forEach(function (semesterCard) {
+                    const semester = parseInt(semesterCard.dataset.semester, 10) || 1;
+
+                    // Walk UC rows inside this semester.
+                    semesterCard.querySelectorAll('tr[data-uc-row]').forEach(function (row) {
+                        placedRows.add(row);   // mark so the second pass skips it
+
+                        const yearInput = row.querySelector('[data-uc-year]');
+                        const semesterInput = row.querySelector('[data-uc-semester]');
+                        const select = row.querySelector('[data-uc-select]');
+                        const valueEcts = row.querySelector('[data-uc-ects]');
+
+                        // Hidden Year/Semester are set from DOM position, not user input.
+                        if (yearInput) {
+                            yearInput.name = 'Ucs[' + ucIndex + '].Year';
+                            yearInput.value = String(y + 1);
+                        }
+
+                        if (semesterInput) {
+                            semesterInput.name = 'Ucs[' + ucIndex + '].Semester';
+                            semesterInput.value = String(semester);
+                        }
+
+                        if (select) select.name = 'Ucs[' + ucIndex + '].UcId';
+                        if (valueEcts) valueEcts.name = 'Ucs[' + ucIndex + '].ValueECTS';
+
+                        ucIndex++;
+                    });
+                });
+            });
+
+            // Second pass: rows outside the normal tree (the "outside plan"
+            // table). They still need valid model indices so the binder
+            // doesn't drop them; the server will validate/reject them.
+            allUcRows().forEach(function (row) {
+                if (placedRows.has(row)) return;
+
+                const yearInput = row.querySelector('[data-uc-year]');
+                const semesterInput = row.querySelector('[data-uc-semester]');
+                const select = row.querySelector('[data-uc-select]');
+                const valueEcts = row.querySelector('[data-uc-ects]');
+
+                if (yearInput) yearInput.name = 'Ucs[' + ucIndex + '].Year';
+                if (semesterInput) semesterInput.name = 'Ucs[' + ucIndex + '].Semester';
+                if (select) select.name = 'Ucs[' + ucIndex + '].UcId';
+                if (valueEcts) valueEcts.name = 'Ucs[' + ucIndex + '].ValueECTS';
+
+                ucIndex++;
+            });
+
+            if (noYearsMessage) {
+                noYearsMessage.classList.toggle('d-none', yearCards().length > 0);
+            }
+
+            updateYearButtons();
+            syncUcOptions();
+            updateTotals();
+        }
+
+        // Add year
+        function addYear() {
+            if (yearCards().length >= maxYears) return;
+
+            const fragment = yearTemplate.content.cloneNode(true);
+            yearContainer.appendChild(fragment);
+            reindex();
+        }
+
+        // Remove year
+        // Confirms first because removing the year detaches every UC inside
+        // it on the server — that's a bigger consequence than it looks.
+        function removeYear(yearCard) {
+            if (ucRows(yearCard).length > 0) {
+                const confirmed = window.confirm(
+                    'Este ano contém unidades curriculares. Ao removê-lo, essas UCs serão '
+                    + 'desassociadas do plano ao guardar. Continuar?');
+                if (!confirmed) return;
+            }
+
+            yearCard.remove();
+            reindex();
+        }
+
+        // Add semester
+        // Auto-picks the next free semester number so the user can just click.
+        function addSemester(yearCard) {
+            const semester = nextSemester(yearCard);
+            if (semester === null) return;
+
+            const fragment = semesterTemplate.content.cloneNode(true);
+            const card = fragment.querySelector('[data-semester-card]');
+            card.dataset.semester = String(semester);
+
+            const select = card.querySelector('[data-semester-select]');
+            if (select) fillSemesterSelect(select, semester);
+
+            yearCard.querySelector('[data-semester-container]').appendChild(fragment);
+            reindex();
+        }
+
+        // Remove semester
+        // Same warning pattern as removeYear: UCs inside get detached server-side.
+        function removeSemester(semesterCard) {
+            if (semesterCard.querySelectorAll('tr[data-uc-row]').length > 0) {
+                const confirmed = window.confirm(
+                    'Este semestre contém unidades curriculares. Ao removê-lo, essas UCs serão '
+                    + 'desassociadas do plano ao guardar. Continuar?');
+                if (!confirmed) return;
+            }
+
+            semesterCard.remove();
+            reindex();
+        }
+
+        // Add UC
+        // Appends an empty row from the template and focuses its dropdown.
+        function addUc(semesterCard) {
+            const body = semesterCard.querySelector('[data-uc-body]');
+            if (!body) return;
+
+            const fragment = ucTemplate.content.cloneNode(true);
+            body.appendChild(fragment);
+            reindex();
+
+            const row = body.lastElementChild;
+            const select = row ? row.querySelector('[data-uc-select]') : null;
+            if (select) select.focus();
+        }
+
+        // Remove UC
+        function removeUc(row) {
+            row.remove();
+            reindex();
+        }
+
+        // Add year handler
+        addYearBtn.addEventListener('click', addYear);
+
+        // Delegated clicks
+        // One listener on the form handles every add/remove button.
+        // Using closest() means the inner icon click is captured too.
+        form.addEventListener('click', function (event) {
+            const addSemesterBtn = event.target.closest('[data-add-semester]');
+            if (addSemesterBtn) {
+                addSemester(addSemesterBtn.closest('[data-year-card]'));
+                return;
+            }
+
+            const removeYearBtn = event.target.closest('[data-remove-year]');
+            if (removeYearBtn) {
+                removeYear(removeYearBtn.closest('[data-year-card]'));
+                return;
+            }
+
+            const removeSemesterBtn = event.target.closest('[data-remove-semester]');
+            if (removeSemesterBtn) {
+                removeSemester(removeSemesterBtn.closest('[data-semester-card]'));
+                return;
+            }
+
+            const addUcBtn = event.target.closest('[data-add-uc]');
+            if (addUcBtn) {
+                addUc(addUcBtn.closest('[data-semester-card]'));
+                return;
+            }
+
+            const removeUcBtn = event.target.closest('[data-remove-uc]');
+            if (removeUcBtn) {
+                removeUc(removeUcBtn.closest('tr[data-uc-row]'));
+            }
+        });
+
+        // Delegated changes
+        form.addEventListener('change', function (event) {
+            // Semester dropdown changed: write to dataset, then reindex
+            // so the hidden Ucs[i].Semester values follow the new position.
+            if (event.target.matches('[data-semester-select]')) {
+                const card = event.target.closest('[data-semester-card]');
+                const value = parseInt(event.target.value, 10);
+
+                if (card && !isNaN(value)) {
+                    card.dataset.semester = String(value);
+                    reindex();
+                }
+                return;
+            }
+
+            // UC picked: re-disable duplicates and refresh sums.
+            if (event.target.matches('[data-uc-select]')) {
+                syncUcOptions();
+                updateTotals();
+            }
+        });
+
+        // Delegated inputs
+        // Any ECTS field changed: refresh sums and mismatch banners.
+        form.addEventListener('input', function (event) {
+            if (event.target.matches('[data-year-ects], [data-year-min], [data-uc-ects]')) {
+                updateTotals();
+            }
+        });
+
+        // Submit cleanup
+        // Empty UC rows (placeholder, UcId = 0) are stripped right before
+        // posting so the server receives a contiguous Ucs[] list with no
+        // "please select" holes that would fail model binding validation.
+        form.addEventListener('submit', function () {
+            allUcRows().forEach(function (row) {
+                const select = row.querySelector('[data-uc-select]');
+                if (!select || select.value === '0') row.remove();
+            });
+            reindex();
+        });
+
+        // Initial pass
+        reindex();
+    })();
+</script>
