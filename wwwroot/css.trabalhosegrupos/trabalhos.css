@@ -309,6 +309,7 @@
     border: 1px solid var(--trabalhos-borda);
     border-radius: 5px;
     color: var(--trabalhos-azul);
+
     background-color: #fff;
 }
 
@@ -348,5 +349,308 @@
     .trabalhos-page .trabalho-formulario-acoes .btn {
         flex: 1 1 auto;
         text-align: center;
+    }
+}
+/* Detalhes do trabalho */
+
+.trabalhos-page .trabalho-detalhe {
+    border-top: 5px solid var(--trabalhos-laranja);
+}
+
+.trabalhos-page .trabalho-dados {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+    padding: 22px;
+    border-radius: 8px;
+    background: var(--trabalhos-fundo);
+}
+
+    .trabalhos-page .trabalho-dados dt {
+        margin-bottom: 8px;
+        color: var(--trabalhos-texto);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .trabalhos-page .trabalho-dados dd {
+        margin: 0;
+        color: var(--trabalhos-azul);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+.trabalhos-page .trabalho-enunciado {
+    padding-top: 8px;
+}
+
+    .trabalhos-page .trabalho-enunciado h3,
+    .trabalhos-page .trabalho-grupos-painel h3 {
+        margin: 0 0 20px;
+        color: var(--trabalhos-azul);
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .trabalhos-page .trabalho-enunciado p {
+        margin: 0;
+        color: var(--trabalhos-texto);
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+/* Grupos do trabalho */
+
+.trabalhos-page .trabalho-grupos {
+    margin-top: 34px;
+    scroll-margin-top: 24px;
+}
+
+.trabalhos-page .trabalho-grupos-cabecalho {
+    margin-bottom: 22px;
+}
+
+    .trabalhos-page .trabalho-grupos-cabecalho h2 {
+        margin: 0 0 8px;
+        color: var(--trabalhos-azul);
+        font-size: 1.7rem;
+        font-weight: 700;
+    }
+
+    .trabalhos-page .trabalho-grupos-cabecalho p {
+        margin: 0;
+        color: var(--trabalhos-texto);
+    }
+
+.trabalhos-page .trabalho-grupos-painel {
+    height: 100%;
+    padding: 28px;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.trabalhos-page .trabalho-grupos-lista {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trabalhos-page .trabalho-grupo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+    border-left: 4px solid var(--trabalhos-azul);
+    border-radius: 6px;
+    background: var(--trabalhos-fundo);
+}
+
+.trabalhos-page .trabalho-grupo-nome {
+    flex: 1 1 140px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.trabalhos-page .trabalho-grupo-item .trabalho-detalhes {
+    background: #fff;
+    border-color: var(--trabalhos-borda);
+}
+
+    .trabalhos-page .trabalho-grupo-item .trabalho-detalhes:hover {
+        background: #e1e9f0;
+    }
+
+.trabalhos-page .trabalho-grupos-vazio {
+    padding: 24px;
+    border: 1px dashed var(--trabalhos-borda);
+    border-radius: 8px;
+    background: var(--trabalhos-fundo);
+    color: var(--trabalhos-texto);
+}
+
+    .trabalhos-page .trabalho-grupos-vazio p {
+        margin: 0;
+    }
+
+        .trabalhos-page .trabalho-grupos-vazio p + p {
+            margin-top: 10px;
+        }
+
+.trabalhos-page .trabalho-grupo-ajuda {
+    margin: 12px 0 0;
+    color: var(--trabalhos-texto);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 767px) {
+    .trabalhos-page .trabalho-dados {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .trabalhos-page .trabalho-grupos-painel {
+        padding: 20px;
+    }
+
+    .trabalhos-page .trabalho-grupo-item {
+        padding: 16px;
+    }
+}
+/* Gestão de membros */
+
+.trabalhos-page .trabalhos-cabecalho > div {
+    min-width: 0;
+}
+
+.trabalhos-page .trabalhos-cabecalho h1,
+.trabalhos-page .trabalhos-cabecalho p {
+    overflow-wrap: anywhere;
+}
+
+.trabalhos-page .grupo-aviso {
+    margin-bottom: 26px;
+    padding: 22px 26px;
+    border-left: 5px solid #19728c;
+    border-radius: 8px;
+    background: #e4f2f8;
+}
+
+    .trabalhos-page .grupo-aviso h2 {
+        margin: 0 0 8px;
+        color: var(--trabalhos-azul);
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .trabalhos-page .grupo-aviso p {
+        margin: 0;
+        color: var(--trabalhos-texto);
+        line-height: 1.6;
+    }
+
+.trabalhos-page .grupo-painel-titulo {
+    margin: 0 0 22px;
+    color: var(--trabalhos-azul);
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.trabalhos-page .grupo-paineis {
+    display: grid;
+    gap: 24px;
+}
+
+    .trabalhos-page .grupo-paineis .trabalho-grupos-painel {
+        height: auto;
+    }
+
+.trabalhos-page .grupo-membros-lista {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trabalhos-page .grupo-membro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+    border-left: 4px solid #19728c;
+    border-radius: 6px;
+    background: var(--trabalhos-fundo);
+}
+
+.trabalhos-page .grupo-membro-dados {
+    display: flex;
+    flex: 1 1 180px;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.trabalhos-page .grupo-membro-nome {
+    color: var(--trabalhos-azul);
+    font-size: 1.05rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.trabalhos-page .grupo-membro-numero {
+    color: var(--trabalhos-texto);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.trabalhos-page .grupo-membro form,
+.trabalhos-page .grupo-eliminar form {
+    margin: 0;
+}
+
+.trabalhos-page .grupo-paineis .form-select {
+    min-height: 50px;
+    border-color: var(--trabalhos-borda);
+    border-radius: 5px;
+    color: var(--trabalhos-azul);
+}
+
+    .trabalhos-page .grupo-paineis .form-select:focus {
+        border-color: var(--trabalhos-azul);
+        box-shadow: 0 0 0 3px rgba(25, 63, 80, 0.15);
+    }
+
+.trabalhos-page .grupo-sem-alunos {
+    margin: 0;
+    padding: 18px;
+    border-radius: 6px;
+    background: var(--trabalhos-fundo);
+    color: var(--trabalhos-texto);
+    line-height: 1.6;
+}
+
+.trabalhos-page .grupo-eliminar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 28px;
+    padding: 24px 28px;
+    border: 1px solid #edc9cd;
+    border-radius: 10px;
+    background: #fff6f6;
+}
+
+    .trabalhos-page .grupo-eliminar h2 {
+        margin: 0 0 8px;
+        color: #a42632;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .trabalhos-page .grupo-eliminar p {
+        margin: 0;
+        color: var(--trabalhos-texto);
+    }
+
+@media (max-width: 767px) {
+    .trabalhos-page .grupo-aviso,
+    .trabalhos-page .grupo-eliminar {
+        padding: 20px;
+    }
+
+    .trabalhos-page .grupo-membro {
+        padding: 16px;
     }
 }
