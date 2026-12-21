@@ -14,7 +14,6 @@ namespace UnivManagement.Data
             PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
-            PopulateUCs(db);
             PopulateAcademicDegrees(db);
             PopulateCourseStates(db);
             PopulateCourses(db);
@@ -33,6 +32,10 @@ namespace UnivManagement.Data
             StudyPlanYearSeeder.Seed(db);
             PopulateSchoolCalendars(db);
             PopulateSemesters(db);
+            PopulateCourseCalendars(db);
+            PopulateStudyPlans(db);
+            PopulateStudyPlanYears(db);
+            PopulateUCs(db);
         }
 
         internal static void PopulateCourses(UniversityDbContext db)
@@ -126,133 +129,6 @@ namespace UnivManagement.Data
                 }
             );
 
-            db.SaveChanges();
-        }
-
-        internal static void PopulateUCs(UniversityDbContext db) {
-            if (db.UC.Any()) return;
-            db.UC.AddRange(
-                new UC {
-                    Code = "PROG01",
-                    Name = "Programação I",
-                    Acronym = "PROG1",
-                    Description = "Introdução aos fundamentos da programação imperativa.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "PROG02",
-                    Name = "Programação II",
-                    Acronym = "PROG2",
-                    Description = "Programação orientada a objetos e estruturas de dados.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "MAT01",
-                    Name = "Análise Matemática",
-                    Acronym = "AMAT",
-                    Description = "Cálculo diferencial e integral.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "MAT02",
-                    Name = "Álgebra Linear",
-                    Acronym = "ALIN",
-                    Description = "Matrizes, sistemas lineares e espaços vetoriais.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "BD01",
-                    Name = "Bases de Dados",
-                    Acronym = "BD",
-                    Description = "Modelação relacional, SQL e normalização.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "SO01",
-                    Name = "Sistemas Operativos",
-                    Acronym = "SO",
-                    Description = "Processos, threads, gestão de memória e sistemas de ficheiros.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "RC01",
-                    Name = "Redes de Computadores",
-                    Acronym = "RC",
-                    Description = "Modelo OSI/TCP-IP, routing e switching.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "EST01",
-                    Name = "Estatística",
-                    Acronym = "EST",
-                    Description = "Probabilidade, inferência estatística e amostragem.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "ES01",
-                    Name = "Engenharia de Software",
-                    Acronym = "ES",
-                    Description = "Ciclo de vida, requisitos, arquitetura e testes.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "IA01",
-                    Name = "Inteligência Artificial",
-                    Acronym = "IA",
-                    Description = "Pesquisa, representação do conhecimento e machine learning introdutório.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "SEG01",
-                    Name = "Segurança Informática",
-                    Acronym = "SEG",
-                    Description = "Criptografia, autenticação e segurança de aplicações.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                },
-                new UC {
-                    Code = "PDM01",
-                    Name = "Programação para Dispositivos Móveis",
-                    Acronym = "PDM",
-                    Description = "Desenvolvimento de aplicações móveis.",
-                    ValueECTS = 6,
-                    NumHours = 60,
-                    Semester = 1,
-                    Year = 1
-                }
-            );
             db.SaveChanges();
         }
 
@@ -980,5 +856,110 @@ namespace UnivManagement.Data
             db.Semester.AddRange(semesters);
             db.SaveChanges();
         }
+
+        private static void PopulateCourseCalendars(UniversityDbContext db)
+        {
+            if (db.CourseCalendar.Any()) return;
+
+            var courses = db.Course.ToDictionary(c => c.Code, c => c.CourseId);
+            var cals = db.SchoolCalendar.ToDictionary(sc => sc.Code, sc => sc.SchoolCalendarId);
+
+            db.CourseCalendar.AddRange(
+                new CourseCalendar { CourseId = courses["LEI"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"] },
+                new CourseCalendar { CourseId = courses["LEMat"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"] },
+                new CourseCalendar { CourseId = courses["LEC"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"] },
+                new CourseCalendar { CourseId = courses["LEG"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"] },
+                new CourseCalendar { CourseId = courses["TPSI"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"] },
+                new CourseCalendar { CourseId = courses["REDES"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"] },
+                new CourseCalendar { CourseId = courses["MEI"], SchoolCalendarId = cals["Cad_Mestrado_25_26"] },
+                new CourseCalendar { CourseId = courses["MES"], SchoolCalendarId = cals["Cad_Mestrado_25_26"] },
+                new CourseCalendar { CourseId = courses["LEI"], SchoolCalendarId = cals["Cad_CTeSP_Licen_26_27"] },
+                new CourseCalendar { CourseId = courses["LEMat"], SchoolCalendarId = cals["Cad_CTeSP_Licen_26_27"] },
+                new CourseCalendar { CourseId = courses["LEC"], SchoolCalendarId = cals["Cad_CTeSP_Licen_26_27"] },
+                new CourseCalendar { CourseId = courses["LEG"], SchoolCalendarId = cals["Cad_CTeSP_Licen_26_27"] },
+                new CourseCalendar { CourseId = courses["TPSI"], SchoolCalendarId = cals["Cad_CTeSP_Licen_26_27"] },
+                new CourseCalendar { CourseId = courses["REDES"], SchoolCalendarId = cals["Cad_CTeSP_Licen_26_27"] },
+                new CourseCalendar { CourseId = courses["MEI"], SchoolCalendarId = cals["Cad_Mestrado_26_27"] },
+                new CourseCalendar { CourseId = courses["MES"], SchoolCalendarId = cals["Cad_Mestrado_26_27"] }
+            );
+            db.SaveChanges();
+        }
+
+        private static void PopulateStudyPlans(UniversityDbContext db)
+        {
+            if (db.StudyPlan.Any()) return;
+
+            var courses = db.Course.ToDictionary(c => c.Code, c => c.CourseId);
+
+            db.StudyPlan.AddRange(
+                new StudyPlan { Code = "LEI2025", CourseId = courses["LEI"], CreationDate = new DateOnly(2025, 6, 1), StartVigor = 2025, EndVigor = 2035, NumYears = 3, EctsTotal = 180 },
+                new StudyPlan { Code = "LEMAT2025", CourseId = courses["LEMat"], CreationDate = new DateOnly(2025, 6, 1), StartVigor = 2025, EndVigor = 2035, NumYears = 3, EctsTotal = 180 },
+                new StudyPlan { Code = "LEC2025", CourseId = courses["LEC"], CreationDate = new DateOnly(2025, 6, 1), StartVigor = 2025, EndVigor = 2035, NumYears = 3, EctsTotal = 180 },
+                new StudyPlan { Code = "LEG2025", CourseId = courses["LEG"], CreationDate = new DateOnly(2025, 6, 1), StartVigor = 2025, EndVigor = 2035, NumYears = 3, EctsTotal = 180 },
+                new StudyPlan { Code = "MEI2025", CourseId = courses["MEI"], CreationDate = new DateOnly(2025, 6, 1), StartVigor = 2025, EndVigor = 2035, NumYears = 2, EctsTotal = 120 },
+                new StudyPlan { Code = "TPSI2025", CourseId = courses["TPSI"], CreationDate = new DateOnly(2025, 6, 1), StartVigor = 2025, EndVigor = 2035, NumYears = 2, EctsTotal = 120 },
+                new StudyPlan { Code = "REDES2025", CourseId = courses["REDES"], CreationDate = new DateOnly(2025, 6, 1), StartVigor = 2025, EndVigor = 2035, NumYears = 2, EctsTotal = 120 }
+            );
+            db.SaveChanges();
+        }
+
+        private static void PopulateStudyPlanYears(UniversityDbContext db)
+        {
+            if (db.StudyPlanYear.Any()) return;
+
+            var plans = db.StudyPlan.ToDictionary(p => p.Code, p => p.StudyPlanId);
+
+            db.StudyPlanYear.AddRange(
+                new StudyPlanYear { StudyPlanId = plans["LEI2025"], NumYear = 1, ECTSTotalYear = 60, MinECTS = 0 },
+                new StudyPlanYear { StudyPlanId = plans["LEI2025"], NumYear = 2, ECTSTotalYear = 60, MinECTS = 36 },
+                new StudyPlanYear { StudyPlanId = plans["LEI2025"], NumYear = 3, ECTSTotalYear = 60, MinECTS = 96 },
+                new StudyPlanYear { StudyPlanId = plans["LEMAT2025"], NumYear = 1, ECTSTotalYear = 60, MinECTS = 0 },
+                new StudyPlanYear { StudyPlanId = plans["LEMAT2025"], NumYear = 2, ECTSTotalYear = 60, MinECTS = 36 },
+                new StudyPlanYear { StudyPlanId = plans["LEMAT2025"], NumYear = 3, ECTSTotalYear = 60, MinECTS = 96 },
+                new StudyPlanYear { StudyPlanId = plans["LEC2025"], NumYear = 1, ECTSTotalYear = 60, MinECTS = 0 },
+                new StudyPlanYear { StudyPlanId = plans["LEC2025"], NumYear = 2, ECTSTotalYear = 60, MinECTS = 36 },
+                new StudyPlanYear { StudyPlanId = plans["LEC2025"], NumYear = 3, ECTSTotalYear = 60, MinECTS = 96 },
+                new StudyPlanYear { StudyPlanId = plans["LEG2025"], NumYear = 1, ECTSTotalYear = 60, MinECTS = 0 },
+                new StudyPlanYear { StudyPlanId = plans["LEG2025"], NumYear = 2, ECTSTotalYear = 60, MinECTS = 36 },
+                new StudyPlanYear { StudyPlanId = plans["LEG2025"], NumYear = 3, ECTSTotalYear = 60, MinECTS = 96 },
+                new StudyPlanYear { StudyPlanId = plans["MEI2025"], NumYear = 1, ECTSTotalYear = 60, MinECTS = 0 },
+                new StudyPlanYear { StudyPlanId = plans["MEI2025"], NumYear = 2, ECTSTotalYear = 60, MinECTS = 30 },
+                new StudyPlanYear { StudyPlanId = plans["TPSI2025"], NumYear = 1, ECTSTotalYear = 60, MinECTS = 0 },
+                new StudyPlanYear { StudyPlanId = plans["TPSI2025"], NumYear = 2, ECTSTotalYear = 60, MinECTS = 30 },
+                new StudyPlanYear { StudyPlanId = plans["REDES2025"], NumYear = 1, ECTSTotalYear = 60, MinECTS = 0 },
+                new StudyPlanYear { StudyPlanId = plans["REDES2025"], NumYear = 2, ECTSTotalYear = 60, MinECTS = 30 }
+            );
+            db.SaveChanges();
+        }
+
+        internal static void PopulateUCs(UniversityDbContext db)
+        {
+            if (db.UC.Any()) return;
+
+            var lei = db.StudyPlan.FirstOrDefault(p => p.Code == "LEI2025")?.StudyPlanId;
+
+            db.UC.AddRange(
+                new UC { Code = "PROG01", Name = "Programação I", Acronym = "PROG1", Description = "Introdução à programação imperativa.", ValueECTS = 6, NumHours = 60, Year = 1, Semester = 1, StudyPlanId = lei },
+                new UC { Code = "MAT01", Name = "Análise Matemática", Acronym = "AMAT", Description = "Cálculo diferencial e integral.", ValueECTS = 6, NumHours = 60, Year = 1, Semester = 1, StudyPlanId = lei },
+                new UC { Code = "MAT02", Name = "Álgebra Linear", Acronym = "ALIN", Description = "Matrizes, sistemas lineares e espaços vetoriais.", ValueECTS = 6, NumHours = 60, Year = 1, Semester = 1, StudyPlanId = lei },
+                new UC { Code = "PROG02", Name = "Programação II", Acronym = "PROG2", Description = "Programação orientada a objetos e estruturas de dados.", ValueECTS = 6, NumHours = 60, Year = 1, Semester = 2, StudyPlanId = lei },
+                new UC { Code = "EST01", Name = "Estatística", Acronym = "EST", Description = "Probabilidade, inferência estatística e amostragem.", ValueECTS = 6, NumHours = 60, Year = 1, Semester = 2, StudyPlanId = lei },
+                new UC { Code = "BD01", Name = "Bases de Dados", Acronym = "BD", Description = "Modelação relacional, SQL e normalização.", ValueECTS = 6, NumHours = 60, Year = 2, Semester = 1, StudyPlanId = lei },
+                new UC { Code = "SO01", Name = "Sistemas Operativos", Acronym = "SO", Description = "Processos, threads, memória e sistemas de ficheiros.", ValueECTS = 6, NumHours = 60, Year = 2, Semester = 1, StudyPlanId = lei },
+                new UC { Code = "RC01", Name = "Redes de Computadores", Acronym = "RC", Description = "Modelo OSI/TCP-IP, routing e switching.", ValueECTS = 6, NumHours = 60, Year = 2, Semester = 2, StudyPlanId = lei },
+                new UC { Code = "ES01", Name = "Engenharia de Software", Acronym = "ES", Description = "Ciclo de vida, requisitos, arquitetura e testes.", ValueECTS = 6, NumHours = 60, Year = 2, Semester = 2, StudyPlanId = lei },
+                new UC { Code = "IA01", Name = "Inteligência Artificial", Acronym = "IA", Description = "Pesquisa, representação do conhecimento e ML.", ValueECTS = 6, NumHours = 60, Year = 3, Semester = 1, StudyPlanId = lei },
+                new UC { Code = "SEG01", Name = "Segurança Informática", Acronym = "SEG", Description = "Criptografia, autenticação e segurança de aplicações.", ValueECTS = 6, NumHours = 60, Year = 3, Semester = 1, StudyPlanId = lei },
+                new UC { Code = "PDM01", Name = "Programação para Dispositivos Móveis", Acronym = "PDM", Description = "Desenvolvimento de aplicações móveis.", ValueECTS = 6, NumHours = 60, Year = 3, Semester = 2, StudyPlanId = lei },
+                // UCs sem plano (StudyPlanId = null) para aparecerem logo na dropdown do StudyPlans/Create e Edit
+                new UC { Code = "IHC01", Name = "Interação Humano-Computador", Acronym = "IHC", Description = "Usabilidade e desenho de interfaces.", ValueECTS = 6, NumHours = 60, Year = 1, Semester = 1, StudyPlanId = null },
+                new UC { Code = "SD01", Name = "Sistemas Distribuídos", Acronym = "SD", Description = "Concorrência, RPC e arquiteturas distribuídas.", ValueECTS = 6, NumHours = 60, Year = 1, Semester = 1, StudyPlanId = null },
+                new UC { Code = "WEB01", Name = "Desenvolvimento Web", Acronym = "WEB", Description = "Aplicações web modernas e APIs REST.", ValueECTS = 6, NumHours = 60, Year = 1, Semester = 1, StudyPlanId = null }
+            );
+            db.SaveChanges();
+        }
+
+
+
     }
 }
