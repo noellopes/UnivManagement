@@ -11,6 +11,11 @@ namespace UnivManagement.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            // AcademicYear: impedir anos letivos duplicados (StartYear + EndYear)
+            modelBuilder.Entity<AcademicYear>()
+                .HasIndex(ay => new { ay.StartYear, ay.EndYear })
+                .IsUnique();
+
             // Biblioteca: impedir associações duplicadas entre obras e autores
             modelBuilder.Entity<ObraAutor>()
                 .HasIndex(la => new { la.ObraId, la.AutorId })
@@ -175,6 +180,18 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            // SchoolCalendar: o código do calendário é único
+            modelBuilder.Entity<SchoolCalendar>()
+                .HasIndex(sc => sc.Code)
+                .IsUnique();
+
+            // SchoolCalendar: impedir apagar um Ano Letivo que já tenha calendários associados
+            modelBuilder.Entity<SchoolCalendar>()
+                .HasOne(sc => sc.AcademicYear)
+                .WithMany()
+                .HasForeignKey(sc => sc.AcademicYearId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
