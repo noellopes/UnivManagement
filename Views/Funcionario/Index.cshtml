@@ -33,6 +33,35 @@
         </a>
     </div>
 
+    <!-- Sessão de pesquisa -->
+    <div class="card shadow-sm mb-4">
+     
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="searchNome" class="form-label fw-semibold">Nome</label>
+                        <input type="text" id="searchNome" name="searchNome"
+                               value="@ViewBag.SearchNome" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="searchServicoId" class="form-label fw-semibold">Serviço</label>
+                        <select id="searchServicoId" name="searchServicoId"
+                                class="form-select" asp-items="ViewBag.Servicos">
+                            <option value="">Todos os serviços</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
+                        <button type="submit" class="btn btn-primary">Pesquisar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Corpo com Tabela Responsiva -->
     <div class="card-body p-0">
         <div class="table-responsive">

@@ -15,14 +15,28 @@ public class FuncionarioController : Controller
     }
 
     // GET: FUNCIONARIOS
-    public async Task<IActionResult> Index(int page = 1,string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1,string? successMessage = null, string? searchNome = "", int? searchServicoId = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        var funcionarios = _context.Funcionario.Include(f => f.Servico);
+        var funcionarios = _context.Funcionario.Include(f => f.Servico).AsQueryable();
+
+        if (!string.IsNullOrEmpty(searchNome))
+        {
+            funcionarios = funcionarios.Where(f => f.Nome.Contains(searchNome));
+        }
+
+        if (searchServicoId != null)
+        {
+            funcionarios = funcionarios.Where(f => f.ServicoFuncionarioId == searchServicoId);
+        }
+
+        ViewBag.Servicos = new SelectList(_context.ServicoFuncionario,
+            "ServicoFuncionarioId", "Nome", searchServicoId);
+        ViewBag.SearchNome = searchNome;
 
         var queryOptions = await QueryOptions<Funcionario>.CreateAsync(funcionarios, page);
         return View(queryOptions);
