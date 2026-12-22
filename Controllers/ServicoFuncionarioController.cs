@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 using UnivManagement.Data;
 
 public class ServicoFuncionarioController : Controller
@@ -14,14 +15,25 @@ public class ServicoFuncionarioController : Controller
     }
 
     // GET: SERVICOFUNCIONARIOS  
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null, string? nomePesquisa = "")
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        return View(await _context.ServicoFuncionario.ToListAsync());
+        var servicofuncionarios = _context.ServicoFuncionario.AsQueryable();
+
+        if (!string.IsNullOrEmpty(nomePesquisa))
+        {
+            servicofuncionarios = servicofuncionarios.Where(s => s.Nome.Contains(nomePesquisa));
+        }
+
+        ViewBag.nomePesquisa = nomePesquisa;
+
+        var queryOptions = await QueryOptions<ServicoFuncionario>.CreateAsync(servicofuncionarios, page);
+
+        return View(queryOptions);
     }
 
     // GET: SERVICOFUNCIONARIOS/Details/5
@@ -165,8 +177,26 @@ public class ServicoFuncionarioController : Controller
         var servicofuncionario = await _context.ServicoFuncionario.FindAsync(servicofuncionarioid);
         if (servicofuncionario != null)
         {
-            _context.ServicoFuncionario.Remove(servicofuncionario);
-            await _context.SaveChangesAsync();
+
+            try
+            {
+                _context.ServicoFuncionario.Remove(servicofuncionario);
+                await _context.SaveChangesAsync();
+            }
+            catch 
+            {
+
+                if (_context.Funcionario.Where(f => f.ServicoFuncionarioId == servicofuncionario.ServicoFuncionarioId).Any())
+                {
+                    ModelState.AddModelError("", "Este Servço esta associado a um funcionário. se deseja eliminar o serviço, por favor remova primeiro os funcionários associados.");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "O serviço não pode ser eliminado. Por favor tente mais tarde. Se o problema persistir, contacte o administrador.");
+                }
+                return View(servicofuncionario);
+            }
+           
         }
 
         return RedirectToAction(nameof(Index), new { successMessage = "Serviço de funcionário eliminado com sucesso." });
