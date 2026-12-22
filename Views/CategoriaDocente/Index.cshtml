@@ -16,10 +16,7 @@
     </div>
 }
 
-<!-- Incluir Bootstrap Icons caso ainda não esteja no _Layout.cshtml -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-<div class="container py-4">
     <!-- Cabeçalho -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -31,6 +28,19 @@
         <a asp-action="Create" class="btn btn-primary rounded-pill px-4 shadow-sm">
             <i class="bi bi-plus-circle me-1"></i> Criar Nova Categoria
         </a>
+    </div>
+
+<!-- Pesquisa Categoria docente -->
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+    
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="d-flex gap-2">
+                <input type="text" name="searchNome" value="@ViewBag.SearchNome"
+                       class="form-control" placeholder="Nome da categoria" />
+                <button type="submit" class="btn btn-primary">Pesquisar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
+            </form>
+        </div>
     </div>
 
     <!-- Cartão Contentor da Tabela -->
@@ -113,4 +123,3 @@
             </div>
         </div>
     </div>
-</div>

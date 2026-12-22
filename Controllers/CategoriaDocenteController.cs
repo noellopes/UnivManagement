@@ -15,14 +15,22 @@ public class CategoriaDocenteController : Controller
     }
 
     // GET: CATEGORIADOCENTES
-    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)    
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null, string? searchNome = "")    
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        var categoriasDocente = _context.CategoriaDocente;
+        var categoriasDocente = _context.CategoriaDocente.AsQueryable();
+
+        if (!string.IsNullOrEmpty(searchNome))
+        {
+            categoriasDocente = categoriasDocente.Where(c => c.Nome.Contains(searchNome));
+        }
+
+        ViewBag.SearchNome = searchNome;
+
         var queryOptions = await QueryOptions<CategoriaDocente>.CreateAsync(categoriasDocente, page);
 
         return View(queryOptions);
