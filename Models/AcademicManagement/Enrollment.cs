@@ -56,6 +56,12 @@ namespace UnivManagement.Models.AcademicManagement
         Cancelada = 4,
 
         [Display(Name = "Desistente")]
-        Desistente = 5
+        Desistente = 5,
+
+        [Display(Name = "Aguarda Renovação")]
+        AguardaRenovação = 6,
+
+        [Display(Name = "Pendente")]
+        Pendente = 7
     }
 }
