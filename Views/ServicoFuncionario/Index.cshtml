@@ -31,6 +31,19 @@
         </a>
     </div>
 
+<!-- Pesquisar serviços -->
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+       
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="d-flex gap-2">
+                <input type="text" name="nomePesquisa" value="@ViewBag.nomePesquisa"
+                       class="form-control" placeholder="Nome do serviço" />
+                <button type="submit" class="btn btn-primary">Pesquisar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
+            </form>
+        </div>
+    </div>
+
     <!-- Cartão Contentor da Tabela -->
     <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
         <div class="card-body p-0">

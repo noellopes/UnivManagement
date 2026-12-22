@@ -15,14 +15,22 @@ public class ServicoFuncionarioController : Controller
     }
 
     // GET: SERVICOFUNCIONARIOS  
-    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null, string? nomePesquisa = "")
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        var servicofuncionarios = _context.ServicoFuncionario;
+        var servicofuncionarios = _context.ServicoFuncionario.AsQueryable();
+
+        if (!string.IsNullOrEmpty(nomePesquisa))
+        {
+            servicofuncionarios = servicofuncionarios.Where(s => s.Nome.Contains(nomePesquisa));
+        }
+
+        ViewBag.nomePesquisa = nomePesquisa;
+
         var queryOptions = await QueryOptions<ServicoFuncionario>.CreateAsync(servicofuncionarios, page);
 
         return View(queryOptions);
