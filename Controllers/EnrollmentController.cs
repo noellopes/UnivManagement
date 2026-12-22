@@ -126,7 +126,8 @@ public class EnrollmentController : Controller
     }
 
     // GET: ENROLLMENTS/Create
-    public async Task<IActionResult> Create(int? academicDegreeId, int? courseId, int? studentId)
+    public async Task<IActionResult> Create(int? academicDegreeId, int? courseId, int? studentId,
+        string? studentSearch = null)
     {
 
         var model = new Enrollment
@@ -146,7 +147,7 @@ public class EnrollmentController : Controller
                 .FirstOrDefaultAsync();
         }
 
-        await PopulateDropdownsAsync(studentId, model.StudyPlanId, academicDegreeId, courseId);
+        await PopulateDropdownsAsync(studentId, model.StudyPlanId, academicDegreeId, courseId, studentSearch);
         return View(model);
     }
 
@@ -187,7 +188,8 @@ public class EnrollmentController : Controller
     }
 
     // GET: ENROLLMENTS/Edit/5
-    public async Task<IActionResult> Edit(int? id, int? academicDegreeId, int? courseId)
+    public async Task<IActionResult> Edit(int? id, int? academicDegreeId, int? courseId,
+        string? studentSearch = null)
     {
         if (id == null)
         {
@@ -195,9 +197,9 @@ public class EnrollmentController : Controller
         }
 
         var enrollment = await _context.Enrollment
-        .Include(e => e.StudyPlan)
+            .Include(e => e.StudyPlan)
             .ThenInclude(sp => sp!.Course)
-        .FirstOrDefaultAsync(e => e.EnrollmentId == id);
+            .FirstOrDefaultAsync(e => e.EnrollmentId == id);
 
 
         if (enrollment == null)
@@ -220,7 +222,7 @@ public class EnrollmentController : Controller
         }
 
 
-        await PopulateDropdownsAsync(enrollment.StudentId, enrollment.StudyPlanId, selectedDegreeId, selectedCourseId);
+        await PopulateDropdownsAsync(enrollment.StudentId, enrollment.StudyPlanId, selectedDegreeId, selectedCourseId, studentSearch);
         return View(enrollment);
     
 }
@@ -344,7 +346,8 @@ public class EnrollmentController : Controller
         int? selectedStudentId = null,
         int? selectedStudyPlanId = null,
         int? selectedAcademicDegreeId = null,
-        int? selectedCourseId = null)
+        int? selectedCourseId = null,
+        string? studentSearch = null)
     {
         // Se vier de um POST com erro de validação, tenta descobrir o curso e o grau a partir do StudyPlanId
         if (selectedStudyPlanId.HasValue && selectedStudyPlanId.Value > 0 && (!selectedCourseId.HasValue || !selectedAcademicDegreeId.HasValue))
@@ -363,10 +366,35 @@ public class EnrollmentController : Controller
             selectedAcademicDegreeId ??= spInfo?.AcademicDegreeId;
         }
 
-        var students = await _context.Student
+        var studentsQuery = _context.Student.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(studentSearch))
+        {
+            var term = studentSearch.Trim();
+            studentsQuery = studentsQuery.Where(s =>
+                s.NumStudent.Contains(term) ||
+                s.Name.Contains(term));
+        }
+
+        // Executa a query filtrada e limita a 20 resultados
+        var students = await studentsQuery
             .OrderBy(s => s.Name)
+            .Take(20)
             .Select(s => new { s.StudentId, Display = $"{s.NumStudent} - {s.Name}" })
             .ToListAsync();
+
+        // Garante que, no Edit (ou pós-erro), o estudante já selecionado aparece sempre na lista
+        if (selectedStudentId.HasValue && selectedStudentId.Value > 0 &&
+            !students.Any(s => s.StudentId == selectedStudentId.Value))
+        {
+            var current = await _context.Student
+                .Where(s => s.StudentId == selectedStudentId.Value)
+                .Select(s => new { s.StudentId, Display = $"{s.NumStudent} - {s.Name}" })
+                .FirstOrDefaultAsync();
+
+            if (current != null)
+                students.Insert(0, current);
+        }
 
         var academicDegrees = await _context.AcademicDegree
             .OrderBy(ad => ad.Name)
@@ -395,6 +423,7 @@ public class EnrollmentController : Controller
                 .ToListAsync()
             : [];
 
+        ViewBag.StudentSearch = studentSearch;
         ViewBag.StudentId = new SelectList(students, "StudentId", "Display", selectedStudentId);
         ViewBag.AcademicDegreeId = new SelectList(academicDegrees, "AcademicDegreeId", "Name", selectedAcademicDegreeId);
         ViewBag.CourseId = new SelectList(courses, "CourseId", "Display", selectedCourseId);

@@ -36,6 +36,7 @@ namespace UnivManagement.Data
             PopulateStudyPlans(db);
             PopulateStudyPlanYears(db);
             PopulateUCs(db);
+            PopulateEnrollments(db);
         }
 
         internal static void PopulateCourses(UniversityDbContext db)
@@ -959,6 +960,51 @@ namespace UnivManagement.Data
             db.SaveChanges();
         }
 
+
+        private static void PopulateEnrollments(UniversityDbContext db)
+        {
+            if (db.Enrollment.Any()) return;
+
+            var students = db.Student.ToDictionary(s => s.NumStudent, s => s.StudentId);
+            var plans = db.StudyPlan.ToDictionary(p => p.Code, p => p.StudyPlanId);
+
+            if (!students.Any() || !plans.Any()) return;
+
+            var enrollments = new List<Enrollment>
+    {
+        // ==================== LEI2025 ====================
+        new Enrollment { StudentId = students["1000001"], StudyPlanId = plans["LEI2025"],   DateInscr = new DateOnly(2025, 9, 10), DateGrad = null,                         SumECTS = 60,  StateEnrollment = EnrollmentState.Ativa },
+        new Enrollment { StudentId = students["1000002"], StudyPlanId = plans["LEI2025"],   DateInscr = new DateOnly(2025, 9, 11), DateGrad = null,                         SumECTS = 48,  StateEnrollment = EnrollmentState.Ativa },
+        new Enrollment { StudentId = students["1000003"], StudyPlanId = plans["LEI2025"],   DateInscr = new DateOnly(2024, 9, 12), DateGrad = null,                         SumECTS = 18,  StateEnrollment = EnrollmentState.Suspensa },
+
+        // ==================== LEMAT2025 ====================
+        new Enrollment { StudentId = students["1000004"], StudyPlanId = plans["LEMAT2025"], DateInscr = new DateOnly(2025, 9, 12), DateGrad = null,                         SumECTS = 60,  StateEnrollment = EnrollmentState.Ativa },
+        new Enrollment { StudentId = students["1000005"], StudyPlanId = plans["LEMAT2025"], DateInscr = new DateOnly(2023, 9, 10), DateGrad = new DateOnly(2026, 7, 15),    SumECTS = 180, StateEnrollment = EnrollmentState.Concluida },
+
+        // ==================== LEC2025 ====================
+        new Enrollment { StudentId = students["1000006"], StudyPlanId = plans["LEC2025"],   DateInscr = new DateOnly(2025, 9, 15), DateGrad = null,                         SumECTS = 36,  StateEnrollment = EnrollmentState.Ativa },
+        new Enrollment { StudentId = students["1000007"], StudyPlanId = plans["LEC2025"],   DateInscr = new DateOnly(2024, 9, 14), DateGrad = null,                         SumECTS = 12,  StateEnrollment = EnrollmentState.Desistente },
+
+        // ==================== LEG2025 ====================
+        new Enrollment { StudentId = students["1000008"], StudyPlanId = plans["LEG2025"],   DateInscr = new DateOnly(2025, 9, 16), DateGrad = null,                         SumECTS = 54,  StateEnrollment = EnrollmentState.Ativa },
+        new Enrollment { StudentId = students["1000009"], StudyPlanId = plans["LEG2025"],   DateInscr = new DateOnly(2025, 9, 18), DateGrad = null,                         SumECTS = 0,   StateEnrollment = EnrollmentState.Pendente },
+
+        // ==================== MEI2025 ====================
+        new Enrollment { StudentId = students["1000010"], StudyPlanId = plans["MEI2025"],   DateInscr = new DateOnly(2025, 9, 20), DateGrad = null,                         SumECTS = 60,  StateEnrollment = EnrollmentState.Ativa },
+        new Enrollment { StudentId = students["1000011"], StudyPlanId = plans["MEI2025"],   DateInscr = new DateOnly(2024, 9, 10), DateGrad = new DateOnly(2026, 7, 18),    SumECTS = 120, StateEnrollment = EnrollmentState.Concluida },
+
+        // ==================== TPSI2025 ====================
+        new Enrollment { StudentId = students["1000012"], StudyPlanId = plans["TPSI2025"],  DateInscr = new DateOnly(2025, 9, 11), DateGrad = null,                         SumECTS = 60,  StateEnrollment = EnrollmentState.Ativa },
+        new Enrollment { StudentId = students["1000013"], StudyPlanId = plans["TPSI2025"],  DateInscr = new DateOnly(2024, 9, 9),  DateGrad = null,                         SumECTS = 30,  StateEnrollment = EnrollmentState.AguardaRenovação },
+
+        // ==================== REDES2025 ====================
+        new Enrollment { StudentId = students["1000014"], StudyPlanId = plans["REDES2025"], DateInscr = new DateOnly(2025, 9, 13), DateGrad = null,                         SumECTS = 42,  StateEnrollment = EnrollmentState.Ativa },
+        new Enrollment { StudentId = students["1000015"], StudyPlanId = plans["REDES2025"], DateInscr = new DateOnly(2024, 9, 15), DateGrad = null,                         SumECTS = 6,   StateEnrollment = EnrollmentState.Cancelada }
+    };
+
+            db.Enrollment.AddRange(enrollments);
+            db.SaveChanges();
+        }
 
 
     }

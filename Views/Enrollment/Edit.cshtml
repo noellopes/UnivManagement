@@ -51,6 +51,22 @@
                             <option value="">-- Selecione o Curso --</option>
                         </select>
                     </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="studentSearch">Procurar Estudante</label>
+                        <div class="input-group">
+                            <input id="studentSearch"
+                                   name="studentSearch"
+                                   type="text"
+                                   value="@ViewBag.StudentSearch"
+                                   class="form-control"
+                                   placeholder="N.º ou nome..." />
+                            <button type="submit" class="btn btn-outline-secondary" title="Pesquisar estudante">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
                 </div>
             </form>
         </div>

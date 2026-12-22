@@ -206,8 +206,6 @@
                         <th scope="col">Estudante</th>
                         <th scope="col">Plano de Estudos</th>
                         <th scope="col">Data de Matrícula</th>
-                        <th scope="col">ECTS</th>
-                        <th scope="col">Estado</th>
                         <th scope="col" class="text-end">Ações</th>
                     </tr>
                 </thead>
@@ -242,12 +240,7 @@
                                 <td>
                                     @(item.DateInscr?.ToString("dd/MM/yyyy") ?? "-")
                                 </td>
-                                <td>
-                                    @item.SumECTS
-                                </td>
-                                <td>
-                                    <span class="badge text-bg-primary">@Html.DisplayFor(_ => item.StateEnrollment)</span>
-                                </td>
+                               
                                 <td class="text-end text-nowrap">
                                     <div class="btn-group" role="group" aria-label="Ações para matrícula @item.EnrollmentId">
                                         <a asp-action="Edit" asp-route-id="@item.EnrollmentId"
