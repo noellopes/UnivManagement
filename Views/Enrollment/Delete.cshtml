@@ -1,0 +1,120 @@
+@using UnivManagement.Models.AcademicManagement
+@model Enrollment
+
+@{
+    ViewData["Title"] = "Eliminar Matrícula";
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Eliminar Matrícula</h1>
+    <p class="text-muted mb-0">Confirme a eliminação da matrícula selecionada.</p>
+</div>
+
+<div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-3 fs-4" aria-hidden="true"></i>
+    <div>
+        <strong>Atenção!</strong>
+        Tem a certeza de que pretende eliminar esta matrícula?
+        Esta ação poderá ser irreversível.
+    </div>
+</div>
+
+@if (Model.InscrCourses != null && Model.InscrCourses.Any())
+{
+    <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-info-circle-fill me-3 fs-4" aria-hidden="true"></i>
+        <div>
+            Esta matrícula tem <strong>@Model.InscrCourses.Count inscrição(ões) anual(is)</strong> associada(s) e não poderá ser eliminada enquanto essas inscrições existirem.
+        </div>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>
+            Dados da Matrícula
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.StudentId)
+            </dt>
+            <dd class="col-sm-8 col-md-9 fw-semibold">
+                @if (Model.Student != null)
+                {
+                    <span>@Model.Student.NumStudent - @Model.Student.Name</span>
+                }
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.StudyPlanId)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @if (Model.StudyPlan != null)
+                {
+                    <span class="badge text-bg-secondary">@Model.StudyPlan.Code</span>
+                    if (Model.StudyPlan.Course != null)
+                    {
+                        <span class="ms-1">@Model.StudyPlan.Course.Name</span>
+                    }
+                }
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.StateEnrollment)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                <span class="badge text-bg-primary">@Html.DisplayFor(model => model.StateEnrollment)</span>
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.DateInscr)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @(Model.DateInscr?.ToString("dd/MM/yyyy") ?? "-")
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.DateGrad)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @(Model.DateGrad?.ToString("dd/MM/yyyy") ?? "-")
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                @Html.DisplayNameFor(model => model.SumECTS)
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @Model.SumECTS
+            </dd>
+
+            <dt class="col-sm-4 col-md-3 text-muted">
+                Inscrições Anuais
+            </dt>
+            <dd class="col-sm-8 col-md-9">
+                @(Model.InscrCourses?.Count ?? 0)
+            </dd>
+        </dl>
+    </div>
+
+    <div class="card-footer bg-body">
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="EnrollmentId" />
+
+            <div class="d-flex justify-content-end flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                    Voltar à Lista
+                </a>
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-2" aria-hidden="true"></i>
+                    Confirmar Eliminação
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

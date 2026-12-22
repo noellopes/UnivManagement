@@ -7,6 +7,7 @@ namespace UnivManagement.Data
 {
     public class UniversityDbContext(DbContextOptions<UniversityDbContext> options) : DbContext(options)
     {
+        public DbSet<UnivManagement.Models.AcademicManagement.Enrollment> Enrollment { get; set; } = default!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -282,6 +283,28 @@ namespace UnivManagement.Data
                 .WithMany()
                 .HasForeignKey(y => y.StudyPlanId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+
+            // Enrollment: impedir apagar um Student que já tenha matrículas
+            modelBuilder.Entity<Models.AcademicManagement.Enrollment>()
+                .HasOne(e => e.Student)
+                .WithMany()
+                .HasForeignKey(e => e.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Enrollment: impedir apagar um StudyPlan que já tenha matrículas
+            modelBuilder.Entity<Models.AcademicManagement.Enrollment>()
+                .HasOne(e => e.StudyPlan)
+                .WithMany()
+                .HasForeignKey(e => e.StudyPlanId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            //// impede apagar uma matrícula que já tenha inscrições anuais em InscrCourse
+            //modelBuilder.Entity<Models.AcademicManagement.InscrCourse>()
+            //    .HasOne(i => i.Enrollment)
+            //    .WithMany(e => e.InscrCourses)
+            //    .HasForeignKey(i => i.EnrollmentId)
+            //    .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;

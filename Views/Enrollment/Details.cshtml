@@ -1,0 +1,174 @@
+@using UnivManagement.Models.AcademicManagement
+@model Enrollment
+
+@{
+    ViewData["Title"] = "Detalhes da Matrícula";
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        @ViewBag.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (ViewBag.WarningMessage != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+        @ViewBag.WarningMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Detalhes da Matrícula</h1>
+    <p class="text-muted mb-0">Consulte a informação e o estado da matrícula selecionada.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>
+            Dados da Matrícula
+        </h2>
+        <span class="badge text-bg-primary fs-6">
+            @Html.DisplayFor(model => model.StateEnrollment)
+        </span>
+    </div>
+
+    <div class="card-body p-4">
+        @* ── Associação Académica ── *@
+        <div class="mb-4">
+            <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                Associação Académica
+            </h3>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-body-tertiary">
+                        <div class="small text-muted mb-1">
+                            @Html.DisplayNameFor(model => model.StudentId)
+                        </div>
+                        <div class="fw-semibold d-flex align-items-center flex-wrap gap-2">
+                            @if (Model.Student != null)
+                            {
+                                <span class="badge text-bg-secondary">@Model.Student.NumStudent</span>
+                                <span>@Model.Student.Name</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted fst-italic">—</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-100 bg-body-tertiary">
+                        <div class="small text-muted mb-1">
+                            @Html.DisplayNameFor(model => model.StudyPlanId)
+                        </div>
+                        <div class="fw-semibold d-flex align-items-center flex-wrap gap-2">
+                            @if (Model.StudyPlan != null)
+                            {
+                                <span class="badge text-bg-secondary">@Model.StudyPlan.Code</span>
+                                @if (Model.StudyPlan.Course != null)
+                                {
+                                    <span>@Model.StudyPlan.Course.Name</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted fst-italic">—</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        @* ── Estado, Datas e ECTS ── *@
+        <div>
+            <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                <i class="bi bi-calendar-week me-2" aria-hidden="true"></i>
+                Estado, Datas e Progresso
+            </h3>
+
+            <div class="row g-3">
+                @* Datas *@
+                <div class="col-lg-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-semibold mb-3">
+                            <i class="bi bi-calendar-event text-primary me-2" aria-hidden="true"></i>
+                            Datas
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">@Html.DisplayNameFor(model => model.DateInscr)</span>
+                            <span class="fw-semibold">@(Model.DateInscr?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">@Html.DisplayNameFor(model => model.DateGrad)</span>
+                            <span class="fw-semibold">@(Model.DateGrad?.ToString("dd/MM/yyyy") ?? "—")</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* Situação e ECTS *@
+                <div class="col-lg-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-semibold mb-3">
+                            <i class="bi bi-bookmark-check text-success me-2" aria-hidden="true"></i>
+                            Situação e Créditos
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">@Html.DisplayNameFor(model => model.StateEnrollment)</span>
+                            <span class="badge text-bg-primary">@Html.DisplayFor(model => model.StateEnrollment)</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">@Html.DisplayNameFor(model => model.SumECTS)</span>
+                            <span class="fw-semibold">@Model.SumECTS ECTS</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* Inscrições Anuais *@
+                <div class="col-lg-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-semibold mb-3">
+                            <i class="bi bi-journal-text text-warning me-2" aria-hidden="true"></i>
+                            Inscrições Anuais
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">Total de inscrições</span>
+                            <span class="fw-semibold">@(Model.InscrCourses?.Count ?? 0)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer bg-body">
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                Voltar à Lista
+            </a>
+
+            <a asp-action="Edit" asp-route-id="@Model?.EnrollmentId" class="btn btn-primary">
+                <i class="bi bi-pencil me-2" aria-hidden="true"></i>
+                Editar
+            </a>
+
+            <a asp-action="Delete" asp-route-id="@Model?.EnrollmentId" class="btn btn-danger">
+                <i class="bi bi-trash me-2" aria-hidden="true"></i>
+                Eliminar
+            </a>
+        </div>
+    </div>
+</div>

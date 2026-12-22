@@ -8,9 +8,10 @@ namespace UnivManagement.Models.AcademicManagement
 
         public int EnrollmentId { get; set; }
 
+        [Required(ErrorMessage = "A data de matrícula é obrigatória.")]
         [DataType(DataType.Date)]
         [Display(Name = "Data de Matrícula")]
-        public DateOnly DateInscr { get; set; }
+        public DateOnly? DateInscr { get; set; }
             = DateOnly.FromDateTime(DateTime.Today);
 
         [DataType(DataType.Date)]

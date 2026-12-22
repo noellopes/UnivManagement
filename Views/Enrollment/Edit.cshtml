@@ -1,0 +1,203 @@
+@using UnivManagement.Models.AcademicManagement
+@model Enrollment
+
+@{
+    ViewData["Title"] = "Editar Matrícula";
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Editar Matrícula</h1>
+    <p class="text-muted mb-0">Atualize os dados, datas e estado da matrícula selecionada.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>
+            Dados da Matrícula
+        </h2>
+        <span class="badge text-bg-primary fs-6">
+            @Html.DisplayFor(model => model.StateEnrollment)
+        </span>
+    </div>
+
+    <div class="card-body p-4 pb-0">
+        @* ── 1. Seleção em Cascata (GET): Grau Académico -> Curso ── *@
+        <div class="mb-4">
+            <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+                Seleção do Curso
+            </h3>
+
+            <form asp-action="Edit" asp-route-id="@Model.EnrollmentId" method="get" class="border rounded p-3 bg-body-tertiary">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="academicDegreeId" class="form-label fw-semibold">Grau Académico</label>
+                        <select id="academicDegreeId"
+                                name="academicDegreeId"
+                                class="form-select"
+                                asp-items="ViewBag.AcademicDegreeId">
+                            <option value="">-- Selecione o Grau --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="courseId" class="form-label fw-semibold">Curso</label>
+                        <select id="courseId"
+                                name="courseId"
+                                class="form-select"
+                                asp-items="ViewBag.CourseId"
+                                disabled="@(ViewBag.CourseId == null || !((SelectList)ViewBag.CourseId).Any())">
+                            <option value="">-- Selecione o Curso --</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* ── 2. Formulário Principal (POST) ── *@
+    <form asp-action="Edit" method="post">
+        <div class="card-body p-4 pt-0">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <input type="hidden" asp-for="EnrollmentId" />
+
+            @* ── Associação Académica ── *@
+            <div class="mb-4">
+                <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                    <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                    Associação Académica
+                </h3>
+
+                <div class="border rounded p-3 bg-body-tertiary">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="StudentId" class="form-label fw-semibold"></label>
+                            <select asp-for="StudentId"
+                                    class="form-select"
+                                    asp-items="ViewBag.StudentId">
+                                <option value="">-- Selecione o Estudante --</option>
+                            </select>
+                            <span asp-validation-for="StudentId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="StudyPlanId" class="form-label fw-semibold"></label>
+                            <select asp-for="StudyPlanId"
+                                    class="form-select"
+                                    asp-items="ViewBag.StudyPlanId"
+                                    disabled="@(ViewBag.StudyPlanId == null || !((SelectList)ViewBag.StudyPlanId).Any())">
+                                <option value="">-- Selecione primeiro o Grau e o Curso --</option>
+                            </select>
+                            <span asp-validation-for="StudyPlanId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            @* ── Estado, Datas e ECTS ── *@
+            <div>
+                <h3 class="h6 text-uppercase text-muted fw-semibold mb-3">
+                    <i class="bi bi-calendar-week me-2" aria-hidden="true"></i>
+                    Estado, Datas e ECTS
+                </h3>
+
+                <div class="row g-3">
+                    @* Estado e ECTS *@
+                    <div class="col-lg-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="fw-semibold mb-3">
+                                <i class="bi bi-bookmark-check text-primary me-2" aria-hidden="true"></i>
+                                Situação da Matrícula
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="StateEnrollment" class="form-label small text-muted mb-1"></label>
+                                <select asp-for="StateEnrollment"
+                                        class="form-select"
+                                        asp-items="Html.GetEnumSelectList<EnrollmentState>()">
+                                </select>
+                                <span asp-validation-for="StateEnrollment" class="text-danger small"></span>
+                            </div>
+
+                            <div>
+                                <label asp-for="SumECTS" class="form-label small text-muted mb-1"></label>
+                                <input asp-for="SumECTS"
+                                       type="number"
+                                       min="0"
+                                       max="500"
+                                       class="form-control" />
+                                <span asp-validation-for="SumECTS" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Datas *@
+                    <div class="col-lg-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="fw-semibold mb-3">
+                                <i class="bi bi-calendar-event text-success me-2" aria-hidden="true"></i>
+                                Datas
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="DateInscr" class="form-label small text-muted mb-1"></label>
+                                <input asp-for="DateInscr"
+                                       type="date"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       class="form-control" />
+                                <span asp-validation-for="DateInscr" class="text-danger small"></span>
+                            </div>
+
+                            <div>
+                                <label asp-for="DateGrad" class="form-label small text-muted mb-1"></label>
+                                <input asp-for="DateGrad"
+                                       type="date"
+                                       asp-format="{0:yyyy-MM-dd}"
+                                       class="form-control" />
+                                <span class="form-text small">Opcional — preencher apenas se a matrícula estiver concluída.</span>
+                                <span asp-validation-for="DateGrad" class="text-danger small d-block"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-body">
+            <div class="d-flex justify-content-end flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                    Voltar à Lista
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                    Guardar Alterações
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        (function () {
+            const form = document.getElementById("filterCourseForm");
+            const degreeSelect = document.getElementById("academicDegreeId");
+            const courseSelect = document.getElementById("courseId");
+
+            if (!(form instanceof HTMLFormElement)) return;
+
+            degreeSelect?.addEventListener("change", () => form.submit());
+            courseSelect?.addEventListener("change", () => form.submit());
+        })();
+    </script>
+}
