@@ -12,8 +12,7 @@ namespace UnivManagement.Data
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
 
-            PopulateDepartamentos(db);
-            PopulateDocentes(db);
+            PopulateEstadoReservas(db);
         }
 
         private static void PopulateDepartamentos(UniversityDbContext db)
@@ -97,5 +96,24 @@ namespace UnivManagement.Data
             db.Docentes.AddRange(docentes);
             db.SaveChanges();
         }
+
+        private static void PopulateEstadoReservas(UniversityDbContext db)
+        {
+            if (db.EstadoReservas.Any()) return;
+
+            var estados = new List<EstadoReserva>
+            {
+
+                new EstadoReserva { Nome = "Confirmada" },
+                new EstadoReserva { Nome = "Cancelada" },
+                new EstadoReserva { Nome = "Consumida" },
+            };
+
+            db.EstadoReservas.AddRange(estados);
+            db.SaveChanges();
+        }
+
+
     }
 }
+    

@@ -10,6 +10,9 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
         public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;
 
+        public DbSet<UnivManagement.Models.EstadoReserva> EstadoReservas { get; set; } = default!;
+
+
         public DbSet<Docente> Docentes { get; set; }
         public DbSet<Departamento> Departamentos { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
