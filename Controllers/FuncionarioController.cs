@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
@@ -12,10 +13,14 @@ public class FuncionarioController : Controller
 {
     
     private readonly UniversityDbContext _context;
+    private const string PASSWORD_PADRAO = "Secret123!";
+    private readonly UserManager<IdentityUser> _userManager;
 
-    public FuncionarioController(UniversityDbContext context)
+    public FuncionarioController(UniversityDbContext context, UserManager<IdentityUser> userManager)
     {
         _context = context;
+        _userManager = userManager;
+
     }
 
     // GET: FUNCIONARIOS
@@ -84,17 +89,32 @@ public class FuncionarioController : Controller
     // POST: Funcionarios/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("FuncionarioId,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,ServicoFuncionarioId")] Funcionario funcionario)
+    public async Task<IActionResult> Create([Bind("Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,ServicoFuncionarioId")] Funcionario funcionario)
     {
         if (ModelState.IsValid)
         {
-            _context.Add(funcionario);
-            await _context.SaveChangesAsync();
 
-            return RedirectToAction(
-                nameof(Details),
-                new { funcionarioid = funcionario.FuncionarioId, successMessage = "Funcionário criado com sucesso." }
-            );
+            var user = new IdentityUser { UserName = funcionario.Email, Email = funcionario.Email };
+            var result = await _userManager.CreateAsync(user, PASSWORD_PADRAO);
+
+            if (result.Succeeded)
+            { 
+
+                _context.Add(funcionario);
+                await _context.SaveChangesAsync();
+                await _userManager.AddToRoleAsync(user, "ClienteCantina");
+
+                return RedirectToAction(
+                    nameof(Details),
+                    new { funcionarioid = funcionario.FuncionarioId, successMessage = "Funcionário criado com sucesso." }
+                );
+
+            }   // fim if (result.Succeeded)
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
         }
 
         var servicos = _context.ServicoFuncionario.ToList();
