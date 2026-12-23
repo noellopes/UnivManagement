@@ -1,12 +1,16 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
-using UnivManagement.ViewModels;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 
+    
+[Authorize(Roles = "AdminCantina")]
 public class FuncionarioController : Controller
 {
+    
     private readonly UniversityDbContext _context;
 
     public FuncionarioController(UniversityDbContext context)
