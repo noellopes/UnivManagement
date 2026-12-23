@@ -1,80 +1,89 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore;
 
 namespace UnivManagement.Models.AcademicManagement;
 
-/*
-InscrCourse:
- * InscrCourseId     int
- * DateInscr         DateOnly
- * DateGrad          DateOnly?   (optional; null while not graduated)
- * FinalAvgGrade     decimal     (value between 0 and 20)
- * CourseFeePaid     bool
- * CourseStudyPlanYearId (FK)  int         (references CourseStudyPlanYear)
- * StudentId (FK)         int         (references Student)
- * AcademicYearId (FK)    int         (references AcademicYear)
- * StateInscCourseId (FK)  int         (references StateInscrCourse)
- */
-
-/// <summary>
-/// Inscription Course model class from Academic Management domain.
-/// Represents a student's inscription in a course for a given academic year,
-/// including its state, dates, final grade, and tuition payment status.
-/// </summary>
 public class InscrCourse
 {
-    /* ID: */
-    [Display(Name = "ID")]
+
     public int InscrCourseId { get; set; }
 
+    // Relação N:1 com Enrollment
+    [Display(Name = "Matrícula")]
+    [Range(1, int.MaxValue,
+        ErrorMessage = "Selecione uma matrícula válida.")]
+    public int EnrollmentId { get; set; }
 
-    /* INSCRIPTION DATE: */
-    [Required(ErrorMessage = "O {0} é obrigatório.")]
+    public Enrollment Enrollment { get; set; } = null!;
+
+    // Relação N:1 com SchoolCalendar
+    [Display(Name = "Calendário Escolar")]
+    [Range(1, int.MaxValue,
+        ErrorMessage = "Selecione um calendário escolar válido.")]
+    public int SchoolCalendarId { get; set; }
+
+    public SchoolCalendar SchoolCalendar { get; set; } = null!;
+
+    [Display(Name = "Ano do Curso")]
+    [Range(1, 10,
+        ErrorMessage = "O ano do curso deve estar entre 1 e 10.")]
+    public int YearCourse { get; set; } = 1;
+
+    [Display(Name = "Data da Inscrição / Renovação")]
     [DataType(DataType.Date)]
-    [Display(Name = "Data de Inscrição")]
-    public required DateOnly DateInscr { get; set; }
+    public DateOnly DateInscr { get; set; }
+        = DateOnly.FromDateTime(DateTime.Today);
 
-    /* GRADUATION DATE (OPTIONAL): */
-    [DataType(DataType.Date)]
-    [Display(Name = "Data de Graduação")]
-    public DateOnly? DateGrad { get; set; }
-
-    /* FINAL COURSE GRADE, also COURSE AVERAGE: */
-    [Required(ErrorMessage = "O {0} é obrigatório.")]
-    [Range(typeof(decimal), "0", "20", ErrorMessage = "{0} deve estar entre {1} e {2}.")]
-    [Precision(4, 2)]
-    [Display(Name = "Média Final de Curso")]
-    public required decimal FinalAvgGrade { get; set; }
-
-    /* COURSE FEE PAYMENT STATE: */
-    [Required(ErrorMessage = "O {0} é obrigatório.")]
     [Display(Name = "Propina Paga")]
-    public required bool CourseFeePaid { get; set; }
+    public bool FeePaid { get; set; } = false;
 
-    /* Foreign Key Relationships / Navigation Properties: */
+    [Display(Name = "Estado da Inscrição")]
+    public InscrCourseState StateInscrCourse { get; set; }
+        = InscrCourseState.Pendente;
 
-    /* REF FK_ID COURSE PLAN YEAR: */
-    [Required(ErrorMessage = "O {0} é obrigatório.")]
-    [Display(Name = "ID Curso Plano Ano")]
-    public int CourseStudyPlanYearId { get; set; }
-    //public CourseStudyPlanYear? CourseStudyPlanYear { get; set; }
+    [Display(Name = "Tipo de Inscrição")]
+    public InscrCourseType TypeInscrCourse { get; set; }
+        = InscrCourseType.Inicial;
 
-    /* REF FK_ID STUDENT: */
-    [Required(ErrorMessage = "O {0} é obrigatório.")]
-    [Display(Name = "ID Aluno")]
-    public int StudentId { get; set; }
-    public Student? Student { get; set; }
-
-    /* REF FK_ID ACADEMIC YEAR (CURRENT YEAR OF THE INSCRIPTION): */
-    [Required(ErrorMessage = "O {0} é obrigatório.")]
-    [Display(Name = "ID Ano Letivo")]
-    public int AcademicYearId { get; set; }
-    public AcademicYear? AcademicYear { get; set; }
+    // Relação 1:N com InscUC
+    public ICollection<InscrUC> InscUCs { get; set; }
+        = new List<InscrUC>();
 
 
-    /* REF FK_ID of State Inscriptin Course */
-    [Required(ErrorMessage = "O {0} é obrigatório.")]
-    [Display(Name = "ID Estado da Inscrição")]
-    public int StateInscCourseId { get; set; }
-    public StateInscCourse? StateInscCourse { get; set; }
+}
+
+
+public enum InscrCourseState
+{
+    [Display(Name = "Pendente")]
+    Pendente = 1,
+
+    [Display(Name = "Ativa")]
+    Ativa = 2,
+
+    [Display(Name = "Cancelada")]
+    Cancelada = 3,
+
+    [Display(Name = "Cancelada (Incumprimento)")]
+    CanceladaPorIncumprimento = 4,
+
+    [Display(Name = "Concluída")]
+    Concluida = 5,
+
+    [Display(Name = "Suspensa")]
+    Suspensa = 6,
+
+    [Display(Name = "Aguarda Renovação")]
+    AguardaRenovacao = 7
+}
+
+
+public enum InscrCourseType
+{
+    [Display(Name = "Inscrição Inicial")]
+    Inicial = 1,
+
+    [Display(Name = "Renovação")]
+    Renovacao = 2
 }
