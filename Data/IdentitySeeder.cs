@@ -17,7 +17,7 @@ namespace UnivManagement.Data {
 
         
         public static void SeedDefaultAdmin(UserManager<IdentityUser> userManager) {
-            EnsureUserIsCreatedAsync(userManager, "Admin", "Secret123!", [ADMIN]).Wait();
+            EnsureUserIsCreatedAsync(userManager, "admin@upg.pt", "Secret123!", [ADMIN]).Wait();
 
             EnsureUserIsCreatedAsync(userManager, "cantinaAdmin@upg.pt", "Secret123!", [ADMIN_CANTINA]).Wait();
         }
@@ -27,7 +27,7 @@ namespace UnivManagement.Data {
         }
         public static void SeedManagers(UserManager<IdentityUser> userManager)
         {
-            EnsureUserIsCreatedAsync(userManager, "ricardo.pires@upg.pt", "Secret123!", [GESTOR_CANTINA]).Wait();
+            EnsureUserIsCreatedAsync(userManager, "cantinaGestor@upg.pt", "Secret123!", [GESTOR_CANTINA]).Wait();
         }
 
         private static async Task EnsureRoleIsCreatedAsync(RoleManager<IdentityRole> roleManager, string role) {
@@ -48,6 +48,16 @@ namespace UnivManagement.Data {
                 if (!(await userManager.IsInRoleAsync(user, role))) {
                     await userManager.AddToRoleAsync(user, role);
                 }
+            }
+        }
+
+        public static void SeedFuncionarios(UserManager<IdentityUser> userManager, UniversityDbContext db)
+        {
+            var emails = db.Funcionario.Select(f => f.Email).ToList();
+
+            foreach (var email in emails)
+            {
+                EnsureUserIsCreatedAsync(userManager, email, "Secret123!", [CLIENTE_CANTINA]).Wait();
             }
         }
 
