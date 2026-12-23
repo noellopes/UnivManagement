@@ -1,7 +1,7 @@
-@model UnivManagement.Models.FuncaoDocente
+@model UnivManagement.Models.CategoriaDocente
 
 @{
-    ViewData["Title"] = "Editar Função Docente";
+    ViewData["Title"] = "Editar Categoria Docente";
 }
 
 
@@ -12,7 +12,7 @@
             <!-- Cabeçalho do Cartão -->
             <div class="card-header bg-warning text-dark py-3">
                 <h4 class="card-title mb-0 fw-bold">
-                    <i class="bi bi-pencil-square me-2"></i>Editar Função Docente
+                    <i class="bi bi-pencil-square me-2"></i>Editar Categoria Docente
                 </h4>
             </div>
 
@@ -22,13 +22,13 @@
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
 
                     <!-- Chaves e Propriedades Ocultas que Devem Ser Preservadas -->
-                    <input type="hidden" asp-for="FuncaoDocenteId" />
+                    <input type="hidden" asp-for="CategoriaDocenteId" />
                     <input type="hidden" asp-for="DataCriacao" />
 
                     <!-- Campo Nome -->
                     <div class="mb-3">
                         <label asp-for="Nome" class="form-label fw-bold">
-                            <i class="bi bi-person-badge-fill me-1 text-warning"></i> Nome da Função
+                            <i class="bi bi-person-badge-fill me-1 text-warning"></i> Nome da Categoria
                         </label>
                         <input asp-for="Nome" class="form-control" placeholder="Ex: Professor Coordenador" />
                         <span asp-validation-for="Nome" class="text-danger small"></span>
@@ -39,7 +39,7 @@
                         <div class="form-check form-switch">
                             <input asp-for="Ativo" class="form-check-input" type="checkbox" role="switch" id="switchAtivo" />
                             <label class="form-check-label fw-bold" for="switchAtivo">
-                                <i class="bi bi-check-circle-fill me-1 text-success"></i> Função Ativa
+                                <i class="bi bi-check-circle-fill me-1 text-success"></i> Categoria Ativa
                             </label>
                         </div>
                         <span asp-validation-for="Ativo" class="text-danger small"></span>
