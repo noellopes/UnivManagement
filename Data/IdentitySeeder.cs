@@ -8,6 +8,7 @@ namespace UnivManagement.Data {
         private const string CLIENTE_CANTINA = "ClienteCantina";
 
         public static void SeedRoles(RoleManager<IdentityRole> roleManager) {
+            EnsureRoleIsCreatedAsync(roleManager, ADMIN).Wait();
             EnsureRoleIsCreatedAsync(roleManager, ADMIN_CANTINA).Wait();
             EnsureRoleIsCreatedAsync(roleManager, GESTOR_CANTINA).Wait();
             EnsureRoleIsCreatedAsync(roleManager, CLIENTE_CANTINA).Wait();
