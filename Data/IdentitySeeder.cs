@@ -2,18 +2,32 @@
 
 namespace UnivManagement.Data {
     public class IdentitySeeder {
-        private const string ADMIN_ROLE = "Admin";
+        private const string ADMIN = "Admin";
+        private const string ADMIN_CANTINA = "AdminCantina";
+        private const string GESTOR_CANTINA = "GestorCantina";
+        private const string CLIENTE_CANTINA = "ClienteCantina";
 
         public static void SeedRoles(RoleManager<IdentityRole> roleManager) {
-            EnsureRoleIsCreatedAsync(roleManager, ADMIN_ROLE).Wait();
+            EnsureRoleIsCreatedAsync(roleManager, ADMIN).Wait();
+            EnsureRoleIsCreatedAsync(roleManager, ADMIN_CANTINA).Wait();
+            EnsureRoleIsCreatedAsync(roleManager, GESTOR_CANTINA).Wait();
+            EnsureRoleIsCreatedAsync(roleManager, CLIENTE_CANTINA).Wait();
         }
 
+
+        
         public static void SeedDefaultAdmin(UserManager<IdentityUser> userManager) {
-            EnsureUserIsCreatedAsync(userManager, "admin", "Secret123!", [ADMIN_ROLE]).Wait();
+            EnsureUserIsCreatedAsync(userManager, "admin@upg.pt", "Secret123!", [ADMIN]).Wait();
+
+            EnsureUserIsCreatedAsync(userManager, "cantinaAdmin@upg.pt", "Secret123!", [ADMIN_CANTINA]).Wait();
         }
 
         public static void SeedUsers(UserManager<IdentityUser> userManager) {
-            
+            EnsureUserIsCreatedAsync(userManager, "ana.silva@upg.pt", "Secret123!", [CLIENTE_CANTINA]).Wait();
+        }
+        public static void SeedManagers(UserManager<IdentityUser> userManager)
+        {
+            EnsureUserIsCreatedAsync(userManager, "cantinaGestor@upg.pt", "Secret123!", [GESTOR_CANTINA]).Wait();
         }
 
         private static async Task EnsureRoleIsCreatedAsync(RoleManager<IdentityRole> roleManager, string role) {
@@ -36,5 +50,16 @@ namespace UnivManagement.Data {
                 }
             }
         }
+
+        public static void SeedFuncionarios(UserManager<IdentityUser> userManager, UniversityDbContext db)
+        {
+            var emails = db.Funcionario.Select(f => f.Email).ToList();
+
+            foreach (var email in emails)
+            {
+                EnsureUserIsCreatedAsync(userManager, email, "Secret123!", [CLIENTE_CANTINA]).Wait();
+            }
+        }
+
     }
 }
