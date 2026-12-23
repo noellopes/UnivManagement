@@ -65,6 +65,7 @@ using (var servicesScope = app.Services.CreateScope()) {
 
         var db = serviceProvider.GetService<UniversityDbContext>();
         SeedData.Populate(db);
+        IdentitySeeder.SeedFuncionarios(userManager, db);
     }
 }
 
