@@ -27,6 +27,11 @@ namespace UnivManagement.Models
         [StringLength(100, ErrorMessage = "The {0} cannot exceed {1} characters.")]
         public required string Action { get; set; }
 
+        [Display(Name = "Done by")]
+        [Required(ErrorMessage = "The {0} is required.")]
+        [StringLength(200, ErrorMessage = "The {0} cannot exceed {1} characters.")]
+        public required string Author { get; set; }
+
         [StringLength(500, ErrorMessage = "The {0} cannot exceed {1} characters.")]
         public string? Note { get; set; }
 
