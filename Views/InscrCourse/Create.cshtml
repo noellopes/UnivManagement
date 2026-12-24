@@ -1,0 +1,210 @@
+@model UnivManagement.Models.AcademicManagement.InscrCourse
+@using UnivManagement.Models.AcademicManagement
+
+@{
+    ViewData["Title"] = "Nova Inscrição / Renovação";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Nova Inscrição Anual</h1>
+        <p class="text-muted mb-0">Registar renovação ou inscrição inicial num ano académico</p>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+        Voltar à Lista
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-search me-2" aria-hidden="true"></i>
+            1. Filtrar Estudante (Matrícula)
+        </h2>
+    </div>
+    <div class="card-body">
+        <!-- Form GET separado para não submeter o POST Create -->
+        <form id="filterStudentForm" method="get" asp-action="Create" class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label for="studentSearch" class="form-label mb-1">Nome ou Número de Aluno</label>
+                <input type="text"
+                       id="studentSearch"
+                       name="studentSearch"
+                       value="@ViewBag.StudentSearch"
+                       class="form-control"
+                       placeholder="Ex.: 1000001 ou Maria Silva..." />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-50">
+                    <i class="bi bi-search me-1" aria-hidden="true"></i>
+                    Pesquisar
+                </button>
+                <a asp-action="Create" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                    Limpar
+                </a>
+            </div>
+        </form>
+        <div class="form-text mt-2">
+            A lista abaixo mostra até 20 matrículas (com nome do aluno e curso). Se não encontrar o aluno, refine a pesquisa acima.
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-journal-plus me-2" aria-hidden="true"></i>
+            2. Dados da Inscrição / Renovação
+        </h2>
+    </div>
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <!-- Mantém o filtro caso ocorram erros de validação no POST -->
+            <input type="hidden" name="studentSearch" value="@ViewBag.StudentSearch" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <!-- Matrícula (já exibe N.º - Nome | Curso (Código)) -->
+                <div class="col-md-6">
+                    <label asp-for="EnrollmentId" class="form-label fw-semibold">Matrícula (Estudante e Curso)</label>
+                    <select asp-for="EnrollmentId"
+                            asp-items="ViewBag.EnrollmentId"
+                            class="form-select">
+                        <option value="0">-- Selecione uma matrícula --</option>
+                    </select>
+                    <span asp-validation-for="EnrollmentId" class="text-danger small"></span>
+                </div>
+
+                <!-- Ano Académico / Calendário (já exibe 2025/2026 - Código (período)) -->
+                <div class="col-md-6">
+                    <label asp-for="SchoolCalendarId" class="form-label fw-semibold">Ano Académico / Calendário Escolar</label>
+                    <select asp-for="SchoolCalendarId"
+                            asp-items="ViewBag.SchoolCalendarId"
+                            class="form-select">
+                        <option value="0">-- Selecione o ano académico / calendário --</option>
+                    </select>
+                    <span asp-validation-for="SchoolCalendarId" class="text-danger small"></span>
+                </div>
+
+                <!-- Tipo de Inscrição -->
+                <div class="col-md-4">
+                    <label asp-for="TypeInscrCourse" class="form-label fw-semibold"></label>
+                    <select asp-for="TypeInscrCourse"
+                            asp-items="Html.GetEnumSelectList<InscrCourseType>()"
+                            class="form-select">
+                    </select>
+                    <span asp-validation-for="TypeInscrCourse" class="text-danger small"></span>
+                </div>
+
+                <!-- Ano do Curso -->
+                <div class="col-md-4">
+                    <label asp-for="YearCourse" class="form-label fw-semibold"></label>
+                    <input asp-for="YearCourse" type="number" min="1" max="10" class="form-control" readonly />
+                    <span asp-validation-for="YearCourse" class="text-danger small"></span>
+                    <div class="form-text" id="ectsInfo">
+                        Selecione uma matrícula para calcular o ano com base nos ECTS do aluno.
+                    </div>
+                </div>
+
+                <!-- Data da Inscrição -->
+                <div class="col-md-4">
+                    <label asp-for="DateInscr" class="form-label fw-semibold"></label>
+                    <input asp-for="DateInscr" type="date" class="form-control" />
+                    <span asp-validation-for="DateInscr" class="text-danger small"></span>
+                </div>
+
+                <!-- Estado Inicial (informativo; controlado pelo Controller) -->
+                <div class="col-md-6">
+                    <label asp-for="StateInscrCourse" class="form-label fw-semibold"></label>
+                    <select asp-for="StateInscrCourse"
+                            asp-items="Html.GetEnumSelectList<InscrCourseState>()"
+                            class="form-select"
+                            disabled>
+                    </select>
+                    <input type="hidden" asp-for="StateInscrCourse" />
+                    <div class="form-text">
+                        Definido automaticamente: <strong>Pendente</strong> se a propina não estiver paga, ou <strong>Ativa</strong> se já estiver paga.
+                    </div>
+                </div>
+
+                <!-- Propina Paga -->
+                <div class="col-md-6 d-flex align-items-center">
+                    <div class="form-check form-switch mt-3">
+                        <input asp-for="FeePaid" class="form-check-input" role="switch" />
+                        <label asp-for="FeePaid" class="form-check-label fw-semibold"></label>
+                        <div class="form-text">
+                            Marque se a propina já se encontra liquidada no momento da inscrição.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-end flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-2" aria-hidden="true"></i>
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
+                    Registar Inscrição
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const enrollmentSelect = document.getElementById("EnrollmentId");
+            if (!(enrollmentSelect instanceof HTMLSelectElement)) return;
+
+            async function updateYearByEcts() {
+                const selectEl = document.getElementById("EnrollmentId");
+                const inputEl = document.getElementById("YearCourse");
+                const infoEl = document.getElementById("ectsInfo");
+
+                if (!(selectEl instanceof HTMLSelectElement) ||
+                    !(inputEl instanceof HTMLInputElement) ||
+                    !infoEl) {
+                    return;
+                }
+
+                const enrollmentId = parseInt(selectEl.value, 10);
+
+                if (!enrollmentId || enrollmentId <= 0) {
+                    inputEl.value = "";
+                    infoEl.textContent = "Selecione uma matrícula para calcular o ano com base nos ECTS do aluno.";
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`@Url.Action("GetSuggestedYear", "InscrCourse")?enrollmentId=${enrollmentId}`);
+                    if (!response.ok) return;
+
+                    const data = await response.json();
+                    inputEl.value = String(data.year);
+                    infoEl.innerHTML = `Calculado automaticamente: <strong>${data.year}.º ano</strong> (ECTS atuais do aluno: <strong>${data.sumECTS}</strong>).`;
+                } catch (err) {
+                    console.error("Erro ao calcular o ano pelos ECTS:", err);
+                }
+            }
+
+            enrollmentSelect.addEventListener("change", updateYearByEcts);
+
+            if (enrollmentSelect.value && parseInt(enrollmentSelect.value, 10) > 0) {
+                updateYearByEcts();
+            }
+        });
+    </script>
+}

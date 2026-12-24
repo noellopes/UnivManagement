@@ -7,7 +7,7 @@ namespace UnivManagement.Data
 {
     public class UniversityDbContext(DbContextOptions<UniversityDbContext> options) : DbContext(options)
     {
-        public DbSet<UnivManagement.Models.AcademicManagement.Enrollment> Enrollment { get; set; } = default!;
+        
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -172,9 +172,6 @@ namespace UnivManagement.Data
                 .HasIndex(s => s.Name)
                 .IsUnique();
 
-            modelBuilder.Entity<InscrCourse>()
-                .Property(i => i.FinalAvgGrade)
-                .HasPrecision(4, 2);
 
             modelBuilder.Entity<InscrUC>()
                 .Property(i => i.Grade)
@@ -299,12 +296,20 @@ namespace UnivManagement.Data
                 .HasForeignKey(e => e.StudyPlanId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            //// impede apagar uma matrícula que já tenha inscrições anuais em InscrCourse
-            //modelBuilder.Entity<Models.AcademicManagement.InscrCourse>()
-            //    .HasOne(i => i.Enrollment)
-            //    .WithMany(e => e.InscrCourses)
-            //    .HasForeignKey(i => i.EnrollmentId)
-            //    .OnDelete(DeleteBehavior.Restrict);
+
+            // InscrCourse: impedir apagar uma matrícula que já tenha inscrições anuais
+            modelBuilder.Entity<Models.AcademicManagement.InscrCourse>()
+                .HasOne(i => i.Enrollment)
+                .WithMany(e => e.InscrCourses)
+                .HasForeignKey(i => i.EnrollmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // InscrCourse: impedir apagar um calendário escolar que já tenha inscrições anuais
+            modelBuilder.Entity<Models.AcademicManagement.InscrCourse>()
+                .HasOne(i => i.SchoolCalendar)
+                .WithMany()
+                .HasForeignKey(i => i.SchoolCalendarId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -353,6 +358,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.CourseCalendar> CourseCalendar { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.Semester> Semester { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.CountryPhoneCode> CountryPhoneCode { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.Enrollment> Enrollment { get; set; } = default!;
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
         public DbSet<Carreira> Carreiras { get; set; }
         public DbSet<Empresa> Empresas { get; set; }

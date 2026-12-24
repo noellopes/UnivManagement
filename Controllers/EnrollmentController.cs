@@ -166,20 +166,56 @@ public class EnrollmentController : Controller
 
         if (ModelState.IsValid)
         {
-            try
-            {
-                _context.Add(enrollment);
-                await _context.SaveChangesAsync();
+            // 1. Procurar o calendário escolar atual (ou o mais recente)
+            var currentCalendar = await _context.SchoolCalendar
+                .OrderByDescending(sc => sc.StartDate)
+                .FirstOrDefaultAsync(sc =>
+                    sc.StartDate.HasValue && sc.EndDate.HasValue &&
+                    enrollment.DateInscr >= sc.StartDate.Value &&
+                    enrollment.DateInscr <= sc.EndDate.Value)
+                ?? await _context.SchoolCalendar
+                    .OrderByDescending(sc => sc.StartDate)
+                    .FirstOrDefaultAsync();
 
-                return RedirectToAction(
-                    nameof(Details),
-                    new { id = enrollment.EnrollmentId, successMessage = "Matrícula criada com sucesso." }
-                );
-            }
-            catch (DbUpdateException)
+            if (currentCalendar == null)
             {
                 ModelState.AddModelError("",
-                    "Não foi possível guardar a matrícula. Verifique os dados e tente novamente.");
+                    "Não existe nenhum calendário escolar registado na base de dados para criar a inscrição inicial.");
+            }
+            else
+            {
+                // 2. Criar a inscrição anual inicial associada a esta matrícula
+                var initialInscr = new InscrCourse
+                {
+                    Enrollment = enrollment,
+                    SchoolCalendarId = currentCalendar.SchoolCalendarId,
+                    YearCourse = 1,
+                    DateInscr = enrollment.DateInscr ?? DateOnly.FromDateTime(DateTime.Today),
+                    FeePaid = false,
+                    TypeInscrCourse = InscrCourseType.Inicial,
+                    StateInscrCourse = InscrCourseState.Pendente
+                };
+
+                try
+                {
+                    _context.Enrollment.Add(enrollment);
+                    _context.InscrCourse.Add(initialInscr);
+                    await _context.SaveChangesAsync();
+
+                    return RedirectToAction(
+                        nameof(Details),
+                        new
+                        {
+                            id = enrollment.EnrollmentId,
+                            successMessage = "Matrícula e inscrição inicial (1.º ano) criadas com sucesso."
+                        }
+                    );
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError("",
+                        "Não foi possível guardar a matrícula e a inscrição inicial. Verifique os dados e tente novamente.");
+                }
             }
         }
 

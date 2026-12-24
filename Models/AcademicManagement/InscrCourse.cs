@@ -19,36 +19,32 @@ public class InscrCourse
 
     // Relação N:1 com SchoolCalendar
     [Display(Name = "Calendário Escolar")]
-    [Range(1, int.MaxValue,
-        ErrorMessage = "Selecione um calendário escolar válido.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Selecione um calendário escolar válido.")]
     public int SchoolCalendarId { get; set; }
 
     public SchoolCalendar SchoolCalendar { get; set; } = null!;
 
+    [Required(ErrorMessage = "O {0} é obrigatório.")]
+    [Range(1, 10, ErrorMessage = "O {0} deve estar entre {1} e {2}.")]
     [Display(Name = "Ano do Curso")]
-    [Range(1, 10,
-        ErrorMessage = "O ano do curso deve estar entre 1 e 10.")]
     public int YearCourse { get; set; } = 1;
 
-    [Display(Name = "Data da Inscrição / Renovação")]
+    [Required(ErrorMessage = "A {0} é obrigatória.")]
     [DataType(DataType.Date)]
-    public DateOnly DateInscr { get; set; }
-        = DateOnly.FromDateTime(DateTime.Today);
+    [Display(Name = "Data da Inscrição")]
+    public DateOnly DateInscr { get; set; } = DateOnly.FromDateTime(DateTime.Today);
 
     [Display(Name = "Propina Paga")]
     public bool FeePaid { get; set; } = false;
 
     [Display(Name = "Estado da Inscrição")]
-    public InscrCourseState StateInscrCourse { get; set; }
-        = InscrCourseState.Pendente;
+    public InscrCourseState StateInscrCourse { get; set; } = InscrCourseState.Pendente;
 
     [Display(Name = "Tipo de Inscrição")]
-    public InscrCourseType TypeInscrCourse { get; set; }
-        = InscrCourseType.Inicial;
+    public InscrCourseType TypeInscrCourse { get; set; } = InscrCourseType.Inicial;
 
     // Relação 1:N com InscUC
-    public ICollection<InscrUC> InscUCs { get; set; }
-        = new List<InscrUC>();
+    public ICollection<InscrUC> InscUCs { get; set; } = new List<InscrUC>();
 
 
 }
