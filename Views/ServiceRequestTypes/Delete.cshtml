@@ -37,8 +37,14 @@
                         <dt class="col-sm-4 text-body-secondary mb-2">
                             @Html.DisplayNameFor(model => model.Description)
                         </dt>
-                        <dd class="col-sm-8 mb-0">
+                        <dd class="col-sm-8 mb-3">
                             @(Model.Description ?? "(No description)")
+                        </dd>
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.AllowedRole)
+                        </dt>
+                        <dd class="col-sm-8 mb-0">
+                            @Html.DisplayFor(model => model.AllowedRole)
                         </dd>
                     </dl>
                 </div>
