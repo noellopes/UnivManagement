@@ -10,7 +10,6 @@ namespace UnivManagement.Data
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
 
-            PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
@@ -22,6 +21,8 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            // Attachments go last because they belong to the requests
+            PopulateServiceRequestAttachments(db);
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
@@ -29,43 +30,60 @@ namespace UnivManagement.Data
             // If there are already attachments, do nothing (so the data is not duplicated on every start)
             if (db.ServiceRequestAttachments.Any()) return;
 
-            // An attachment belongs to a request: if there are none yet, create two sample ones
-            if (!db.ServiceRequests.Any())
+            // The requests are added by the methods called before this one: save them so they have their ids
+            db.SaveChanges();
+
+            // An attachment belongs to a request, so without requests there is nothing to attach
+            var requests = db.ServiceRequests
+                .Include(r => r.Type)
+                .OrderBy(r => r.ServiceRequestId)
+                .ToList();
+            if (requests.Count == 0) return;
+
+            var attachments = new List<ServiceRequestAttachment>();
+
+            // Adds an attachment uploaded some hours after the request was created
+            void Add(ServiceRequest request, int hoursAfter, string fileName, int sizeInKb, string? description = null)
             {
-                var type = db.ServiceRequestTypes.OrderBy(t => t.ServiceRequestTypeId).FirstOrDefault();
-                if (type == null)
+                attachments.Add(new ServiceRequestAttachment
                 {
-                    type = new ServiceRequestType { Name = "Certificate" };
-                    db.ServiceRequestTypes.Add(type);
-                }
-
-                var status = db.ServiceRequestStatuses.OrderBy(s => s.DisplayOrder).FirstOrDefault();
-                if (status == null)
-                {
-                    status = new ServiceRequestStatus { Name = "Pending", DisplayOrder = 1, Color = "warning" };
-                    db.ServiceRequestStatuses.Add(status);
-                }
-
-                db.ServiceRequests.AddRange(
-                    new ServiceRequest { Title = "Enrolment certificate for 2026", Type = type, Status = status, RequesterName = "Ana Silva", RequesterEmail = "ana.silva@example.com" },
-                    new ServiceRequest { Title = "Grades transcript", Type = type, Status = status, RequesterName = "Rui Costa", RequesterEmail = "rui.costa@example.com" }
-                );
-                db.SaveChanges();
+                    ServiceRequestId = request.ServiceRequestId,
+                    FileName = fileName,
+                    SizeInKb = sizeInKb,
+                    Description = description,
+                    UploadedAt = request.CreatedAt.AddHours(hoursAfter)
+                });
             }
 
-            var requests = db.ServiceRequests.OrderBy(r => r.ServiceRequestId).Take(2).ToList();
-            var first = requests[0].ServiceRequestId;
-            var second = requests[requests.Count - 1].ServiceRequestId;
-
-            var attachments = new List<ServiceRequestAttachment> {
-                new ServiceRequestAttachment { ServiceRequestId = first, FileName = "enrolment-form.pdf", SizeInKb = 240, Description = "Signed enrolment form." },
-                new ServiceRequestAttachment { ServiceRequestId = first, FileName = "student-card.jpg", SizeInKb = 850, Description = "Front of the student card." },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "payment-receipt.pdf", SizeInKb = 120, Description = "Receipt of the transcript fee." },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "id-document.png", SizeInKb = 1500 },
-                new ServiceRequestAttachment { ServiceRequestId = second, FileName = "justification.docx", SizeInKb = 64, Description = "Why the document is needed." }
-            };
+            // The documents that usually go with each type of request (1 to 3 per request)
+            foreach (var request in requests)
+            {
+                switch (request.Type?.Name)
+                {
+                    case "Certificate":
+                        Add(request, 1, "student-card.jpg", 850, "Front of the student card.");
+                        Add(request, 2, "enrolment-form.pdf", 240, "Signed enrolment form.");
+                        break;
+                    case "Official document":
+                        Add(request, 1, "id-document.png", 1500);
+                        Add(request, 3, "payment-receipt.pdf", 120, "Receipt of the fee.");
+                        Add(request, 4, "justification.docx", 64, "Why the document is needed.");
+                        break;
+                    case "Student support":
+                        Add(request, 1, "study-plan.pdf", 310, "Current study plan.");
+                        Add(request, 2, "questions.txt", 3, "What the student would like to talk about.");
+                        break;
+                    case "Maintenance":
+                        Add(request, 1, "broken-equipment.jpg", 2200, "Photo of the problem.");
+                        break;
+                    default:
+                        Add(request, 1, "proof-of-address.pdf", 180, "Document that supports the request.");
+                        break;
+                }
+            }
 
             db.ServiceRequestAttachments.AddRange(attachments);
+            db.SaveChanges();
         }
 
         private static void PopulateEstadoPossivel(UniversityDbContext db)
@@ -142,6 +160,10 @@ namespace UnivManagement.Data
         {
             // If there are already services, do nothing (so the data is not duplicated on every start)
             if (db.ServiceRequestCatalogItems.Any()) return;
+
+            // The request types are added by the method called before this one but not saved yet:
+            // save them so the query below finds them and they are not created twice
+            db.SaveChanges();
 
             // Request types: reuse the ones that exist (by name) and create only the missing ones
             var types = db.ServiceRequestTypes.ToDictionary(t => t.Name, t => t.ServiceRequestTypeId, StringComparer.OrdinalIgnoreCase);
