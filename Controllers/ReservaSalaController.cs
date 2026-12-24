@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Data;
+using UnivManagement.ViewModels;
 
 public class ReservaSalaController : Controller
 {
@@ -14,16 +15,28 @@ public class ReservaSalaController : Controller
     }
 
     // GET: RESERVASALAS
-    public async Task<IActionResult> Index()    
+    // GET: RESERVASALAS
+    public async Task<IActionResult> Index(int page = 1, string? successMessage = null)
     {
-        return View(await _context.Reserva.ToListAsync());
+        if (successMessage != null)
+        {
+            ViewBag.SuccessMessage = successMessage;
+        }
+
+        var reservas = _context.Reserva
+            .OrderBy(r => r.ReservaSalaId);
+
+        var queryOptions = await QueryOptions<ReservaSala>
+            .CreateAsync(reservas, page);
+
+        return View(queryOptions);
     }
 
     // GET: RESERVASALAS/Details/5
     [HttpGet("ReservaSala/Details/{ReservaSalaId}")]
     public async Task<IActionResult> Details(
-    int? reservasalaid,
-    string? successMessage = null)
+        int? reservasalaid,
+        string? successMessage = null)
     {
         if (reservasalaid == null)
         {
@@ -32,6 +45,7 @@ public class ReservaSalaController : Controller
 
         var reservasala = await _context.Reserva
             .FirstOrDefaultAsync(m => m.ReservaSalaId == reservasalaid);
+
         if (reservasala == null)
         {
             return View("NotFound");
@@ -56,21 +70,48 @@ public class ReservaSalaController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("ReservaSalaId,Responsavel,Motivo,DataInicio,DataFim,Estado,SalaFk")] ReservaSala reservasala)
+    public async Task<IActionResult> Create(
+        [Bind("ReservaSalaId,Responsavel,Motivo,DataInicio,DataFim,SalaFk")]
+        ReservaSala reservasala)
     {
+        // Validar se a data de início é anterior à data atual
+        if (reservasala.DataInicio < DateTime.Now)
+        {
+            ModelState.AddModelError(
+                nameof(ReservaSala.DataInicio),
+                "A data de início não pode ser anterior à data e hora atuais.");
+        }
+
+        // Validar se a data de fim é posterior à data de início
+        if (reservasala.DataFim <= reservasala.DataInicio)
+        {
+            ModelState.AddModelError(
+                nameof(ReservaSala.DataFim),
+                "A data de fim deve ser posterior à data de início.");
+        }
+
+        // Validar a duração máxima da reserva
+        if (reservasala.DataFim - reservasala.DataInicio > TimeSpan.FromDays(2))
+        {
+            ModelState.AddModelError(
+                nameof(ReservaSala.DataFim),
+                "A duração da reserva não pode exceder dois dias.");
+        }
+
         if (ModelState.IsValid)
         {
             _context.Add(reservasala);
             await _context.SaveChangesAsync();
+
             return RedirectToAction(
                 nameof(Details),
                 new
                 {
-        ReservaSalaId = reservasala.ReservaSalaId,
-        successMessage = "Reserva de sala criada com sucesso!"
-    }
-);
+                    ReservaSalaId = reservasala.ReservaSalaId,
+                    successMessage = "Reserva de sala criada com sucesso!"
+                });
         }
+
         return View(reservasala);
     }
 
@@ -84,10 +125,12 @@ public class ReservaSalaController : Controller
         }
 
         var reservasala = await _context.Reserva.FindAsync(reservasalaid);
+
         if (reservasala == null)
         {
             return NotFound();
         }
+
         return View(reservasala);
     }
 
@@ -96,11 +139,38 @@ public class ReservaSalaController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? reservasalaid, [Bind("ReservaSalaId,Responsavel,Motivo,DataInicio,DataFim,Estado,SalaFk")] ReservaSala reservasala)
+    public async Task<IActionResult> Edit(
+        int? reservasalaid,
+        [Bind("ReservaSalaId,Responsavel,Motivo,DataInicio,DataFim,Estado,SalaFk")]
+        ReservaSala reservasala)
     {
         if (reservasalaid != reservasala.ReservaSalaId)
         {
             return NotFound();
+        }
+
+        // Validar se a data de início é anterior à data atual
+        if (reservasala.DataInicio < DateTime.Now)
+        {
+            ModelState.AddModelError(
+                nameof(ReservaSala.DataInicio),
+                "A data de início não pode ser anterior à data e hora atuais.");
+        }
+
+        // Validar se a data de fim é posterior à data de início
+        if (reservasala.DataFim <= reservasala.DataInicio)
+        {
+            ModelState.AddModelError(
+                nameof(ReservaSala.DataFim),
+                "A data de fim deve ser posterior à data de início.");
+        }
+
+        // Validar a duração máxima da reserva
+        if (reservasala.DataFim - reservasala.DataInicio > TimeSpan.FromDays(2))
+        {
+            ModelState.AddModelError(
+                nameof(ReservaSala.DataFim),
+                "A duração da reserva não pode exceder dois dias.");
         }
 
         if (ModelState.IsValid)
@@ -121,15 +191,16 @@ public class ReservaSalaController : Controller
                     throw;
                 }
             }
+
             return RedirectToAction(
                 nameof(Details),
                 new
                 {
-        ReservaSalaId = reservasala.ReservaSalaId,
-        successMessage = "Reserva de sala atualizada com sucesso!"
-    }
-);
+                    ReservaSalaId = reservasala.ReservaSalaId,
+                    successMessage = "Reserva de sala atualizada com sucesso!"
+                });
         }
+
         return View(reservasala);
     }
 
@@ -144,9 +215,14 @@ public class ReservaSalaController : Controller
 
         var reservasala = await _context.Reserva
             .FirstOrDefaultAsync(m => m.ReservaSalaId == reservasalaid);
+
         if (reservasala == null)
         {
-            return NotFound();
+            return RedirectToAction(nameof(Index),
+                new
+                {
+                    successMessage = "Sucesso: A reserva de sala já foi eliminada por outro utilizador."
+                });
         }
 
         return View(reservasala);
@@ -158,13 +234,18 @@ public class ReservaSalaController : Controller
     public async Task<IActionResult> DeleteConfirmed(int? reservasalaid)
     {
         var reservasala = await _context.Reserva.FindAsync(reservasalaid);
+
         if (reservasala != null)
         {
             _context.Reserva.Remove(reservasala);
+            await _context.SaveChangesAsync();
         }
 
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index),
+            new
+            {
+                successMessage = "Reserva de sala eliminada com sucesso!"
+            });
     }
 
     private bool ReservaSalaExists(int? reservasalaid)
