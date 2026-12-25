@@ -3,28 +3,52 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using UnivManagement.Models;
 using UnivManagement.Data;
+using UnivManagement.Services;
+using UnivManagement.ViewModels;
 
 public class ServiceRequestCatalogItemsController : Controller
 {
     private readonly UniversityDbContext _context;
+    private readonly IEligibilityService _eligibility;
 
-    public ServiceRequestCatalogItemsController(UniversityDbContext context)
+    public ServiceRequestCatalogItemsController(UniversityDbContext context, IEligibilityService eligibility)
     {
         _context = context;
+        _eligibility = eligibility;
     }
 
     // GET: SERVICEREQUESTCATALOGITEMS
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int? type, int page = 1, string? successMessage = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
-        return View(await _context.ServiceRequestCatalogItems.Include(c => c.Type).ToListAsync());
+
+        var query = _context.ServiceRequestCatalogItems
+            .Include(c => c.Type)
+            .OrderBy(c => c.Name)
+            .AsQueryable();
+
+        // When a type is given, only its services are listed
+        if (type != null)
+        {
+            query = query.Where(c => c.ServiceRequestTypeId == type);
+
+            ViewBag.Type = type;
+            ViewBag.TypeName = await _context.ServiceRequestTypes
+                .Where(t => t.ServiceRequestTypeId == type)
+                .Select(t => t.Name)
+                .FirstOrDefaultAsync();
+        }
+
+        var model = await QueryOptions<ServiceRequestCatalogItem>.CreateAsync(query, page);
+
+        return View(model);
     }
 
     // GET: SERVICEREQUESTCATALOGITEMS/Details/5
-    public async Task<IActionResult> Details(int? id, string? successMessage = null)
+    public async Task<IActionResult> Details(int? id, int? studentId = null, string? successMessage = null)
     {
         if (id == null)
         {
@@ -44,6 +68,16 @@ public class ServiceRequestCatalogItemsController : Controller
             ViewBag.SuccessMessage = successMessage;
         }
 
+        // A service with a rule can be checked against a student
+        if (servicerequestcatalogitem.EligibilityRule != EligibilityRule.None)
+        {
+            ViewBag.Students = new SelectList(_context.Student.OrderBy(s => s.Name), "StudentId", "Name", studentId);
+            if (studentId != null)
+            {
+                ViewBag.IsEligible = await _eligibility.IsEligibleAsync(servicerequestcatalogitem, studentId);
+            }
+        }
+
         return View(servicerequestcatalogitem);
     }
 
@@ -59,7 +93,7 @@ public class ServiceRequestCatalogItemsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("ServiceRequestCatalogItemId,Name,Description,ServiceRequestTypeId,ProcessingDays,RequiredDocuments,IsActive")] ServiceRequestCatalogItem servicerequestcatalogitem)
+    public async Task<IActionResult> Create([Bind("ServiceRequestCatalogItemId,Name,Description,ServiceRequestTypeId,ProcessingDays,RequiredDocuments,IsActive,EligibilityRule")] ServiceRequestCatalogItem servicerequestcatalogitem)
     {
         // Two services cannot have the same name
         if (_context.ServiceRequestCatalogItems.Any(c => c.Name == servicerequestcatalogitem.Name))
@@ -114,7 +148,7 @@ public class ServiceRequestCatalogItemsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("ServiceRequestCatalogItemId,Name,Description,ServiceRequestTypeId,ProcessingDays,RequiredDocuments,IsActive")] ServiceRequestCatalogItem servicerequestcatalogitem)
+    public async Task<IActionResult> Edit(int? id, [Bind("ServiceRequestCatalogItemId,Name,Description,ServiceRequestTypeId,ProcessingDays,RequiredDocuments,IsActive,EligibilityRule")] ServiceRequestCatalogItem servicerequestcatalogitem)
     {
         if (id != servicerequestcatalogitem.ServiceRequestCatalogItemId)
         {

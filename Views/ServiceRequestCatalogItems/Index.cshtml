@@ -1,7 +1,10 @@
-@model IEnumerable<ServiceRequestCatalogItem>
+@model QueryOptions<ServiceRequestCatalogItem>
 
 @{
     ViewData["Title"] = "Service catalog";
+    var items = Model.Items;
+    int? type = ViewBag.Type;
+    string? typeName = ViewBag.TypeName;
 }
 
 <div class="container py-4">
@@ -21,31 +24,43 @@
     <header class="d-flex flex-wrap justify-content-between align-items-center my-4">
         <div>
             <h1 class="display-6 mb-0">Service catalog</h1>
-            <p class="text-body-secondary mb-0">Services that can be requested from the administrative services.</p>
+            @if (type != null)
+            {
+                <p class="text-body-secondary mb-0">
+                    Services of the type <strong>@(typeName ?? "#" + type)</strong>.
+                    <a asp-action="Index">Show all</a>
+                </p>
+            }
+            else
+            {
+                <p class="text-body-secondary mb-0">Services that can be requested from the administrative services.</p>
+            }
         </div>
         <a asp-action="Create" class="btn btn-primary">New service</a>
     </header>
 
-    @if (Model != null && Model.Any())
+    @if (items.Any())
     {
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>@Html.DisplayNameFor(model => model.Name)</th>
+                        <th>Name</th>
                         <th>Type</th>
                         <th>Processing days</th>
+                        <th>Eligibility rule</th>
                         <th>Active</th>
                         <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in Model)
+                    @foreach (var item in items)
                     {
                         <tr>
                             <td class="fw-semibold">@Html.DisplayFor(modelItem => item.Name)</td>
                             <td>@item.Type?.Name</td>
                             <td>@Html.DisplayFor(modelItem => item.ProcessingDays)</td>
+                            <td>@Html.DisplayFor(modelItem => item.EligibilityRule)</td>
                             <td>
                                 @if (item.IsActive)
                                 {
@@ -72,11 +87,13 @@
                 </tbody>
             </table>
         </div>
+
+        <partial name="_Pagination" model="Model" />
     }
     else
     {
         <div class="alert alert-info" role="alert">
-            There are no services yet. Create the first one.
+            @(type != null ? "There are no services of this type yet." : "There are no services yet. Create the first one.")
         </div>
     }
 </div>

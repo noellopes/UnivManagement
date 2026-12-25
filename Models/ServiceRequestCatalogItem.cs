@@ -25,5 +25,8 @@ namespace UnivManagement.Models
         public string? RequiredDocuments { get; set; }
 
         public bool IsActive { get; set; }
+
+        [Display(Name = "Eligibility rule")]
+        public EligibilityRule EligibilityRule { get; set; }
     }
 }
