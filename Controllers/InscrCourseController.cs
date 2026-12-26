@@ -321,6 +321,7 @@ public class InscrCourseController : Controller
         {
             try
             {
+                // guarda o estado antes da edição para mostrar mensagem personalizada
                 var estadoAntes = await _context.InscrCourse
                     .AsNoTracking()
                     .Where(i => i.InscrCourseId == id)
@@ -330,10 +331,12 @@ public class InscrCourseController : Controller
                 _context.Update(inscrcourse);
                 await _context.SaveChangesAsync();
 
+                // Mensagem de sucesso personalizada dependendo do estado antes e depois da edição
                 var msg = (estadoAntes == InscrCourseState.Pendente && inscrcourse.StateInscrCourse == InscrCourseState.Ativa)
                     ? "Propina confirmada! Estado atualizado automaticamente para 'Ativa'."
                     : "Dados da inscrição atualizados com sucesso.";
 
+                //deppois de guardar redireciona pra pagina detalhes da inscrição
                 return RedirectToAction(
                     nameof(Details),
                     new { id = inscrcourse.InscrCourseId, successMessage = msg });
@@ -532,11 +535,14 @@ public class InscrCourseController : Controller
                 "Esta matrícula já possui uma inscrição registada para este calendário escolar.");
         }
 
+
         if (!isEdit)
         {
+            // estado quando é criada a inscrição, se propina paga -> Ativa, senão -> Pendente
             inscrCourse.StateInscrCourse = inscrCourse.FeePaid
                 ? InscrCourseState.Ativa
                 : InscrCourseState.Pendente;
+
 
             if (inscrCourse.TypeInscrCourse == InscrCourseType.Renovacao)
             {
@@ -608,11 +614,15 @@ public class InscrCourseController : Controller
         });
     }
 
+
+    //atualiza estados das inscrições automaticamente
     private async Task<int> AtualizarEstadosPorCalendarioAsync()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         int changes = 0;
 
+        // obtem inscrições que estão Pendente, Ativa ou AguardaRenovacao,
+        //n~ão preciso das que estão Concluidas, suspensa ou cancelada por incumprimento
         var inscricoes = await _context.InscrCourse
         .Include(i => i.SchoolCalendar)
         .Include(i => i.Enrollment)
@@ -621,6 +631,7 @@ public class InscrCourseController : Controller
             i.StateInscrCourse == InscrCourseState.Ativa ||
             i.StateInscrCourse == InscrCourseState.AguardaRenovacao)
         .ToListAsync();
+
 
         if (!inscricoes.Any()) { 
             return 0; 
@@ -631,6 +642,7 @@ public class InscrCourseController : Controller
             .AsNoTracking()
             .ToListAsync();
 
+        //carrega calendarios escolares
         var allCalendars = await _context.SchoolCalendar
             .OrderBy(sc => sc.StartDate)
             .ToListAsync();
@@ -638,17 +650,23 @@ public class InscrCourseController : Controller
         foreach (var inscr in inscricoes)
         {
 
+            // Verifica se a inscrição já atingiu o total de ECTS do curso
             var totalEctsCurso = studyPlanYears
             .Where(spy => spy.StudyPlanId == inscr.Enrollment.StudyPlanId)
             .Sum(spy => spy.ECTSTotalYear);
 
+
             if (totalEctsCurso > 0 && inscr.Enrollment.SumECTS >= totalEctsCurso)
             {
+                //se SumECTS do aluno >= totalEctsCurso, fica concluido
                 inscr.StateInscrCourse = InscrCourseState.Concluida;
+
 
                 if (inscr.Enrollment.StateEnrollment != EnrollmentState.Concluida)
                 {
+                    //muda estado da matrícula para concluida, se ainda não estiver
                     inscr.Enrollment.StateEnrollment = EnrollmentState.Concluida;
+                    //Atualiza a data de graduazação para a ddata de hoje
                     inscr.Enrollment.DateGrad ??= today;
                 }
 
@@ -659,6 +677,7 @@ public class InscrCourseController : Controller
             // 1. Pendente + propina paga -> Ativa
             if (inscr.StateInscrCourse == InscrCourseState.Pendente && inscr.FeePaid)
             {
+                //inscrição passa a Ativa, quando propina é paga
                 inscr.StateInscrCourse = InscrCourseState.Ativa;
                 changes++;
                 continue;
@@ -670,6 +689,7 @@ public class InscrCourseController : Controller
                 inscr.SchoolCalendar.EndInscrPeriod.HasValue &&
                 today > inscr.SchoolCalendar.EndInscrPeriod.Value)
             {
+                //prazo da inscrição passou e propina não foi paga, inscrição cancelada por incumprimento
                 inscr.StateInscrCourse = InscrCourseState.CanceladaPorIncumprimento;
                 changes++;
                 continue;
@@ -680,6 +700,7 @@ public class InscrCourseController : Controller
                 inscr.SchoolCalendar.EndDate.HasValue &&
                 today > inscr.SchoolCalendar.EndDate.Value)
             {
+                //ano letivo termina, inscrição fica no estado a aguardar renovação
                 inscr.StateInscrCourse = InscrCourseState.AguardaRenovacao;
                 changes++;
                 continue;
