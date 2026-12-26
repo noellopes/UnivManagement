@@ -506,29 +506,33 @@ public class InscrCourseController : Controller
 
     private async Task ValidateBusinessRulesAsync(InscrCourse inscrCourse, bool isEdit)
     {
+        // Verifica existencia de chaves estrangeiras e se a matrícula existe
         var enrollmentExists = await _context.Enrollment
             .AnyAsync(e => e.EnrollmentId == inscrCourse.EnrollmentId);
-
+        //mensagem de erro se a matrícula não existir
         if (!enrollmentExists)
         {
             ModelState.AddModelError(nameof(InscrCourse.EnrollmentId), "A matrícula selecionada não existe.");
         }
 
+        // guarda o calendário escolar para validar dados
         var calendar = await _context.SchoolCalendar
             .FirstOrDefaultAsync(sc => sc.SchoolCalendarId == inscrCourse.SchoolCalendarId);
-
+        //mensagem de erro se o calendário escolar não existir
         if (calendar == null)
         {
             ModelState.AddModelError(nameof(InscrCourse.SchoolCalendarId), "O calendário escolar selecionado não existe.");
             return;
         }
 
+        // uma inscrição é única por matricula e calendario escolar
         // Verificar unicidade (mesma matrícula + mesmo calendário)
         var duplicateExists = await _context.InscrCourse.AnyAsync(ic =>
             ic.EnrollmentId == inscrCourse.EnrollmentId &&
             ic.SchoolCalendarId == inscrCourse.SchoolCalendarId &&
             (!isEdit || ic.InscrCourseId != inscrCourse.InscrCourseId));
 
+        //mensagem de erro se já existir uma inscrição para a mesma matrícula e calendário escolar
         if (duplicateExists)
         {
             ModelState.AddModelError("",
@@ -538,39 +542,50 @@ public class InscrCourseController : Controller
 
         if (!isEdit)
         {
+            // estado inicial da inscrição
             // estado quando é criada a inscrição, se propina paga -> Ativa, senão -> Pendente
             inscrCourse.StateInscrCourse = inscrCourse.FeePaid
                 ? InscrCourseState.Ativa
                 : InscrCourseState.Pendente;
 
 
+            // Regras para renovação de inscrição
             if (inscrCourse.TypeInscrCourse == InscrCourseType.Renovacao)
             {
+                // verifica se a data da inscrição tem algum erro de validação (ex.: vazia ou inválida)
                 var dateHasError = ModelState.TryGetValue(nameof(InscrCourse.DateInscr), out var dState)
                 && dState.Errors.Any();
 
+                // verifica se datas (StartInscrPeriod e EndInscrPeriod) não são NULL
                 if (!dateHasError && calendar.StartInscrPeriod.HasValue && calendar.EndInscrPeriod.HasValue)
                 {
+                    //verifica se data da inscrição está dentro do periodo de renovação do calendario escolar
                     if (inscrCourse.DateInscr < calendar.StartInscrPeriod.Value ||
                         inscrCourse.DateInscr > calendar.EndInscrPeriod.Value)
                     {
+                        //mensagem de erro se a data da inscrição não estiver dentro do periodo de renovação do calendario escolar
                         ModelState.AddModelError(
                             nameof(InscrCourse.DateInscr),
                             $"A renovação só é permitida entre {calendar.StartInscrPeriod.Value:dd/MM/yyyy} e {calendar.EndInscrPeriod.Value:dd/MM/yyyy}.");
                     }
                 }
 
+                // consulta inscrição anterior do aluno da matricula
                 var previousInscr = await _context.InscrCourse
                     .Where(ic => ic.EnrollmentId == inscrCourse.EnrollmentId)
                     .OrderByDescending(ic => ic.YearCourse)
                     .FirstOrDefaultAsync();
 
+                // com base na consulta anterior ferifica 3 situações:
+                // 1.se não tem Inscrição Inicial, não pode renovar tem de ser Inscrição Inicial
                 if (previousInscr == null)
                 {
                     ModelState.AddModelError(
                         nameof(InscrCourse.TypeInscrCourse),
                         "Não existe inscrição anterior para renovar. Selecione 'Inscrição Inicial'.");
                 }
+                // 2. verifica se a propina da inscrição anterior está paga, caso não esteja
+                // não pode renovar, tem de pagar a propina da inscrição anterior primeiro
                 else if (!previousInscr.FeePaid)
                 {
                     ModelState.AddModelError(
@@ -578,6 +593,7 @@ public class InscrCourseController : Controller
                         $"Não é possível renovar: a propina do {previousInscr.YearCourse}.º ano ainda não se encontra paga.");
                 }
                 else
+                // 3. chama função para calcular ano do curso com base no sumECTS da matrícula, se ano do curso não for definido, define automaticamente
                 {
                     inscrCourse.YearCourse = await CalculateYearCourseByEctsAsync(inscrCourse.EnrollmentId);
                     ModelState.Remove(nameof(InscrCourse.YearCourse));
@@ -585,28 +601,37 @@ public class InscrCourseController : Controller
             }
             else if (inscrCourse.YearCourse <= 0)
             {
+                // define valor do ano curso = 1, se não for renovação e ano do curso não estiver definido
                 inscrCourse.YearCourse = 1;
                 ModelState.Remove(nameof(InscrCourse.YearCourse));
             }
         }
     }
 
+
     // GET: InscrCourse/GetSuggestedYear?enrollmentId=5
+    // Retorna o ano do curso sugerido com base no sumECTS da matrícula como
+    // uma especie de API, para ser usado via AJAX no formulário de criação de inscrição
     [HttpGet]
     public async Task<IActionResult> GetSuggestedYear(int enrollmentId)
     {
+        // valores default caso não exista matrícula ou não seja encontrada
         if (enrollmentId <= 0)
             return Json(new { year = 1, sumECTS = 0 });
 
+        // consulta a matricula
         var enrollment = await _context.Enrollment
             .AsNoTracking()
             .FirstOrDefaultAsync(e => e.EnrollmentId == enrollmentId);
-
+        // se não existir registo da matrícula, retorna valores default
         if (enrollment == null)
             return Json(new { year = 1, sumECTS = 0 });
 
+        // chama o metodo auxiliar pra calcular o ano do curso com base no
+        // sumECTS da matrícula
         int suggestedYear = await CalculateYearCourseByEctsAsync(enrollmentId);
-
+        // objeto anonimo em C# e serializado para JSON, com o ano do
+        // curso sugerido e o sumECTS da matrícula
         return Json(new
         {
             year = suggestedYear,
@@ -710,18 +735,28 @@ public class InscrCourseController : Controller
             if (inscr.StateInscrCourse == InscrCourseState.AguardaRenovacao &&
                 inscr.SchoolCalendar.EndDate.HasValue)
             {
+                // procura o proximo calendario escolar (SchoolCalendar) com base na inscrição que acabou
                 var nextCalendar = allCalendars
                     .FirstOrDefault(sc =>
                         sc.StartDate.HasValue &&
                         sc.StartDate.Value > inscr.SchoolCalendar.EndDate.Value);
 
+                // verifica se o periodo de inscrições pra o proximo calendario
+                //escolar já passou, e se sim, altera o estado da matricula geral
+                //para suspensa
                 if (nextCalendar != null &&
                     nextCalendar.EndInscrPeriod.HasValue &&
                     today > nextCalendar.EndInscrPeriod.Value)
                 {
-                    inscr.StateInscrCourse = InscrCourseState.Suspensa;
-                    changes++;
+                    if(inscr.Enrollment.StateEnrollment == EnrollmentState.Ativa)
+                    {
+                        //altera estado para suspensa, se ainda não estiver suspensa
+                        inscr.Enrollment.StateEnrollment = EnrollmentState.Suspensa;
+                        //numero de registos alterados, para guardar no final
+                        changes++;
+                    }
                 }
+
             }
         }
 
