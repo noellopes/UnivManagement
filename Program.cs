@@ -50,6 +50,9 @@ if (app.Environment.IsDevelopment()) {
     app.UseHsts();
 }
 
+    using (var servicesScope = app.Services.CreateScope()) {
+        var db = servicesScope.ServiceProvider.GetService<UniversityDbContext>();
+       // SeedData.Populate(db);
 using (var servicesScope = app.Services.CreateScope()) {
     var serviceProvider = servicesScope.ServiceProvider;
 
