@@ -14,7 +14,7 @@ public class ApplicationStatusHistory
 
     [Required(ErrorMessage = "The status is required.")]
     [Display(Name = "Status")]
-    public int Status { get; set; }
+    public ApplicationStatus Status { get; set; }
 
     [Display(Name = "Changed At")]
     public DateTime ChangedAt { get; set; } = DateTime.Now;
