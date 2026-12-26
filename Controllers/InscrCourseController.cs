@@ -180,7 +180,7 @@ public class InscrCourseController : Controller
         var model = new InscrCourse
         {
             DateInscr = DateOnly.FromDateTime(DateTime.Today),
-            YearCourse = 2,
+            YearCourse = 1,
             StateInscrCourse = InscrCourseState.Pendente,
             TypeInscrCourse = InscrCourseType.Renovacao
         };
@@ -540,7 +540,10 @@ public class InscrCourseController : Controller
 
             if (inscrCourse.TypeInscrCourse == InscrCourseType.Renovacao)
             {
-                if (calendar.StartInscrPeriod.HasValue && calendar.EndInscrPeriod.HasValue)
+                var dateHasError = ModelState.TryGetValue(nameof(InscrCourse.DateInscr), out var dState)
+                && dState.Errors.Any();
+
+                if (!dateHasError && calendar.StartInscrPeriod.HasValue && calendar.EndInscrPeriod.HasValue)
                 {
                     if (inscrCourse.DateInscr < calendar.StartInscrPeriod.Value ||
                         inscrCourse.DateInscr > calendar.EndInscrPeriod.Value)
@@ -611,14 +614,22 @@ public class InscrCourseController : Controller
         int changes = 0;
 
         var inscricoes = await _context.InscrCourse
-            .Include(i => i.SchoolCalendar)
-            .Where(i =>
-                i.StateInscrCourse == InscrCourseState.Pendente ||
-                i.StateInscrCourse == InscrCourseState.Ativa ||
-                i.StateInscrCourse == InscrCourseState.AguardaRenovacao)
-            .ToListAsync();
+        .Include(i => i.SchoolCalendar)
+        .Include(i => i.Enrollment)
+        .Where(i =>
+            i.StateInscrCourse == InscrCourseState.Pendente ||
+            i.StateInscrCourse == InscrCourseState.Ativa ||
+            i.StateInscrCourse == InscrCourseState.AguardaRenovacao)
+        .ToListAsync();
 
-        if (!inscricoes.Any()) return 0;
+        if (!inscricoes.Any()) { 
+            return 0; 
+        }
+
+        // carrega anos dos planos de estudo, sabe-se ects e anos
+        var studyPlanYears = await _context.StudyPlanYear
+            .AsNoTracking()
+            .ToListAsync();
 
         var allCalendars = await _context.SchoolCalendar
             .OrderBy(sc => sc.StartDate)
@@ -626,6 +637,25 @@ public class InscrCourseController : Controller
 
         foreach (var inscr in inscricoes)
         {
+
+            var totalEctsCurso = studyPlanYears
+            .Where(spy => spy.StudyPlanId == inscr.Enrollment.StudyPlanId)
+            .Sum(spy => spy.ECTSTotalYear);
+
+            if (totalEctsCurso > 0 && inscr.Enrollment.SumECTS >= totalEctsCurso)
+            {
+                inscr.StateInscrCourse = InscrCourseState.Concluida;
+
+                if (inscr.Enrollment.StateEnrollment != EnrollmentState.Concluida)
+                {
+                    inscr.Enrollment.StateEnrollment = EnrollmentState.Concluida;
+                    inscr.Enrollment.DateGrad ??= today;
+                }
+
+                changes++;
+                continue;
+            }
+
             // 1. Pendente + propina paga -> Ativa
             if (inscr.StateInscrCourse == InscrCourseState.Pendente && inscr.FeePaid)
             {

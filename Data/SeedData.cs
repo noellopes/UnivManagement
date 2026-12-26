@@ -37,6 +37,7 @@ namespace UnivManagement.Data
             PopulateStudyPlanYears(db);
             PopulateUCs(db);
             PopulateEnrollments(db);
+            PopulateInscrCourses(db);
         }
 
         internal static void PopulateCourses(UniversityDbContext db)
@@ -971,7 +972,7 @@ namespace UnivManagement.Data
             if (!students.Any() || !plans.Any()) return;
 
             var enrollments = new List<Enrollment>
-    {
+        {
         // ==================== LEI2025 ====================
         new Enrollment { StudentId = students["1000001"], StudyPlanId = plans["LEI2025"],   DateInscr = new DateOnly(2025, 9, 10), DateGrad = null,                         SumECTS = 60,  StateEnrollment = EnrollmentState.Ativa },
         new Enrollment { StudentId = students["1000002"], StudyPlanId = plans["LEI2025"],   DateInscr = new DateOnly(2025, 9, 11), DateGrad = null,                         SumECTS = 48,  StateEnrollment = EnrollmentState.Ativa },
@@ -1000,9 +1001,38 @@ namespace UnivManagement.Data
         // ==================== REDES2025 ====================
         new Enrollment { StudentId = students["1000014"], StudyPlanId = plans["REDES2025"], DateInscr = new DateOnly(2025, 9, 13), DateGrad = null,                         SumECTS = 42,  StateEnrollment = EnrollmentState.Ativa },
         new Enrollment { StudentId = students["1000015"], StudyPlanId = plans["REDES2025"], DateInscr = new DateOnly(2024, 9, 15), DateGrad = null,                         SumECTS = 6,   StateEnrollment = EnrollmentState.Cancelada }
-    };
+        };
 
             db.Enrollment.AddRange(enrollments);
+            db.SaveChanges();
+        }
+
+
+        private static void PopulateInscrCourses(UniversityDbContext db)
+        {
+            if (db.InscrCourse.Any()) return;
+
+            var enrollments = db.Enrollment
+                .Include(e => e.Student)
+                .ToDictionary(e => e.Student.NumStudent, e => e.EnrollmentId);
+
+            var cals = db.SchoolCalendar
+                .ToDictionary(sc => sc.Code, sc => sc.SchoolCalendarId);
+
+            if (!enrollments.Any() || !cals.Any()) return;
+
+            var inscrCourses = new List<InscrCourse>
+        {
+        new InscrCourse { EnrollmentId = enrollments["1000001"], SchoolCalendarId = cals["Cad_CTeSP_Licen_26_27"], YearCourse = 2, DateInscr = new DateOnly(2026, 8, 10), FeePaid = true,  StateInscrCourse = InscrCourseState.Ativa,            TypeInscrCourse = InscrCourseType.Renovacao },
+        new InscrCourse { EnrollmentId = enrollments["1000002"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"], YearCourse = 1, DateInscr = new DateOnly(2025, 8, 12), FeePaid = true,  StateInscrCourse = InscrCourseState.Ativa,            TypeInscrCourse = InscrCourseType.Inicial },
+        new InscrCourse { EnrollmentId = enrollments["1000004"], SchoolCalendarId = cals["Cad_CTeSP_Licen_26_27"], YearCourse = 2, DateInscr = new DateOnly(2026, 8, 18), FeePaid = false, StateInscrCourse = InscrCourseState.Pendente,         TypeInscrCourse = InscrCourseType.Renovacao },
+        new InscrCourse { EnrollmentId = enrollments["1000005"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"], YearCourse = 3, DateInscr = new DateOnly(2025, 8, 8),  FeePaid = true,  StateInscrCourse = InscrCourseState.Concluida,        TypeInscrCourse = InscrCourseType.Renovacao },
+        new InscrCourse { EnrollmentId = enrollments["1000006"], SchoolCalendarId = cals["Cad_CTeSP_Licen_25_26"], YearCourse = 1, DateInscr = new DateOnly(2025, 8, 20), FeePaid = true,  StateInscrCourse = InscrCourseState.AguardaRenovacao, TypeInscrCourse = InscrCourseType.Inicial },
+        new InscrCourse { EnrollmentId = enrollments["1000010"], SchoolCalendarId = cals["Cad_Mestrado_26_27"],    YearCourse = 2, DateInscr = new DateOnly(2026, 8, 14), FeePaid = true,  StateInscrCourse = InscrCourseState.Ativa,            TypeInscrCourse = InscrCourseType.Renovacao },
+        new InscrCourse { EnrollmentId = enrollments["1000011"], SchoolCalendarId = cals["Cad_Mestrado_25_26"],    YearCourse = 2, DateInscr = new DateOnly(2025, 8, 11), FeePaid = true,  StateInscrCourse = InscrCourseState.Concluida,        TypeInscrCourse = InscrCourseType.Renovacao }
+        };
+
+            db.InscrCourse.AddRange(inscrCourses);
             db.SaveChanges();
         }
 
