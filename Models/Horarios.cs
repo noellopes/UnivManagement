@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using UnivManagement.Models.AcademicManagement;
-using UnivManagement.Models.AccommodationManagement;
 namespace UnivManagement.Models
 {
     public class Horario : IValidatableObject
