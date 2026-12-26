@@ -1,0 +1,35 @@
+﻿@model UnivManagement.Models.CarteiraDigital
+
+@{
+    ViewData["Title"] = "Detalhes da carteira";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">Carteira @Model.CarteiraDigitalId</h1>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Cliente (id)</dt>
+                    <dd class="col-sm-8">@Model.ClienteId</dd>
+                    <dt class="col-sm-4">Saldo</dt>
+                    <dd class="col-sm-8">@Model.Saldo?.ToString("N2") @Model.Moeda</dd>
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Ativo)
+                        {
+                            <span class="badge bg-success">Ativa</span>
+                        }
+                        else
+                        {
+
+                            <span class="badge bg-secondary">Inativa</span>
+                        }
+                    </dd>
+                </dl>
+                <a asp-action="Edit" asp-route-id="@Model.CarteiraDigitalId" class="btn btn-warning">Editar</a>
+                <a asp-action="Index" class="btn btn-outline-secondary">Voltar à lista</a>
+            </div>
+        </div>
+    </div>
+</div>

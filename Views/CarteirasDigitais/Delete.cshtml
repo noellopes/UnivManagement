@@ -1,0 +1,24 @@
+﻿@model UnivManagement.Models.CarteiraDigital
+
+@{
+    ViewData["Title"] = "Apagar carteira";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 text-danger mb-3">Apagar carteira</h1>
+                <p>Tem a certeza de que quer apagar a carteira <strong>@Model.CarteiraDigitalId</strong> (saldo de @Model.Saldo?.ToString("N2") @Model.Moeda)? Esta ação não pode ser desfeita.</p>
+
+                <form asp-action="Delete" asp-route-id="@Model.CarteiraDigitalId">
+                    <input type="hidden" asp-for="CarteiraDigitalId" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Apagar</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

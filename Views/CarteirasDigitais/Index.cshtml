@@ -1,0 +1,57 @@
+﻿@model IEnumerable<UnivManagement.Models.CarteiraDigital>
+
+@{
+    ViewData["Title"] = "Carteiras digitais";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Carteiras digitais</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Nova carteira</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Cliente</th>
+                    <th>Saldo</th>
+                    <th>Moeda</th>
+                    <th>Estado</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Ainda não existem carteiras.</td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ClienteId</td>
+                        <td>@item.Saldo?.ToString("N2")</td>
+                        <td>@item.Moeda</td>
+                        <td>
+                            @if (item.Ativo)
+                            {
+                                <span class="badge bg-success">Ativa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inativa</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.CarteiraDigitalId" class="btn btn-sm btn-warning">Editar</a>
+                            <a asp-action="Details" asp-route-id="@item.CarteiraDigitalId" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                            <a asp-action="Delete" asp-route-id="@item.CarteiraDigitalId" class="btn btn-sm btn-outline-danger">Apagar</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
