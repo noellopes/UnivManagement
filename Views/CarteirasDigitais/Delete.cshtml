@@ -1,22 +1,40 @@
 ﻿@model UnivManagement.Models.CarteiraDigital
+@using System.Collections.Generic
 
 @{
-    ViewData["Title"] = "Apagar carteira";
+    ViewData["Title"] = "Eliminar carteira";
+    var clientesMap = ViewBag.ClientesMap as IDictionary<int, string>;
+    var clienteTexto = (Model.ClienteId.HasValue && clientesMap != null && clientesMap.TryGetValue(Model.ClienteId.Value, out var nome))
+        ? nome
+        : (Model.ClienteId?.ToString() ?? "-");
 }
 
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card border-danger shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 text-danger mb-3">Apagar carteira</h1>
-                <p>Tem a certeza de que quer apagar a carteira <strong>@Model.CarteiraDigitalId</strong> (saldo de @Model.Saldo?.ToString("N2") @Model.Moeda)? Esta ação não pode ser desfeita.</p>
+            <div class="card-body">
+                <h2 class="h4 text-danger mb-3">Eliminar carteira</h2>
+                <p class="mb-4">Tens a certeza de que queres eliminar esta carteira digital?</p>
 
-                <form asp-action="Delete" asp-route-id="@Model.CarteiraDigitalId">
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Cliente</dt>
+                    <dd class="col-sm-8">@clienteTexto</dd>
+
+                    <dt class="col-sm-4">Saldo</dt>
+                    <dd class="col-sm-8">@((Model.Saldo ?? 0m).ToString("N2"))</dd>
+
+                    <dt class="col-sm-4">Moeda</dt>
+                    <dd class="col-sm-8">@Model.Moeda</dd>
+
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">@(Model.Ativo ? "Ativa" : "Inativa")</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post">
+                    @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="CarteiraDigitalId" />
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-danger">Apagar</button>
-                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-                    </div>
+                    <button type="submit" class="btn btn-danger">Confirmar eliminação</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
                 </form>
             </div>
         </div>

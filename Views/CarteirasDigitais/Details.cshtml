@@ -1,34 +1,37 @@
 ﻿@model UnivManagement.Models.CarteiraDigital
+@using System.Collections.Generic
 
 @{
     ViewData["Title"] = "Detalhes da carteira";
+    var clientesMap = ViewBag.ClientesMap as IDictionary<int, string>;
+    var clienteTexto = (Model.ClienteId.HasValue && clientesMap != null && clientesMap.TryGetValue(Model.ClienteId.Value, out var nome))
+        ? nome
+        : (Model.ClienteId?.ToString() ?? "-");
 }
 
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-4">Carteira @Model.CarteiraDigitalId</h1>
-                <dl class="row mb-4">
-                    <dt class="col-sm-4">Cliente (id)</dt>
-                    <dd class="col-sm-8">@Model.ClienteId</dd>
-                    <dt class="col-sm-4">Saldo</dt>
-                    <dd class="col-sm-8">@Model.Saldo?.ToString("N2") @Model.Moeda</dd>
-                    <dt class="col-sm-4">Estado</dt>
-                    <dd class="col-sm-8">
-                        @if (Model.Ativo)
-                        {
-                            <span class="badge bg-success">Ativa</span>
-                        }
-                        else
-                        {
+            <div class="card-body">
+                <h2 class="h4 mb-4">Detalhes da carteira</h2>
 
-                            <span class="badge bg-secondary">Inativa</span>
-                        }
-                    </dd>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Cliente</dt>
+                    <dd class="col-sm-8">@clienteTexto</dd>
+
+                    <dt class="col-sm-4">Saldo</dt>
+                    <dd class="col-sm-8">@((Model.Saldo ?? 0m).ToString("N2"))</dd>
+
+                    <dt class="col-sm-4">Moeda</dt>
+                    <dd class="col-sm-8">@Model.Moeda</dd>
+
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">@(Model.Ativo ? "Ativa" : "Inativa")</dd>
                 </dl>
-                <a asp-action="Edit" asp-route-id="@Model.CarteiraDigitalId" class="btn btn-warning">Editar</a>
-                <a asp-action="Index" class="btn btn-outline-secondary">Voltar à lista</a>
+
+                <a asp-action="Edit" asp-route-id="@Model.CarteiraDigitalId" class="btn btn-primary">Editar</a>
+                <a asp-action="Delete" asp-route-id="@Model.CarteiraDigitalId" class="btn btn-outline-danger">Eliminar</a>
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
             </div>
         </div>
     </div>

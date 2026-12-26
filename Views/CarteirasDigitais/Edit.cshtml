@@ -7,40 +7,41 @@
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-4">Editar carteira</h1>
+            <div class="card-body">
+                <h2 class="h4 mb-4">Editar carteira</h2>
 
-                <form asp-action="Edit">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                     <input type="hidden" asp-for="CarteiraDigitalId" />
 
                     <div class="mb-3">
-                        <label asp-for="ClienteId" class="form-label">Cliente (id)</label>
-                        <input asp-for="ClienteId" class="form-control" />
+                        <label asp-for="ClienteId" class="form-label"></label>
+                        <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
+                            <option value="">-- Seleciona o cliente --</option>
+                        </select>
                         <span asp-validation-for="ClienteId" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Saldo" class="form-label">Saldo</label>
-                        <input asp-for="Saldo" class="form-control" />
+                        <label asp-for="Saldo" class="form-label"></label>
+                        <input asp-for="Saldo" class="form-control" step="0.01" />
                         <span asp-validation-for="Saldo" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Moeda" class="form-label">Moeda</label>
-                        <input asp-for="Moeda" class="form-control" />
+                        <label asp-for="Moeda" class="form-label"></label>
+                        <input asp-for="Moeda" class="form-control" readonly />
                         <span asp-validation-for="Moeda" class="text-danger"></span>
                     </div>
 
-                    <div class="form-check form-switch mb-4">
+                    <div class="form-check mb-4">
                         <input asp-for="Ativo" class="form-check-input" />
                         <label asp-for="Ativo" class="form-check-label">Carteira ativa</label>
                     </div>
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-warning">Guardar alterações</button>
-                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar alterações</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
                 </form>
             </div>
         </div>
