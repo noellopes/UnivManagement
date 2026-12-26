@@ -1,0 +1,127 @@
+@model UnivManagement.Models.AcademicManagement.InscrCourse
+@using UnivManagement.Models.AcademicManagement
+
+@{
+    ViewData["Title"] = "Editar Inscrição";
+}
+
+<div class="mb-4">
+    <h1 class="h2 mb-1">Editar Inscrição Anual</h1>
+    <p class="text-muted mb-0">Atualize os dados da inscrição ou registe o pagamento da propina.</p>
+</div>
+
+<div class="alert alert-info d-flex align-items-center mb-4" role="alert">
+    <i class="bi bi-info-circle-fill me-3 fs-4" aria-hidden="true"></i>
+    <div>
+        Se a inscrição se encontrar <strong>Pendente</strong> e marcar a propina como paga,
+        o estado será atualizado automaticamente para <strong>Ativa</strong> ao guardar.
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>
+            Dados da Inscrição
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="InscrCourseId" />
+
+            <div class="row g-3">
+                <!-- Matrícula -->
+                <div class="col-md-6">
+                    <label asp-for="EnrollmentId" class="form-label fw-semibold"></label>
+                    <select asp-for="EnrollmentId"
+                            asp-items="ViewBag.EnrollmentId"
+                            class="form-select">
+                        <option value="0">-- Selecione uma matrícula --</option>
+                    </select>
+                    <span asp-validation-for="EnrollmentId" class="text-danger small"></span>
+                </div>
+
+                <!-- Calendário Escolar -->
+                <div class="col-md-6">
+                    <label asp-for="SchoolCalendarId" class="form-label fw-semibold"></label>
+                    <select asp-for="SchoolCalendarId"
+                            asp-items="ViewBag.SchoolCalendarId"
+                            class="form-select">
+                        <option value="0">-- Selecione um calendário escolar --</option>
+                    </select>
+                    <span asp-validation-for="SchoolCalendarId" class="text-danger small"></span>
+                </div>
+
+                <!-- Tipo de Inscrição -->
+                <div class="col-md-4">
+                    <label asp-for="TypeInscrCourse" class="form-label fw-semibold"></label>
+                    <select asp-for="TypeInscrCourse"
+                            asp-items="Html.GetEnumSelectList<InscrCourseType>()"
+                            class="form-select">
+                    </select>
+                    <span asp-validation-for="TypeInscrCourse" class="text-danger small"></span>
+                </div>
+
+                <!-- Ano do Curso -->
+                <div class="col-md-4">
+                    <label asp-for="YearCourse" class="form-label fw-semibold"></label>
+                    <input asp-for="YearCourse" type="number" min="1" max="10" class="form-control" />
+                    <span asp-validation-for="YearCourse" class="text-danger small"></span>
+                </div>
+
+                <!-- Data da Inscrição -->
+                <div class="col-md-4">
+                    <label asp-for="DateInscr" class="form-label fw-semibold"></label>
+                    <input asp-for="DateInscr" type="date" class="form-control" />
+                    <span asp-validation-for="DateInscr" class="text-danger small"></span>
+                </div>
+
+                <!-- Estado -->
+                <div class="col-md-6">
+                    <label asp-for="StateInscrCourse" class="form-label fw-semibold"></label>
+                    <select asp-for="StateInscrCourse"
+                            asp-items="Html.GetEnumSelectList<InscrCourseState>()"
+                            class="form-select">
+                    </select>
+                    <span asp-validation-for="StateInscrCourse" class="text-danger small"></span>
+                </div>
+
+                <!-- Propina Paga -->
+                <div class="col-md-6 d-flex align-items-center">
+                    <div class="form-check form-switch mt-3">
+                        <input asp-for="FeePaid" class="form-check-input" role="switch" />
+                        <label asp-for="FeePaid" class="form-check-label fw-semibold"></label>
+                        <div class="form-text">
+                            Ative se a propina referente a este ano letivo já foi paga.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-end flex-wrap gap-2">
+                <a asp-action="Details" asp-route-id="@Model.InscrCourseId" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-2" aria-hidden="true"></i>
+                    Cancelar
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                    Voltar à Lista
+                </a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
+                    Guardar Alterações
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

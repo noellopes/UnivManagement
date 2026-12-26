@@ -1,0 +1,398 @@
+@model UnivManagement.ViewModels.QueryOptions<UnivManagement.Models.AcademicManagement.InscrCourse>
+@using UnivManagement.Models.AcademicManagement
+
+@{
+    ViewData["Title"] = "Inscrições Anuais";
+
+    var activeFilters = new List<string>();
+
+    if (!string.IsNullOrWhiteSpace(ViewBag.SearchNumStudent as string))
+    {
+        activeFilters.Add($"N.º Estudante: '{ViewBag.SearchNumStudent}'");
+    }
+
+    if (!string.IsNullOrWhiteSpace(ViewBag.SearchName as string))
+    {
+        activeFilters.Add($"Nome: '{ViewBag.SearchName}'");
+    }
+
+    if (ViewBag.CourseId != null)
+    {
+        var courses = ViewBag.Courses as SelectList;
+        var selectedCourse = courses?.FirstOrDefault(c => c.Value == ViewBag.CourseId.ToString())?.Text;
+        activeFilters.Add($"Curso: '{selectedCourse ?? ViewBag.CourseId.ToString()}'");
+    }
+
+    if (ViewBag.SchoolCalendarId != null)
+    {
+        var calendars = ViewBag.SchoolCalendars as SelectList;
+        var selectedCalendar = calendars?.FirstOrDefault(c => c.Value == ViewBag.SchoolCalendarId.ToString())?.Text;
+        activeFilters.Add($"Calendário: '{selectedCalendar ?? ViewBag.SchoolCalendarId.ToString()}'");
+    }
+
+    if (ViewBag.State != null)
+    {
+        activeFilters.Add($"Estado: '{ViewBag.State}'");
+    }
+
+    if (ViewBag.Type != null)
+    {
+        activeFilters.Add($"Tipo: '{ViewBag.Type}'");
+    }
+
+    if (ViewBag.FeePaid != null)
+    {
+        activeFilters.Add((bool)ViewBag.FeePaid ? "Propina: 'Paga'" : "Propina: 'Por pagar'");
+    }
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        @ViewBag.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (ViewBag.WarningMessage != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+        @ViewBag.WarningMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Inscrições Anuais</h1>
+        <p class="text-muted mb-0">Gestão de inscrições e renovações de curso por ano académico</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#searchCard"
+                aria-expanded="false"
+                aria-controls="searchCard">
+            <i class="bi bi-search me-2" aria-hidden="true"></i>
+            Pesquisar
+        </button>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+            Nova Inscrição
+        </a>
+    </div>
+</div>
+
+@if (activeFilters.Any())
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                    <span class="fw-semibold">
+                        <i class="bi bi-funnel-fill text-primary me-1" aria-hidden="true"></i>
+                        Filtros ativos
+                    </span>
+                    <span class="badge rounded-pill text-bg-primary">
+                        @activeFilters.Count
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    @foreach (var filter in activeFilters)
+                    {
+                        <span class="badge rounded-pill bg-body border text-body-secondary px-3 py-2 fw-normal">
+                            <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>
+                            @filter
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary flex-shrink-0">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                Limpar filtros
+            </a>
+        </div>
+    </div>
+}
+
+<div class="collapse mb-4" id="searchCard">
+    <div class="card shadow-sm">
+        <div class="card-header bg-body py-3">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+                Pesquisar Inscrições
+            </h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchNumStudent">N.º de Estudante</label>
+                        <input type="text"
+                               id="searchNumStudent"
+                               name="searchNumStudent"
+                               value="@ViewBag.SearchNumStudent"
+                               class="form-control"
+                               placeholder="Ex.: 1000001" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="searchName">Nome do Estudante</label>
+                        <input type="text"
+                               id="searchName"
+                               name="searchName"
+                               value="@ViewBag.SearchName"
+                               class="form-control"
+                               placeholder="Ex.: Maria Silva" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="courseId">Curso</label>
+                        <select id="courseId"
+                                name="courseId"
+                                class="form-select"
+                                asp-items="ViewBag.Courses">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="schoolCalendarId">Ano Académico / Calendário</label>
+                        <select id="schoolCalendarId"
+                                name="schoolCalendarId"
+                                class="form-select"
+                                asp-items="ViewBag.SchoolCalendars">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="state">Estado</label>
+                        <select id="state"
+                                name="state"
+                                class="form-select">
+                            <option value="">Todos</option>
+                            @foreach (var s in Enum.GetValues<InscrCourseState>())
+                            {
+                                <option value="@s" selected="@(ViewBag.State != null && (InscrCourseState)ViewBag.State == s)">
+                                    @s
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="type">Tipo de Inscrição</label>
+                        <select id="type"
+                                name="type"
+                                class="form-select">
+                            <option value="">Todos</option>
+                            @foreach (var t in Enum.GetValues<InscrCourseType>())
+                            {
+                                <option value="@t" selected="@(ViewBag.Type != null && (InscrCourseType)ViewBag.Type == t)">
+                                    @t
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="feePaid">Propina</label>
+                        <select id="feePaid"
+                                name="feePaid"
+                                class="form-select">
+                            <option value="">Todas</option>
+                            <option value="true" selected="@(ViewBag.FeePaid != null && (bool)ViewBag.FeePaid)">Paga</option>
+                            <option value="false" selected="@(ViewBag.FeePaid != null && !(bool)ViewBag.FeePaid)">Por pagar</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                            Limpar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1" aria-hidden="true"></i>
+                            Aplicar Filtros
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">
+            <i class="bi bi-journal-bookmark me-2" aria-hidden="true"></i>
+            Lista de Inscrições Anuais
+        </h2>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Estudante</th>
+                        <th scope="col">Curso</th>
+                        <th scope="col">Ano Académico</th>
+                        <th scope="col">Ano</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Propina</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    @if (item.Enrollment?.Student != null)
+                                    {
+                                        <div class="fw-semibold">@item.Enrollment.Student.Name</div>
+                                        <small class="text-muted">@item.Enrollment.Student.NumStudent</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">#@item.EnrollmentId</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Enrollment?.StudyPlan?.Course != null)
+                                    {
+                                        <div class="fw-semibold">@item.Enrollment.StudyPlan.Course.Name</div>
+                                        <small class="text-muted">@item.Enrollment.StudyPlan.Course.Code</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.SchoolCalendar?.AcademicYear != null)
+                                    {
+                                        <div class="fw-semibold">
+                                            @item.SchoolCalendar.AcademicYear.StartYear/@item.SchoolCalendar.AcademicYear.EndYear
+                                        </div>
+                                        <small class="text-muted">@item.SchoolCalendar.Code</small>
+                                    }
+                                    else if (item.SchoolCalendar != null)
+                                    {
+                                        <span class="fw-semibold">@item.SchoolCalendar.Code</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge text-bg-primary">@(item.YearCourse).º Ano</span>
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.TypeInscrCourse)
+                                </td>
+                                <td class="text-nowrap">
+                                    @item.DateInscr.ToString("dd/MM/yyyy")
+                                </td>
+                                <td>
+                                    @if (item.FeePaid)
+                                    {
+                                        <span class="badge text-bg-success">
+                                            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Paga
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-warning">
+                                            <i class="bi bi-clock me-1" aria-hidden="true"></i>Por pagar
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (item.StateInscrCourse)
+                                    {
+                                        case InscrCourseState.Ativa:
+                                            <span class="badge text-bg-success">@Html.DisplayFor(modelItem => item.StateInscrCourse)</span>
+                                            break;
+                                        case InscrCourseState.Pendente:
+                                        case InscrCourseState.AguardaRenovacao:
+                                            <span class="badge text-bg-warning">@Html.DisplayFor(modelItem => item.StateInscrCourse)</span>
+                                            break;
+                                        case InscrCourseState.Cancelada:
+                                        case InscrCourseState.CanceladaPorIncumprimento:
+                                        case InscrCourseState.Suspensa:
+                                            <span class="badge text-bg-danger">@Html.DisplayFor(modelItem => item.StateInscrCourse)</span>
+                                            break;
+                                        case InscrCourseState.Concluida:
+                                            <span class="badge text-bg-primary">@Html.DisplayFor(modelItem => item.StateInscrCourse)</span>
+                                            break;
+                                        default:
+                                            <span class="badge text-bg-secondary">@Html.DisplayFor(modelItem => item.StateInscrCourse)</span>
+                                            break;
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <div class="btn-group" role="group" aria-label="Ações para inscrição @item.InscrCourseId">
+                                        <a asp-action="Edit" asp-route-id="@item.InscrCourseId"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Editar" aria-label="Editar inscrição">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Details" asp-route-id="@item.InscrCourseId"
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="Detalhes" aria-label="Detalhes da inscrição">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Delete" asp-route-id="@item.InscrCourseId"
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Eliminar" aria-label="Eliminar inscrição">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <i class="bi bi-inbox fs-2 text-muted d-block mb-2" aria-hidden="true"></i>
+                                <p class="text-muted mb-0">
+                                    @(activeFilters.Any()
+                                        ? "Não existem inscrições correspondentes aos filtros aplicados."
+                                        : "Não existem inscrições registadas.")
+                                </p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="card-footer bg-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <small class="text-muted">
+                <i class="bi bi-list-ul me-1" aria-hidden="true"></i>
+                Total de inscrições: @Model.TotalItems
+            </small>
+
+            <partial name="_Pagination" model="Model" />
+        </div>
+    }
+</div>

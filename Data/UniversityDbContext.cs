@@ -7,9 +7,15 @@ namespace UnivManagement.Data
 {
     public class UniversityDbContext(DbContextOptions<UniversityDbContext> options) : DbContext(options)
     {
+        
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // AcademicYear: impedir anos letivos duplicados (StartYear + EndYear)
+            modelBuilder.Entity<AcademicYear>()
+                .HasIndex(ay => new { ay.StartYear, ay.EndYear })
+                .IsUnique();
 
             // Biblioteca: impedir associações duplicadas entre obras e autores
             modelBuilder.Entity<ObraAutor>()
@@ -103,11 +109,6 @@ namespace UnivManagement.Data
                 .HasIndex(u => u.Telephone)
                 .IsUnique();
 
-            // Indica que o atributo code é unico, não podendo haver duas UCs com o mesmo código:
-            modelBuilder.Entity<Models.AcademicManagement.UC>()
-                .HasIndex(u => u.Code)
-                .IsUnique();
-
             // AccommodationContract: relação com ContractStatus sem eliminação em cascata:
             modelBuilder.Entity<Models.AccommodationManagement.AccommodationContract>()
                 .HasOne(c => c.Status)
@@ -134,8 +135,6 @@ namespace UnivManagement.Data
                 new Models.AccommodationManagement.ContractStatus { ContractStatusId = 2, Name = "Ativo" },
                 new Models.AccommodationManagement.ContractStatus { ContractStatusId = 3, Name = "Terminado" },
                 new Models.AccommodationManagement.ContractStatus { ContractStatusId = 4, Name = "Expirado" });
-        
-        
 
             // Room: número único por residência:
             modelBuilder.Entity<Models.AccommodationManagement.Room>()
@@ -147,6 +146,12 @@ namespace UnivManagement.Data
                 .HasIndex(c => c.Code)
                 .IsUnique();
 
+            // Evita duplicados de graus academicos na tabela AcademicDegree
+            modelBuilder.Entity<Models.AcademicManagement.AcademicDegree>()
+                .HasIndex(a => a.Name)
+                .IsUnique();
+
+
             // StateInscCourse: cada estado tem unico nome
             modelBuilder.Entity<StateInscCourse>()
                 .HasIndex(s => s.Name)
@@ -156,14 +161,17 @@ namespace UnivManagement.Data
             modelBuilder.Entity<Models.AcademicManagement.CourseState>()
                 .HasIndex(cs => cs.Name)
                 .IsUnique();
+
+            // SchoolCalendar: Code is unique
+            modelBuilder.Entity<Models.AcademicManagement.SchoolCalendar>()
+                .HasIndex(c => new { c.Code })
+                .IsUnique();
+
             // StateInscrUc: cada estado de uma inscrição de UC é unico
             modelBuilder.Entity<StateInscrUc>()
                 .HasIndex(s => s.Name)
                 .IsUnique();
 
-            modelBuilder.Entity<InscrCourse>()
-                .Property(i => i.FinalAvgGrade)
-                .HasPrecision(4, 2);
 
             modelBuilder.Entity<InscrUC>()
                 .Property(i => i.Grade)
@@ -175,6 +183,133 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.ApplyConfiguration(new StudyPlanConfiguration());
+            modelBuilder.ApplyConfiguration(new StudyPlanYearConfiguration());
+            modelBuilder.ApplyConfiguration(new UCConfiguration());
+
+            ConfigureAcademicManagementDeleteBehavior(modelBuilder);
+
+            // name unico para cada código de país (CountryPhoneCode):
+            modelBuilder.Entity<Models.AcademicManagement.CountryPhoneCode>()
+                .HasIndex(c => c.Name)
+                .IsUnique();
+
+            // code unico para cada código de país (CountryPhoneCode):
+            modelBuilder.Entity<Models.AcademicManagement.CountryPhoneCode>()
+                .HasIndex(c => c.Code)
+                .IsUnique();
+
+            // Nationality: Name is unique
+            modelBuilder.Entity<Models.AcademicManagement.Nationality>()
+                .HasIndex(n => n.Name)
+                .IsUnique();
+
+            /* ============================================================
+             * Uma nacionalidade usada por um aluno NÃO pode ser apagada
+             * ============================================================ */
+            modelBuilder.Entity<Models.AcademicManagement.Student>()
+                .HasOne(s => s.Nationality)
+                .WithMany()
+                .HasForeignKey(s => s.NationalityId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            /* ============================================================
+             * Um indicativo usado por um aluno NÃO pode ser apagado
+             * ============================================================ */
+            modelBuilder.Entity<Models.AcademicManagement.Student>()
+                .HasOne(s => s.CountryPhoneCode)
+                .WithMany()
+                .HasForeignKey(s => s.CountryPhoneCodeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+
+            // SchoolCalendar: o código do calendário é único
+            modelBuilder.Entity<SchoolCalendar>()
+                .HasIndex(sc => sc.Code)
+                .IsUnique();
+
+            // SchoolCalendar: impedir apagar um Ano Letivo que já tenha calendários associados
+            modelBuilder.Entity<SchoolCalendar>()
+                .HasOne(sc => sc.AcademicYear)
+                .WithMany()
+                .HasForeignKey(sc => sc.AcademicYearId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+
+            // Semester: não pode haver dois semestres com o mesmo OrderNum no mesmo Calendário Escolar
+            modelBuilder.Entity<Semester>()
+                .HasIndex(s => new { s.SchoolCalendarId, s.OrderNum })
+                .IsUnique();
+
+            // Semester: impedir apagar um Calendário Escolar que já tenha semestres associados
+            modelBuilder.Entity<Semester>()
+                .HasOne(s => s.SchoolCalendar)
+                .WithMany()
+                .HasForeignKey(s => s.SchoolCalendarId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Nationality: Name is unique
+            modelBuilder.Entity<Models.AcademicManagement.Nationality>()
+                .HasIndex(n => n.Name)
+                .IsUnique();
+
+
+        }
+
+        private static void ConfigureAcademicManagementDeleteBehavior(ModelBuilder modelBuilder) {
+            // UC is independent: deleting a StudyPlan leaves his UCs orphaned:
+            modelBuilder.Entity<Models.AcademicManagement.UC>()
+                .HasOne(u => u.StudyPlan)
+                .WithMany()
+                .HasForeignKey(u => u.StudyPlanId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Deleting a Course is prohibited if it has at least one StudyPlan:
+            modelBuilder.Entity<Models.AcademicManagement.StudyPlan>()
+                .HasOne(s => s.Course)
+                .WithMany()
+                .HasForeignKey(s => s.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Deleting a StudyPlan also deletes its year rows:
+            modelBuilder.Entity<Models.AcademicManagement.StudyPlanYear>()
+                .HasOne(y => y.StudyPlan)
+                .WithMany()
+                .HasForeignKey(y => y.StudyPlanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            // Enrollment: impedir apagar um Student que já tenha matrículas
+            modelBuilder.Entity<Models.AcademicManagement.Enrollment>()
+                .HasOne(e => e.Student)
+                .WithMany()
+                .HasForeignKey(e => e.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Enrollment: impedir apagar um StudyPlan que já tenha matrículas
+            modelBuilder.Entity<Models.AcademicManagement.Enrollment>()
+                .HasOne(e => e.StudyPlan)
+                .WithMany()
+                .HasForeignKey(e => e.StudyPlanId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+            // InscrCourse: impedir apagar uma matrícula que já tenha inscrições anuais
+            modelBuilder.Entity<Models.AcademicManagement.InscrCourse>()
+                .HasOne(i => i.Enrollment)
+                .WithMany(e => e.InscrCourses)
+                .HasForeignKey(i => i.EnrollmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // InscrCourse: impedir apagar um calendário escolar que já tenha inscrições anuais
+            modelBuilder.Entity<Models.AcademicManagement.InscrCourse>()
+                .HasOne(i => i.SchoolCalendar)
+                .WithMany()
+                .HasForeignKey(i => i.SchoolCalendarId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -210,14 +345,20 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AcademicManagement.InscrUC> InscrUC { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.InscrCourse> InscrCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StudyPlan> StudyPlan { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanUC> StudyPlanUC { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.StudyPlanYear> StudyPlanYear { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.AcademicDegree> AcademicDegree { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.Nationality> Nationality { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServicoFuncionario> ServicoFuncionario { get; set; } = default!;
         public DbSet<PossibleStatus> PossibleStatus { get; set; } = default!;
         public DbSet<UnivManagement.Models.Funcionario> Funcionario { get; set; } = default!;      
         public DbSet<UnivManagement.Models.Convidado> Convidado { get; set; } = default!;
-        public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;     
+        public DbSet<UnivManagement.Models.AcademicManagement.CourseState> CourseState { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscCourse> StateInscCourse { get; set; } = default!;
         public DbSet<UnivManagement.Models.AcademicManagement.StateInscrUc> StateInscrUc { get; set; } = default!;  
+        public DbSet<UnivManagement.Models.AcademicManagement.CourseCalendar> CourseCalendar { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.Semester> Semester { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.CountryPhoneCode> CountryPhoneCode { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AcademicManagement.Enrollment> Enrollment { get; set; } = default!;
         public DbSet<AntigoAluno> AntigosAlunos { get; set; }
         public DbSet<Carreira> Carreiras { get; set; }
         public DbSet<Empresa> Empresas { get; set; }
