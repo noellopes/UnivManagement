@@ -1,6 +1,8 @@
+using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Models.AcademicManagement;
+using UnivManagement.Models.AccommodationManagement;
 
 namespace UnivManagement.Data
 {
@@ -134,6 +136,18 @@ namespace UnivManagement.Data
             modelBuilder.Entity<InscrUC>()
                 .Property(i => i.Grade)
                 .HasPrecision(4, 2);
+
+            // AllocationState: name is unique + fixed rows
+            modelBuilder.Entity<AllocationState>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<AllocationState>().HasData(
+                new AllocationState { AllocationStateId = AllocationStateIds.Proposed, Name = "Proposed" },
+                new AllocationState { AllocationStateId = AllocationStateIds.Confirmed, Name = "Confirmed" },
+                new AllocationState { AllocationStateId = AllocationStateIds.Active, Name = "Active" },
+                new AllocationState { AllocationStateId = AllocationStateIds.Cancelled, Name = "Cancelled" },
+                new AllocationState { AllocationStateId = AllocationStateIds.Ended, Name = "Ended" });
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -184,5 +198,6 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.AllocationState> AllocationState { get; set; } = default!;
     }
 }
