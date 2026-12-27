@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Models.AcademicManagement;
+using UnivManagement.Models.AccommodationManagement;
 
 namespace UnivManagement.Data
 {
@@ -134,6 +135,17 @@ namespace UnivManagement.Data
             modelBuilder.Entity<InscrUC>()
                 .Property(i => i.Grade)
                 .HasPrecision(4, 2);
+
+            // ContractState: name is unique + fixed rows
+            modelBuilder.Entity<ContractState>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<ContractState>().HasData(
+                new ContractState { ContractStateId = ContractStateIds.PendingSignature, Name = "PendingSignature" },
+                new ContractState { ContractStateId = ContractStateIds.Active, Name = "Active" },
+                new ContractState { ContractStateId = ContractStateIds.Terminated, Name = "Terminated" },
+                new ContractState { ContractStateId = ContractStateIds.Cancelled, Name = "Cancelled" });
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -184,5 +196,6 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.ContractState> ContractState { get; set; } = default!;
     }
 }
