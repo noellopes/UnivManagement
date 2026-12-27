@@ -11,7 +11,6 @@ namespace UnivManagement.Data
             if (db == null) throw new ArgumentNullException(nameof(db));
 
             PopulateServiceRequestTypes(db);
-            PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
@@ -22,6 +21,11 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            // The attachments belong to the requests, so they go last
+            PopulateServiceRequestAttachments(db);
+
+            // The attachments method does not save by itself
+            db.SaveChanges();
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
@@ -206,6 +210,7 @@ namespace UnivManagement.Data
             };
 
             db.ServiceRequestStatuses.AddRange(statuses);
+            db.SaveChanges();
         }
 
         private static void PopulateServiceRequestPriorities(UniversityDbContext db)
@@ -373,6 +378,8 @@ namespace UnivManagement.Data
                     CreatedAt = now.AddDays(-1)
                 }
             );
+
+            db.SaveChanges();
         }
 
         private static void PopulateStudents(UniversityDbContext dbContext)
