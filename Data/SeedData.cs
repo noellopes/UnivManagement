@@ -308,79 +308,112 @@ namespace UnivManagement.Data
         {
             if (db == null || db.ServiceRequests.Any()) return;
 
-            var types = db.ServiceRequestTypes.OrderBy(t => t.ServiceRequestTypeId).ToList();
-            var statuses = db.ServiceRequestStatuses.OrderBy(s => s.DisplayOrder).ToList();
-            var open = statuses.Where(s => !s.IsFinal).ToList();
-            var closed = statuses.FirstOrDefault(s => s.IsFinal);
-            if (types.Count == 0 || open.Count == 0) return;
+            var types = db.ServiceRequestTypes.ToDictionary(t => t.Name);
+            var statuses = db.ServiceRequestStatuses.ToDictionary(s => s.Name);
+            var students = db.Student.OrderBy(s => s.StudentId).ToList();
+            var employees = db.Funcionario.Where(f => f.Ativo).OrderBy(f => f.FuncionarioId).ToList();
 
-            // The type with this name, or the first one if it does not exist
-            int TypeId(string name) => (types.FirstOrDefault(t => t.Name == name) ?? types[0]).ServiceRequestTypeId;
+            var statusNames = new[] { "Submitted", "In progress", "Waiting for information", "Resolved", "Rejected", "Cancelled" };
+            if (statusNames.Any(n => !statuses.ContainsKey(n)) || students.Count == 0 || employees.Count < 2) return;
 
-            var submitted = open[0];
-            var inProgress = open[Math.Min(1, open.Count - 1)];
+            // There is no table of teachers yet, so their name and email are written here
+            var teachers = new[]
+            {
+                (Name: "Helena Marques", Email: "helena.marques@upg.pt"),
+                (Name: "Jorge Nunes", Email: "jorge.nunes@upg.pt"),
+                (Name: "Sofia Barros", Email: "sofia.barros@upg.pt"),
+                (Name: "Miguel Teixeira", Email: "miguel.teixeira@upg.pt")
+            };
+            // Person = position in the list of students, employees or teachers
+            var rows = new (string Title, string Type, RequesterRole Role, int Person, string Status, int DaysAgo)[]
+            {
+                ("Enrolment certificate for the Erasmus grant", "Certificate", RequesterRole.Student, 0, "Resolved", 45),
+                ("Official transcript of records", "Official document", RequesterRole.Student, 1, "Resolved", 38),
+                ("Help choosing the elective subjects", "Student support", RequesterRole.Student, 2, "Resolved", 30),
+                ("Instalment plan for the second semester fees", "Tuition and fees", RequesterRole.Student, 3, "In progress", 12),
+                ("Recognition of credits from my previous degree", "Academic recognition", RequesterRole.Student, 4, "Waiting for information", 20),
+                ("Review of the Databases exam", "Exam and grades", RequesterRole.Student, 5, "Resolved", 25),
+                ("Correction of a wrong grade in Mathematics", "Exam and grades", RequesterRole.Student, 6, "Rejected", 33),
+                ("Internship agreement with a company in Guarda", "Internship", RequesterRole.Student, 7, "In progress", 9),
+                ("Learning agreement for the Erasmus semester", "Mobility", RequesterRole.Student, 8, "Waiting for information", 15),
+                ("Application for the merit scholarship", "Scholarship", RequesterRole.Student, 9, "Submitted", 2),
+                ("Attendance certificate for the employer", "Certificate", RequesterRole.Student, 10, "Submitted", 1),
+                ("Fee waiver for a second enrolment", "Tuition and fees", RequesterRole.Student, 11, "Rejected", 28),
+                ("Diploma supplement request", "Official document", RequesterRole.Student, 12, "In progress", 6),
+                ("Cannot access the university email account", "IT support", RequesterRole.Student, 13, "Resolved", 18),
+                ("Cancel my mobility application", "Mobility", RequesterRole.Student, 14, "Cancelled", 22),
+                ("Extra support for a student with special needs", "Student support", RequesterRole.Student, 15, "In progress", 4),
+                ("Complaint about the library opening hours", "Complaint or suggestion", RequesterRole.Student, 16, "Resolved", 11),
+                ("Duplicate of the student card", "Other", RequesterRole.Student, 17, "Cancelled", 14),
+                ("Projector and speakers for the Networks lab", "Teaching resources", RequesterRole.Teacher, 0, "Resolved", 35),
+                ("Book room B1.03 for a final exam", "Room booking", RequesterRole.Teacher, 1, "Resolved", 21),
+                ("Install the new IDE on the lab computers", "IT support", RequesterRole.Teacher, 2, "In progress", 7),
+                ("Room for a guest lecture on 20 January", "Room booking", RequesterRole.Teacher, 3, "Submitted", 3),
+                ("Software licence for the data analysis class", "Teaching resources", RequesterRole.Teacher, 0, "Waiting for information", 10),
+                ("Suggestion: longer breaks between lessons", "Complaint or suggestion", RequesterRole.Teacher, 1, "Rejected", 26),
+                ("Broken projector in room B2.07", "Maintenance", RequesterRole.Employee, 0, "Resolved", 31),
+                ("Leaking window in the secretary's office", "Maintenance", RequesterRole.Employee, 1, "In progress", 8),
+                ("Two new chairs for the reception", "Equipment request", RequesterRole.Employee, 2, "Resolved", 24),
+                ("Certificate of employment", "Human resources", RequesterRole.Employee, 0, "Submitted", 2),
+                ("Holiday leave in February", "Human resources", RequesterRole.Employee, 1, "Resolved", 16),
+                ("Printer out of toner on the second floor", "Maintenance", RequesterRole.Employee, 2, "Waiting for information", 5),
+                ("Network socket not working in office 12", "IT support", RequesterRole.Employee, 0, "In progress", 3),
+                ("New desk lamps for the academic office", "Equipment request", RequesterRole.Employee, 1, "Rejected", 19)
+            };
             var now = DateTime.Now;
 
-            db.ServiceRequests.AddRange(
-                new ServiceRequest
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var row = rows[i];
+                var created = now.AddDays(-row.DaysAgo);
+                // The last change of the request happens before today
+                var span = TimeSpan.FromDays(row.DaysAgo) * 0.8;
+
+                var request = new ServiceRequest
                 {
-                    Title = "Enrolment certificate",
-                    Description = "I need an enrolment certificate to apply for a scholarship.",
-                    ServiceRequestTypeId = TypeId("Certificate"),
-                    ServiceRequestStatusId = submitted.ServiceRequestStatusId,
-                    RequesterName = "Ana Costa",
-                    RequesterEmail = "ana.costa@example.com",
-                    CreatedAt = now.AddDays(-5)
-                },
-                new ServiceRequest
+                    Title = row.Title,
+                    ServiceRequestTypeId = types[row.Type].ServiceRequestTypeId,
+                    ServiceRequestStatusId = statuses[row.Status].ServiceRequestStatusId,
+                    RequesterRole = row.Role,
+                    RequesterName = string.Empty,
+                    RequesterEmail = string.Empty,
+                    CreatedAt = created
+                };
+
+                // Who asks: a student or an employee from the database, or a teacher from the list above
+                if (row.Role == RequesterRole.Student)
                 {
-                    Title = "Copy of my transcript of records",
-                    ServiceRequestTypeId = TypeId("Official document"),
-                    ServiceRequestStatusId = inProgress.ServiceRequestStatusId,
-                    RequesterName = "Rui Santos",
-                    RequesterEmail = "rui.santos@example.com",
-                    AssignedTo = "Academic office",
-                    CreatedAt = now.AddDays(-4),
-                    UpdatedAt = now.AddDays(-2)
-                },
-                new ServiceRequest
-                {
-                    Title = "Help choosing an elective course",
-                    Description = "I would like some guidance before the enrolment period ends.",
-                    ServiceRequestTypeId = TypeId("Student support"),
-                    ServiceRequestStatusId = (closed ?? inProgress).ServiceRequestStatusId,
-                    RequesterName = "Marta Lopes",
-                    RequesterEmail = "marta.lopes@example.com",
-                    AssignedTo = "Student services",
-                    CreatedAt = now.AddDays(-10),
-                    UpdatedAt = now.AddDays(-7),
-                    ClosedAt = closed == null ? null : now.AddDays(-7)
-                },
-                new ServiceRequest
-                {
-                    Title = "Broken projector in room B2.07",
-                    Description = "The projector does not turn on, so the lessons cannot use it.",
-                    ServiceRequestTypeId = TypeId("Maintenance"),
-                    ServiceRequestStatusId = inProgress.ServiceRequestStatusId,
-                    RequesterName = "Pedro Alves",
-                    RequesterEmail = "pedro.alves@example.com",
-                    AssignedTo = "Maintenance team",
-                    CreatedAt = now.AddDays(-2),
-                    UpdatedAt = now.AddDays(-1)
-                },
-                new ServiceRequest
-                {
-                    Title = "Change of contact details",
-                    ServiceRequestTypeId = TypeId("Other"),
-                    ServiceRequestStatusId = submitted.ServiceRequestStatusId,
-                    RequesterName = "Inês Ferreira",
-                    RequesterEmail = "ines.ferreira@example.com",
-                    CreatedAt = now.AddDays(-1)
+                    var student = students[row.Person % students.Count];
+                    request.StudentId = student.StudentId;
+                    request.RequesterName = student.Name;
+                    request.RequesterEmail = student.Email;
                 }
-            );
+                else if (row.Role == RequesterRole.Employee)
+                {
+                    var employee = employees[row.Person % employees.Count];
+                    request.FuncionarioId = employee.FuncionarioId;
+                    request.RequesterName = employee.Nome;
+                    request.RequesterEmail = employee.Email;
+                }
+                else
+                {
+                    var teacher = teachers[row.Person % teachers.Length];
+                    request.RequesterName = teacher.Name;
+                    request.RequesterEmail = teacher.Email;
+                }
+
+                // A closed request has the date when it was closed
+                if (statuses[row.Status].IsFinal)
+                {
+                    request.ClosedAt = created + span;
+                }
+
+                db.ServiceRequests.Add(request);
+            }
 
             db.SaveChanges();
         }
+
 
         private static void PopulateStudents(UniversityDbContext dbContext)
         {
