@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Models.AcademicManagement;
+using UnivManagement.Models.AccommodationManagement;
 
 namespace UnivManagement.Data
 {
@@ -134,6 +135,17 @@ namespace UnivManagement.Data
             modelBuilder.Entity<InscrUC>()
                 .Property(i => i.Grade)
                 .HasPrecision(4, 2);
+
+            modelBuilder.Entity<ApplicationState>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<ApplicationState>().HasData(
+                new ApplicationState { ApplicationStateId = ApplicationStateIds.Submitted, Name = "Submitted" },
+                new ApplicationState { ApplicationStateId = ApplicationStateIds.WaitingList, Name = "WaitingList" },
+                new ApplicationState { ApplicationStateId = ApplicationStateIds.Proposed, Name = "Proposed" },
+                new ApplicationState { ApplicationStateId = ApplicationStateIds.Confirmed, Name = "Confirmed" },
+                new ApplicationState { ApplicationStateId = ApplicationStateIds.Cancelled, Name = "Cancelled" });
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -184,5 +196,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.ApplicationState> ApplicationState { get; set; } = default!;
+
     }
 }
