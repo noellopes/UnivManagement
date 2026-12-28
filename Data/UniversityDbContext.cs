@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Models.AcademicManagement;
-
+using UnivManagement.Models.AccommodationManagement;
 namespace UnivManagement.Data
 {
     public class UniversityDbContext(DbContextOptions<UniversityDbContext> options) : DbContext(options)
@@ -134,6 +134,15 @@ namespace UnivManagement.Data
             modelBuilder.Entity<InscrUC>()
                 .Property(i => i.Grade)
                 .HasPrecision(4, 2);
+            // ResidenceType: name is unique + fixed rows (Female, Male, Mixed)
+            modelBuilder.Entity<ResidenceType>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<ResidenceType>().HasData(
+                new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Female, Name = "Female", GenderCode = "F" },
+                new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Male, Name = "Male", GenderCode = "M" },
+                new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Mixed, Name = "Mixed" });
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -184,5 +193,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceType> ResidenceType { get; set; } = default!;
+
     }
 }
