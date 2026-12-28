@@ -13,6 +13,12 @@ namespace UnivManagement.Controllers
         {
             _context = context;
         }
+        private IActionResult EstadoNotFound(string? mensagem = null)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            ViewData["NotFoundMessage"] = mensagem ?? "O estado de reserva indicado não existe ou foi removido.";
+            return View("NotFound");
+        }
 
         // GET: EstadoReservas
         public async Task<IActionResult> Index()
@@ -28,16 +34,13 @@ namespace UnivManagement.Controllers
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
-            {
-                return NotFound();
-            }
+                return EstadoNotFound("ID de estado de reserva inválido.");
 
             var estadoReserva = await _context.EstadoReservas
-                .FirstOrDefaultAsync(m => m.EstadoReservaId == id);
+                .FirstOrDefaultAsync(m => m.EstadoReservaId == id); // ou m.Id
+
             if (estadoReserva == null)
-            {
-                return NotFound();
-            }
+                return EstadoNotFound();
 
             return View(estadoReserva);
         }
@@ -68,15 +71,12 @@ namespace UnivManagement.Controllers
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
-            {
-                return NotFound();
-            }
+                return EstadoNotFound("ID de estado de reserva inválido.");
 
             var estadoReserva = await _context.EstadoReservas.FindAsync(id);
             if (estadoReserva == null)
-            {
-                return NotFound();
-            }
+                return EstadoNotFound();
+
             return View(estadoReserva);
         }
 
@@ -87,7 +87,7 @@ namespace UnivManagement.Controllers
         {
             if (id != estadoReserva.EstadoReservaId)
             {
-                return NotFound();
+                return EstadoNotFound();
             }
 
             if (ModelState.IsValid)
@@ -103,7 +103,7 @@ namespace UnivManagement.Controllers
                 {
                     if (!EstadoReservaExists(estadoReserva.EstadoReservaId))
                     {
-                        return NotFound();
+                        return EstadoNotFound();
                     }
                     else
                     {
@@ -119,16 +119,13 @@ namespace UnivManagement.Controllers
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
-            {
-                return NotFound();
-            }
+                return EstadoNotFound("ID de estado de reserva inválido.");
 
             var estadoReserva = await _context.EstadoReservas
-                .FirstOrDefaultAsync(m => m.EstadoReservaId == id);
+                .FirstOrDefaultAsync(m => m.EstadoReservaId == id); // ou m.Id
+
             if (estadoReserva == null)
-            {
-                return NotFound();
-            }
+                return EstadoNotFound();
 
             return View(estadoReserva);
         }
@@ -141,7 +138,7 @@ namespace UnivManagement.Controllers
             var estadoReserva = await _context.EstadoReservas.FindAsync(id);
             if (estadoReserva == null)
             {
-                return RedirectToAction(nameof(Index));
+                return EstadoNotFound();
             }
 
             try

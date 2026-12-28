@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using global::UnivManagement.Models;
+using UnivManagement.Models;
 
 namespace UnivManagement.Data
 {
-    public class SeedData
+    public static class SeedData
     {
         internal static void Populate(UniversityDbContext? db)
         {
@@ -13,41 +13,6 @@ namespace UnivManagement.Data
 
             PopulateDepartamentos(db);
             PopulateDocentes(db);
-        }
-
-        private static void PopulateDepartamentos(UniversityDbContext db)
-        {
-            if (db.Departamentos.Any()) return;
-
-            var departamentos = new List<Departamento>
-            {
-                new Departamento
-                {
-                    Nome = "Informática",
-                    Ativo = true,
-                    DataCriacao = new DateTime(2020, 9, 1)
-                },
-                new Departamento
-                {
-                    Nome = "Matemática",
-                    Ativo = true,
-                    DataCriacao = new DateTime(2020, 9, 1)
-                },
-                new Departamento
-                {
-                    Nome = "Gestão",
-                    Ativo = true,
-                    DataCriacao = new DateTime(2020, 9, 1)
-                }
-            };
-
-            db.Departamentos.AddRange(departamentos);
-            db.SaveChanges();
-        }
-        internal static void Populate(UniversityDbContext? db)
-        {
-            if (db == null) throw new ArgumentNullException(nameof(db));
-
             PopulateEstadoReservas(db);
         }
 
@@ -57,24 +22,9 @@ namespace UnivManagement.Data
 
             var departamentos = new List<Departamento>
             {
-                new Departamento
-                {
-                    Nome = "Informática",
-                    Ativo = true,
-                    DataCriacao = new DateTime(2020, 9, 1)
-                },
-                new Departamento
-                {
-                    Nome = "Matemática",
-                    Ativo = true,
-                    DataCriacao = new DateTime(2020, 9, 1)
-                },
-                new Departamento
-                {
-                    Nome = "Gestão",
-                    Ativo = true,
-                    DataCriacao = new DateTime(2020, 9, 1)
-                }
+                new Departamento { Nome = "Informática", Ativo = true, DataCriacao = new DateTime(2020, 9, 1) },
+                new Departamento { Nome = "Matemática", Ativo = true, DataCriacao = new DateTime(2020, 9, 1) },
+                new Departamento { Nome = "Gestão", Ativo = true, DataCriacao = new DateTime(2020, 9, 1) }
             };
 
             db.Departamentos.AddRange(departamentos);
@@ -85,9 +35,9 @@ namespace UnivManagement.Data
         {
             if (db.Docentes.Any()) return;
 
-            var deptInformatica = db.Departamentos.FirstOrDefault(d => d.Nome == " Departamento de Informática");
-            var deptMatematica = db.Departamentos.FirstOrDefault(d => d.Nome == "Departamento de Matemática");
-            var deptGestao = db.Departamentos.FirstOrDefault(d => d.Nome == "Departamento de Gestão");
+            var deptInformatica = db.Departamentos.FirstOrDefault(d => d.Nome == "Informática");
+            var deptMatematica = db.Departamentos.FirstOrDefault(d => d.Nome == "Matemática");
+            var deptGestao = db.Departamentos.FirstOrDefault(d => d.Nome == "Gestão");
 
             var docentes = new List<Docente>
             {
@@ -142,6 +92,7 @@ namespace UnivManagement.Data
                 new Docente { NumDocente = 149, Nome = "Carla Macedo", Nif = "234567939", Email = "carla.macedo149@upg.pt", Telefone = "912345719", Ativo = true, DataAdmissao = new DateTime(2021, 10, 18), Morada = "Avenida 25 de Abril, 78, 6300-505 Guarda", DepartamentoId = deptInformatica?.DepartamentoId },
                 new Docente { NumDocente = 150, Nome = "Fernando Valente", Nif = "234567940", Email = "fernando.valente150@upg.pt", Telefone = "912345720", Ativo = true, DataAdmissao = new DateTime(2022, 9, 26), Morada = "Rua do Carmo, 101, 6300-670 Guarda", DepartamentoId = deptMatematica?.DepartamentoId }
             };
+
             db.Docentes.AddRange(docentes);
             db.SaveChanges();
         }
@@ -152,66 +103,13 @@ namespace UnivManagement.Data
 
             var estados = new List<EstadoReserva>
             {
-
                 new EstadoReserva { Nome = "Confirmada" },
                 new EstadoReserva { Nome = "Cancelada" },
-                new EstadoReserva { Nome = "Consumida" },
-            };
-        private static void PopulateDocentes(UniversityDbContext db)
-        {
-            if (db.Docentes.Any()) return;
-
-            var deptInformatica = db.Departamentos.FirstOrDefault(d => d.Nome == "Informática");
-            var deptMatematica = db.Departamentos.FirstOrDefault(d => d.Nome == "Matemática");
-            var deptGestao = db.Departamentos.FirstOrDefault(d => d.Nome == "Gestão");
-
-            var docentes = new List<Docente>
-            {
-                new Docente
-                {
-                    NumDocente = 101,
-                    Nome = "Ana Martins",
-                    Nif = "234567891",
-                    Email = "ana.martins@upg.pt",
-                    Telefone = "912345671",
-                    Ativo = true,
-                    DataAdmissao = new DateTime(2021, 9, 15),
-                    Morada = "Rua da Universidade, 10",
-                    DepartamentoId = deptInformatica?.DepartamentoId
-                },
-                new Docente
-                {
-                    NumDocente = 102,
-                    Nome = "Carlos Ferreira",
-                    Nif = "234567892",
-                    Email = "carlos.ferreira@upg.pt",
-                    Telefone = "912345672",
-                    Ativo = true,
-                    DataAdmissao = new DateTime(2022, 2, 1),
-                    Morada = "Avenida Central, 45",
-                    DepartamentoId = deptMatematica?.DepartamentoId
-                },
-                new Docente
-                {
-                    NumDocente = 103,
-                    Nome = "Sofia Almeida",
-                    Nif = "234567893",
-                    Email = "sofia.almeida@upg.pt",
-                    Telefone = "912345673",
-                    Ativo = true,
-                    DataAdmissao = new DateTime(2023, 10, 1),
-                    Morada = "Praça do Município, 8",
-                    DepartamentoId = deptGestao?.DepartamentoId
-                }
+                new EstadoReserva { Nome = "Consumida" }
             };
 
             db.EstadoReservas.AddRange(estados);
             db.SaveChanges();
-            db.Docentes.AddRange(docentes);
-            db.SaveChanges();
         }
-
-
     }
 }
-    
