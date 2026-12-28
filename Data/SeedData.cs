@@ -117,7 +117,9 @@ namespace UnivManagement.Data
                 new ServicoFuncionario { Nome = "Ação Social e Apoio ao Estudante", Ativo = true, DataCriacao = DateTime.Now },
                 new ServicoFuncionario { Nome = "Relações Internacionais e Mobilidade", Ativo = true, DataCriacao = DateTime.Now },
                 new ServicoFuncionario { Nome = "Comunicação e Imagem", Ativo = true, DataCriacao = DateTime.Now },
-                new ServicoFuncionario { Nome = "Gabinete Jurídico", Ativo = true, DataCriacao = DateTime.Now }
+                new ServicoFuncionario { Nome = "Gabinete Jurídico", Ativo = true, DataCriacao = DateTime.Now },
+                new ServicoFuncionario { Nome = "Cantina Escolar", Ativo = true, DataCriacao = DateTime.Now
+                }
             };
 
             db.ServicoFuncionario.AddRange(servicos);
@@ -218,7 +220,14 @@ namespace UnivManagement.Data
                     new ServicoFuncionario { Nome = "Recursos Humanos", Ativo = true },
                     new ServicoFuncionario { Nome = "Serviços Académicos", Ativo = true },
                     new ServicoFuncionario { Nome = "Tecnologias de Informação", Ativo = true },
-                    new ServicoFuncionario { Nome = "Gestão Financeira", Ativo = true }
+                    new ServicoFuncionario { Nome = "Contabilidade e Finanças", Ativo = true },
+                    new ServicoFuncionario { Nome = "Manutenção e Instalações", Ativo = true },
+                    new ServicoFuncionario { Nome = "Biblioteca e Documentação", Ativo = true },
+                    new ServicoFuncionario { Nome = "Ação Social e Apoio ao Estudante", Ativo = true },
+                    new ServicoFuncionario { Nome = "Relações Internacionais e Mobilidade", Ativo = true },
+                    new ServicoFuncionario { Nome = "Comunicação e Imagem", Ativo = true },
+                    new ServicoFuncionario { Nome = "Gabinete Jurídico", Ativo = true },
+                    new ServicoFuncionario { Nome = "Cantina Escolar", Ativo = true }
                 };
 
                 db.ServicoFuncionario.AddRange(servicos);
@@ -234,52 +243,78 @@ namespace UnivManagement.Data
             var servicoRH = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Recursos Humanos") ?? servicoPadrao;
             var servicoAcad = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Serviços Académicos") ?? servicoPadrao;
             var servicoTI = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Tecnologias de Informação") ?? servicoPadrao;
-            var servicoFin = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Gestão Financeira") ?? servicoPadrao;
+            var servicoFin = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Contabilidade e Finanças") ?? servicoPadrao;
+            var servicoManut = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Manutenção e Instalações") ?? servicoPadrao;
+            var servicoBiblio = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Biblioteca e Documentação") ?? servicoPadrao;
+            var servicoAcaoSocial = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Ação Social e Apoio ao Estudante") ?? servicoPadrao;
+            var servicoRI = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Relações Internacionais e Mobilidade") ?? servicoPadrao;
+            var servicoCom = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Comunicação e Imagem") ?? servicoPadrao;
+            var servicoJur = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Gabinete Jurídico") ?? servicoPadrao;
+            var servicoCantina = db.ServicoFuncionario.FirstOrDefault(s => s.Nome == "Cantina Escolar") ?? servicoPadrao;
+
+
+            Funcionario F(string nome, string nif, string email, string telefone, bool ativo,
+                          DateTime admissao, string morada, ServicoFuncionario servico) => new Funcionario
+                          {
+                              Nome = nome,
+                              Nif = nif,
+                              Email = email,
+                              Telefone = telefone,
+                              Ativo = ativo,
+                              DataAdmissao = admissao,
+                              Morada = morada,
+                              ServicoFuncionarioId = servico.ServicoFuncionarioId
+                          };
 
             // 3. Adicionar lista de Funcionários iniciais
-            var funcionarios = new List<Funcionario> {
-                new Funcionario {
-                    Nome = "Ana Maria Silva",
-                    Nif = "234567890",
-                    Email = "ana.silva@upg.pt",
-                    Telefone = "912345678",
-                    Ativo = true,
-                    DataAdmissao = new DateTime(2020, 3, 15),
-                    Morada = "Av. são bento, 12, Guarda",
-                    ServicoFuncionarioId = servicoRH.ServicoFuncionarioId
-                },
-                new Funcionario {
-                    Nome = "Carlos Alberto Santos",
-                    Nif = "245678901",
-                    Email = "carlos.santos@upg.pt",
-                    Telefone = "934567890",
-                    Ativo = true,
-                    DataAdmissao = new DateTime(2018, 9, 1),
-                    Morada = "Rua Direita, 45, Guarda",
-                    ServicoFuncionarioId = servicoTI.ServicoFuncionarioId
-                },
-                new Funcionario {
-                    Nome = "Beatriz Rocha",
-                    Nif = "256789012",
-                    Email = "beatriz.rocha@upg.pt",
-                    Telefone = "965432109",
-                    Ativo = true,
-                    DataAdmissao = new DateTime(2021, 1, 10),
-                    Morada = "Rua Duque de bragança, 8, Guarda",
-                    ServicoFuncionarioId = servicoAcad.ServicoFuncionarioId
-                },
-                new Funcionario {
-                    Nome = "João Pedro Ferreira",
-                    Nif = "267890123",
-                    Email = "joao.ferreira@upg.pt",
-                    Telefone = "921122334",
-                    Ativo = false,
-                    DataAdmissao = new DateTime(2019, 6, 20),
-                    Morada = "Paiva couceiro, 102, Guarda",
-                    ServicoFuncionarioId = servicoFin.ServicoFuncionarioId
-                }
+            var funcionarios = new List<Funcionario>
+            {
+                F("Ana Maria Silva", "230137911", "ana.silva@upg.pt", "933530829", true, new DateTime(2017, 11, 2), "Av. São Miguel, 138, Guarda", servicoRH),
+                F("Carlos Alberto Santos", "230275834", "carlos.santos@upg.pt", "917135241", true, new DateTime(2023, 1, 17), "Rua Comandante Salgueiro Maia, 10, Guarda", servicoTI),
+                F("Beatriz João Rocha", "230413757", "beatriz.rocha@upg.pt", "918275367", true, new DateTime(2018, 2, 8), "Av. São Miguel, 142, Guarda", servicoAcad),
+                F("João Pedro Ferreira", "230551670", "joao.ferreira@upg.pt", "961991709", false, new DateTime(2023, 2, 8), "Av. Rainha D. Amélia, 150, Guarda", servicoFin),
+                F("Helena Matos Pedro", "230689590", "helena.pedro@upg.pt", "917655194", true, new DateTime(2006, 4, 2), "Rua Paiva Couceiro, 35, Guarda", servicoRI),
+                F("Rui Carvalho Pedro", "230827519", "rui.pedro@upg.pt", "938031986", true, new DateTime(2009, 9, 4), "Rua Tenente Valadim, 79, Guarda", servicoTI),
+                F("Flavia Teresa Gomes", "230965431", "flavia.gomes@upg.pt", "922728987", true, new DateTime(2023, 10, 21), "Rua Comandante Salgueiro Maia, 96, Guarda", servicoAcaoSocial),
+                F("Paulo Dos Santos Nunes", "231103352", "paulo.nunes@upg.pt", "912053424", true, new DateTime(2023, 1, 20), "Rua Comandante Salgueiro Maia, 128, Guarda", servicoRI),
+                F("Sónia Maria Lopes", "231241275", "sonia.lopes@upg.pt", "966270514", true, new DateTime(2019, 10, 15), "Rua do Encontro, 77, Guarda", servicoJur),
+                F("Ricardo Jorge Pires", "231379196", "ricardo.pires@upg.pt", "924015985", true, new DateTime(2012, 2, 19), "Av. Monsenhor Mendes do Carmo, 135, Guarda", servicoCantina),
+                F("Miguel Almeida Teixeira", "231517106", "miguel.teixeira@upg.pt", "966762565", true, new DateTime(2019, 5, 20), "Av. São Miguel, 31, Guarda", servicoBiblio),
+                F("Inês João Figueiredo", "231655029", "ines.figueiredo@upg.pt", "963767604", true, new DateTime(2015, 3, 16), "Rua Francisco de Passos, 11, Guarda", servicoRH),
+                F("Tiago Silva Cardoso", "231792948", "tiago.cardoso@upg.pt", "916263809", true, new DateTime(2015, 12, 12), "Rua Tenente Valadim, 128, Guarda", servicoCom),
+                F("Daniel Bento Abreu", "231930860", "daniel.abreu@upg.pt", "962153650", true, new DateTime(2007, 5, 16), "Rua dos Álamos, 17, Guarda", servicoCantina),
+                F("Fernanda Ana Costa", "232068780", "fernanda.costa@upg.pt", "916194349", true, new DateTime(2025, 10, 22), "Rua General Humberto Delgado, 115, Guarda", servicoAcaoSocial),
+                F("António João Marques", "232206708", "antonio.marques@upg.pt", "937472506", true, new DateTime(2016, 1, 15), "Rua do Encontro, 44, Guarda", servicoRI),
+                F("Cláudia Rebelo Cunha", "232344620", "claudia.cunha@upg.pt", "919282794", true, new DateTime(2006, 4, 25), "Av. Monsenhor Mendes do Carmo, 34, Guarda", servicoBiblio),
+                F("José Manuel Batista", "232482543", "jose.batista@upg.pt", "927675615", false, new DateTime(2017, 8, 3), "Rua Duque de Bragança, 115, Guarda", servicoManut),
+                F("Rosa Almeida Pinheiro", "232620466", "rosa.pinheiro@upg.pt", "965661367", true, new DateTime(2009, 7, 28), "Rua Paiva Couceiro, 72, Guarda", servicoJur),
+                F("Luís Tomás Fonseca", "232758387", "luis.fonseca@upg.pt", "967019181", true, new DateTime(2017, 4, 5), "Av. São Miguel, 46, Guarda", servicoManut),
+                F("Joaquim Duarte Valente", "232896291", "joaquim.valente@upg.pt", "924891590", true, new DateTime(2012, 1, 16), "Rua General Humberto Delgado, 47, Guarda", servicoJur),
+                F("Margarida Isabel Dias", "233034218", "margarida.dias@upg.pt", "935730012", true, new DateTime(2005, 3, 14), "Rua Paiva Couceiro, 95, Guarda", servicoFin),
+                F("Pedro Almeida Henriques", "233172130", "pedro.henriques@upg.pt", "933105398", true, new DateTime(2021, 10, 21), "Av. Rainha D. Amélia, 14, Guarda", servicoAcad),
+                F("Isabel Simão Moura", "233310053", "isabel.moura@upg.pt", "967583025", true, new DateTime(2017, 7, 13), "Av. São Miguel, 124, Guarda", servicoRH),
+                F("Vasco Pedro Esteves", "233447970", "vasco.esteves@upg.pt", "962044345", true, new DateTime(2011, 2, 7), "Largo Dr. Sá Carneiro, 42, Guarda", servicoAcaoSocial),
+                F("Marta Da Silva Ribeiro", "233585893", "marta.ribeiro@upg.pt", "916705153", true, new DateTime(2024, 1, 4), "Rua Direita, 146, Guarda", servicoJur),
+                F("Nuno Tiago Alves", "233723811", "nuno.alves@upg.pt", "922702289", true, new DateTime(2016, 10, 1), "Av. São Miguel, 54, Guarda", servicoRI),
+                F("Catarina Simões Mendes", "233861734", "catarina.mendes@upg.pt", "963492263", false, new DateTime(2025, 5, 12), "Rua Tenente Valadim, 94, Guarda", servicoAcad),
+                F("Filipe Manuel Antunes", "233999655", "filipe.antunes@upg.pt", "963060950", true, new DateTime(2008, 8, 15), "Largo Dr. Sá Carneiro, 124, Guarda", servicoTI),
+                F("Sara Maria Oliveira", "234137576", "sara.oliveira@upg.pt", "932440905", true, new DateTime(2009, 2, 24), "Rua do Encontro, 68, Guarda", servicoAcaoSocial),
+                F("Hugo Santo Martins", "234275480", "hugo.martins@upg.pt", "963708490", true, new DateTime(2021, 1, 7), "Rua Paiva Couceiro, 93, Guarda", servicoAcad),
+                F("Joana Alexandre Barros", "234413409", "joana.barros@upg.pt", "921453697", true, new DateTime(2021, 5, 21), "Rua General Humberto Delgado, 24, Guarda", servicoManut),
+                F("Bruno Tavares Tiago", "234551321", "bruno.tiago@upg.pt", "939697256", true, new DateTime(2016, 3, 12), "Rua da Estação, 58, Guarda", servicoCom),
+                F("Patrícia Natália Freitas", "234689242", "patricia.freitas@upg.pt", "934742018", true, new DateTime(2024, 4, 26), "Rua Comandante Salgueiro Maia, 103, Guarda", servicoManut),
+                F("André Bento Coelho", "234827165", "andre.coelho@upg.pt", "924354067", true, new DateTime(2021, 8, 12), "Rua dos Álamos, 8, Guarda", servicoCom),
+                F("Raquel Sousa Dos Santos", "234965088", "raquel.santos@upg.pt", "915687865", true, new DateTime(2020, 5, 7), "Rua dos Álamos, 89, Guarda", servicoRI),
+                F("Diogo Filipe Lourenço", "235103004", "diogo.lourenco@upg.pt", "966863966", false, new DateTime(2016, 2, 8), "Av. São Miguel, 59, Guarda", servicoCantina),
+                F("Cristina Da Silva Monteiro", "235240923", "cristina.monteiro@upg.pt", "964300181", true, new DateTime(2015, 4, 16), "Rua Tenente Valadim, 1, Guarda", servicoBiblio),
+                F("Manuel Jorge Correia", "235378844", "manuel.correia@upg.pt", "966771478", true, new DateTime(2025, 2, 27), "Av. Rainha D. Amélia, 31, Guarda", servicoCom),
+                F("Lúcia Noel Santos", "235516767", "lucia.santos@upg.pt", "964344024", true, new DateTime(2020, 3, 14), "Rua da Estação, 86, Guarda", servicoBiblio),
+                F("Gonçalo Fonseca Pacheco", "235654671", "goncalo.pacheco@upg.pt", "917641067", true, new DateTime(2019, 7, 24), "Av. São Miguel, 41, Guarda", servicoRH),
+                F("Manuel Martins Antunes", "235792594", "manuel.antunes@upg.pt", "923131350", true, new DateTime(2005, 3, 19), "Largo Dr. Sá Carneiro, 38, Guarda", servicoFin),
+                F("Maria do Carmo Vaz", "235930512", "maria.vaz@upg.pt", "966878862", true, new DateTime(2009, 9, 18), "Rua Duque de Bragança, 6, Guarda", servicoCantina),
+                F("Armando Antonio Rodrigues", "236068431", "armando.rodrigues@upg.pt", "912724228", true, new DateTime(2021, 12, 5), "Rua Francisco de Passos, 50, Guarda", servicoFin),
+                F("Fátima Neves Garcia", "236206354", "fatima.garcia@upg.pt", "921469656", true, new DateTime(2013, 4, 10), "Rua Paiva Couceiro, 62, Guarda", servicoTI)
             };
-
             db.Funcionario.AddRange(funcionarios);
             db.SaveChanges();
         }
@@ -458,8 +493,10 @@ namespace UnivManagement.Data
             var funcoes = new List<FuncaoDocente>
             {
                 new FuncaoDocente { Nome = "Professor Catedrático" },
-                new FuncaoDocente { Nome = "ProfessorCoordenador " },
-                new FuncaoDocente { Nome = "Professor Auxiliar" },
+                new FuncaoDocente { Nome = "Professor Coordenador " },
+                new FuncaoDocente { Nome = "Professor Convidado" },
+                new FuncaoDocente { Nome = "Professor Adjunto" },
+                new FuncaoDocente { Nome = "Professor Investigador" },
                 new FuncaoDocente { Nome = "Assistente" },
                 new FuncaoDocente { Nome = "Monitor" }
             };
