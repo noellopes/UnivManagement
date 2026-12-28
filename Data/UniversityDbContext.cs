@@ -146,6 +146,17 @@ namespace UnivManagement.Data
                 new ContractState { ContractStateId = ContractStateIds.Active, Name = "Active" },
                 new ContractState { ContractStateId = ContractStateIds.Terminated, Name = "Terminated" },
                 new ContractState { ContractStateId = ContractStateIds.Cancelled, Name = "Cancelled" });
+
+            // PaymentState: name is unique + fixed rows
+            modelBuilder.Entity<PaymentState>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<PaymentState>().HasData(
+                new PaymentState { PaymentStateId = PaymentStateIds.Pending, Name = "Pending" },
+                new PaymentState { PaymentStateId = PaymentStateIds.Paid, Name = "Paid" },
+                new PaymentState { PaymentStateId = PaymentStateIds.Overdue, Name = "Overdue" },
+                new PaymentState { PaymentStateId = PaymentStateIds.Cancelled, Name = "Cancelled" });
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -197,5 +208,6 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.ContractState> ContractState { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.PaymentState> PaymentState { get; set; } = default!;
     }
 }
