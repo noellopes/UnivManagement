@@ -9,7 +9,7 @@ namespace UnivManagement.Data {
         }
 
         public static void SeedDefaultAdmin(UserManager<IdentityUser> userManager) {
-            EnsureUserIsCreatedAsync(userManager, "admin", "Secret123!", [ADMIN_ROLE]).Wait();
+            EnsureUserIsCreatedAsync(userManager, "admin@upg.pt", "Secret123!", [ADMIN_ROLE]).Wait();
         }
 
         public static void SeedUsers(UserManager<IdentityUser> userManager) {
