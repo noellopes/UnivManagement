@@ -15,8 +15,13 @@ namespace UnivManagement.Controllers
         }
 
         // GET: TiposRefeicao
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? successMessage = null)
         {
+            if (successMessage != null)
+            {
+                ViewBag.SuccessMessage = successMessage;
+            }
+
             return View(await _context.TiposRefeicao.ToListAsync());
         }
 
@@ -32,7 +37,7 @@ namespace UnivManagement.Controllers
                 .FirstOrDefaultAsync(m => m.TipoRefeicaoId == id);
             if (tipoRefeicao == null)
             {
-                return NotFound();
+                return View("NotFound");
             }
 
             return View(tipoRefeicao);
@@ -53,7 +58,8 @@ namespace UnivManagement.Controllers
             {
                 _context.Add(tipoRefeicao);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Tipo de refeição criado com sucesso." });
             }
             return View(tipoRefeicao);
         }
@@ -69,7 +75,7 @@ namespace UnivManagement.Controllers
             var tipoRefeicao = await _context.TiposRefeicao.FindAsync(id);
             if (tipoRefeicao == null)
             {
-                return NotFound();
+                return View("NotFound");
             }
             return View(tipoRefeicao);
         }
@@ -95,14 +101,15 @@ namespace UnivManagement.Controllers
                 {
                     if (!TipoRefeicaoExists(tipoRefeicao.TipoRefeicaoId))
                     {
-                        return NotFound();
+                        return View("NotFound");
                     }
                     else
                     {
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Tipo de refeição alterado com sucesso." });
             }
             return View(tipoRefeicao);
         }
@@ -117,9 +124,12 @@ namespace UnivManagement.Controllers
 
             var tipoRefeicao = await _context.TiposRefeicao
                 .FirstOrDefaultAsync(m => m.TipoRefeicaoId == id);
+
+            // Caso o registo já tenha sido eliminado
             if (tipoRefeicao == null)
             {
-                return NotFound();
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Aviso: O tipo de refeição já tinha sido eliminado por outro utilizador." });
             }
 
             ViewData["NumRefeicoes"] = await _context.Refeicoes.CountAsync(r => r.TipoRefeicaoId == id);
@@ -132,9 +142,12 @@ namespace UnivManagement.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var tipoRefeicao = await _context.TiposRefeicao.FindAsync(id);
+
+            // Caso o registo já tenha sido eliminado
             if (tipoRefeicao == null)
             {
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Aviso: O tipo de refeição já tinha sido eliminado por outro utilizador." });
             }
 
             // Não apagar um tipo que ainda tem refeições (senão as refeições seriam apagadas em cascata)
@@ -147,7 +160,8 @@ namespace UnivManagement.Controllers
 
             _context.TiposRefeicao.Remove(tipoRefeicao);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index),
+                new { successMessage = "Tipo de refeição eliminado com sucesso." });
         }
 
         private bool TipoRefeicaoExists(int id)
