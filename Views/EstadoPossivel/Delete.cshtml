@@ -13,11 +13,14 @@
     <div class="col-lg-8">
         <div class="card shadow-sm" style="border-top: 4px solid #dc3545;">
             <div class="card-body">
-                <div class="alert alert-warning" role="alert">
+                <div class="alert alert-danger" role="alert">
                     Esta ação não pode ser desfeita.
                 </div>
 
                 <dl class="row mb-0">
+                    <dt class="col-sm-4">Ordem</dt>
+                    <dd class="col-sm-8">@Model.Ordem</dd>
+
                     <dt class="col-sm-4">Nome do estado</dt>
                     <dd class="col-sm-8">@Model.NomeEstado</dd>
 

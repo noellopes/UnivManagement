@@ -74,26 +74,34 @@ namespace UnivManagement.Data
 
             db.EstadoPossivel.AddRange(new List<EstadoPossivel> {
                 new EstadoPossivel {
+                    Ordem = 1,
                     NomeEstado = "Submetida",
                     Descricao = "A candidatura foi submetida pelo estudante e aguarda análise."
                 },
                 new EstadoPossivel {
+                    Ordem = 2,
+                    NomeEstado = "A aguardar documentos",
+                    Descricao = "Foram pedidos documentos em falta ou correções ao estudante."
+
+                },
+                
+                new EstadoPossivel {
+                    Ordem = 3,
                     NomeEstado = "Em análise",
                     Descricao = "A candidatura está a ser analisada por um técnico dos serviços de ação social."
                 },
                 new EstadoPossivel {
-                    NomeEstado = "A aguardar documentos",
-                    Descricao = "Foram pedidos documentos em falta ou correções ao estudante."
-                },
-                new EstadoPossivel {
+                    Ordem = 4,
                     NomeEstado = "Aprovada",
                     Descricao = "A candidatura cumpre os critérios de elegibilidade e a bolsa foi atribuída."
                 },
                 new EstadoPossivel {
+                    Ordem = 5,
                     NomeEstado = "Rejeitada",
                     Descricao = "A candidatura não cumpre os critérios de elegibilidade."
                 },
                 new EstadoPossivel {
+                    Ordem = 6,
                     NomeEstado = "Cancelada",
                     Descricao = "A candidatura foi cancelada pelo estudante ou anulada pelos serviços."
                 }
