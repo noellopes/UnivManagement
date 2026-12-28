@@ -1,7 +1,7 @@
-@model UnivManagement.Models.FuncaoDocente
+@model UnivManagement.Models.CategoriaDocente
 
 @{
-    ViewData["Title"] = "Eliminar Função Docente";
+    ViewData["Title"] = "Eliminar Categoria Docente";
 }
 
 <div class="row justify-content-center">
@@ -15,7 +15,7 @@
                 <h5 class="card-title mb-0 fw-bold d-flex align-items-center">
                     <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i> Confirmar Eliminação
                 </h5>
-                <!--   <span class="badge bg-white text-danger rounded-pill px-3 py-2 fw-bold">ID: #@Model?.FuncaoDocenteId</span> -->
+                <!--   <span class="badge bg-white text-danger rounded-pill px-3 py-2 fw-bold">ID: #@Model?.CategoriaDocenteId</span> -->
             </div>
 
             <!-- Corpo dos Detalhes -->
@@ -33,7 +33,7 @@
                 <div class="bg-light p-3 rounded-3 border mb-4">
                     <dl class="row mb-0">
 
-                        <!-- Nome da Função -->
+                        <!-- Nome da Categoria -->
                         <dt class="col-sm-4 text-muted fw-semibold small text-uppercase">
                             <i class="bi bi-person-badge-fill me-1 text-danger"></i> @Html.DisplayNameFor(model => model.Nome)
                         </dt>
@@ -82,7 +82,7 @@
                     </a>
                     <!-- Botão que abre a Janela Modal -->
                     <button type="button" class="btn btn-danger bg-gradient rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalConfirmacaoDelete">
-                        <i class="bi bi-trash-fill me-1"></i> Eliminar Função
+                        <i class="bi bi-trash-fill me-1"></i> Eliminar Categoria
                     </button>
                 </div>
 
@@ -113,7 +113,7 @@
                 </div>
                 <h4 class="fw-bold text-dark mb-2">Tem a certeza?</h4>
                 <p class="text-muted mb-0">
-                    Está prestes a apagar permanentemente a função docente <strong>"@Model?.Nome"</strong>. Esta ação não poderá ser anulada.
+                    Está prestes a apagar permanentemente a categoria docente <strong>"@Model?.Nome"</strong>. Esta ação não poderá ser anulada.
                 </p>
             </div>
 
@@ -124,7 +124,7 @@
                 </button>
 
                 <form asp-action="Delete" class="m-0">
-                    <input type="hidden" asp-for="FuncaoDocenteId" />
+                    <input type="hidden" asp-for="CategoriaDocenteId" />
                     <button type="submit" class="btn btn-danger bg-gradient rounded-pill px-4 fw-bold shadow-sm">
                         <i class="bi bi-check-circle-fill me-1"></i> Sim, Eliminar
                     </button>
