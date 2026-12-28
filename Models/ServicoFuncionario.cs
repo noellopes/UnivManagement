@@ -13,5 +13,8 @@ namespace UnivManagement.Models
         public bool Ativo { get; set; } = true;
 
         public DateTime DataCriacao { get; set; } = DateTime.Now;
+
+        // Propriedade de navegação inversa:
+        public ICollection<Funcionario>? Funcionarios { get; set; }
     }
 }

@@ -165,8 +165,26 @@ public class ServicoFuncionarioController : Controller
         var servicofuncionario = await _context.ServicoFuncionario.FindAsync(servicofuncionarioid);
         if (servicofuncionario != null)
         {
-            _context.ServicoFuncionario.Remove(servicofuncionario);
-            await _context.SaveChangesAsync();
+
+            try
+            {
+                _context.ServicoFuncionario.Remove(servicofuncionario);
+                await _context.SaveChangesAsync();
+            }
+            catch 
+            {
+
+                if (_context.Funcionario.Where(f => f.ServicoFuncionarioId == servicofuncionario.ServicoFuncionarioId).Any())
+                {
+                    ModelState.AddModelError("", "Este Servço esta associado a um funcionário. se deseja eliminar o serviço, por favor remova primeiro os funcionários associados.");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "O serviço não pode ser eliminado. Por favor tente mais tarde. Se o problema persistir, contacte o administrador.");
+                }
+                return View(servicofuncionario);
+            }
+           
         }
 
         return RedirectToAction(nameof(Index), new { successMessage = "Serviço de funcionário eliminado com sucesso." });
