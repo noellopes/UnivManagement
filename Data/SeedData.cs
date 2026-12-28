@@ -22,6 +22,11 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+
+            // Gestão de Cantina
+            PopulateTiposRefeicao(db);
+            PopulateRefeicoes(db);
+            PopulateConvidados(db);
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
@@ -465,6 +470,151 @@ namespace UnivManagement.Data
             };
 
             db.FuncaoDocente.AddRange(funcoes);
+            db.SaveChanges();
+        }
+
+        private static void PopulateTiposRefeicao(UniversityDbContext db)
+        {
+            if (db.TiposRefeicao.Any()) return;
+
+            var tipos = new List<TipoRefeicao>
+            {
+                new TipoRefeicao { Nome = "Carne" },
+                new TipoRefeicao { Nome = "Peixe" },
+                new TipoRefeicao { Nome = "Vegetariano" }
+            };
+
+            db.TiposRefeicao.AddRange(tipos);
+            db.SaveChanges();
+        }
+
+        private static void PopulateRefeicoes(UniversityDbContext db)
+        {
+            if (db.Refeicoes.Any()) return;
+
+            var carne = db.TiposRefeicao.First(t => t.Nome == "Carne");
+            var peixe = db.TiposRefeicao.First(t => t.Nome == "Peixe");
+            var vegetariano = db.TiposRefeicao.First(t => t.Nome == "Vegetariano");
+
+            var refeicoes = new List<Refeicao>
+            {
+                new Refeicao { Nome = "Bitoque",                             Preco = 3.50m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Frango assado",                       Preco = 3.90m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Febras grelhadas",                    Preco = 3.60m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Carne de porco à alentejana",         Preco = 4.20m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Bife de peru grelhado",               Preco = 3.80m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Rojões à minhota",                    Preco = 4.30m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Arroz de pato",                       Preco = 4.10m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Frango de caril",                     Preco = 3.70m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Lombo de porco assado",               Preco = 3.90m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Almôndegas com esparguete",           Preco = 3.40m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Feijoada à transmontana",             Preco = 4.50m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Cozido à portuguesa",                 Preco = 4.80m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Jardineira de vitela",                Preco = 4.00m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Hambúrguer no pão",                   Preco = 3.20m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Strogonoff de frango",                Preco = 3.90m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Lasanha de carne",                    Preco = 4.20m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Coxas de frango no forno",            Preco = 3.60m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Bifanas à moda da casa",              Preco = 3.30m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Entrecosto grelhado",                 Preco = 4.10m, TipoRefeicaoId = carne.TipoRefeicaoId },
+                new Refeicao { Nome = "Massa à bolonhesa",                   Preco = 3.50m, TipoRefeicaoId = carne.TipoRefeicaoId },
+
+                new Refeicao { Nome = "Bacalhau à Brás",                     Preco = 4.20m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Salmão grelhado",                     Preco = 4.50m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Bacalhau com natas",                  Preco = 4.40m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Pescada cozida com legumes",          Preco = 3.90m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Sardinhas assadas",                   Preco = 3.80m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Dourada grelhada",                    Preco = 4.60m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Arroz de marisco",                    Preco = 5.20m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Filetes de pescada com arroz de tomate", Preco = 3.90m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Caldeirada de peixe",                 Preco = 4.70m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Polvo à lagareiro",                   Preco = 5.50m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Atum grelhado",                       Preco = 4.80m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Bacalhau à Gomes de Sá",              Preco = 4.40m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Carapaus fritos",                     Preco = 3.60m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Arroz de polvo",                      Preco = 4.90m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Robalo grelhado",                     Preco = 4.80m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Pataniscas de bacalhau",              Preco = 3.80m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Lulas grelhadas",                     Preco = 4.30m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+                new Refeicao { Nome = "Massada de peixe",                    Preco = 4.60m, TipoRefeicaoId = peixe.TipoRefeicaoId },
+
+                new Refeicao { Nome = "Lasanha de legumes",                  Preco = 3.20m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Caril de grão",                       Preco = 4.00m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Hambúrguer de feijão",                Preco = 3.50m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Risotto de cogumelos",                Preco = 4.20m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Tofu salteado com legumes",           Preco = 3.90m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Quiche de espinafres",                Preco = 3.40m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Chili vegetariano",                   Preco = 3.60m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Esparguete com molho de tomate e manjericão", Preco = 3.10m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Empadão de lentilhas",                Preco = 3.70m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Wrap de falafel",                     Preco = 3.80m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Arroz de legumes",                    Preco = 3.00m, TipoRefeicaoId = vegetariano.TipoRefeicaoId },
+                new Refeicao { Nome = "Seitan grelhado",                     Preco = 4.10m, TipoRefeicaoId = vegetariano.TipoRefeicaoId }
+            };
+
+            db.Refeicoes.AddRange(refeicoes);
+            db.SaveChanges();
+        }
+
+        private static void PopulateConvidados(UniversityDbContext db)
+        {
+            if (db.Convidado.Any()) return;
+
+            var convidados = new List<Convidado>
+            {
+                new Convidado { Nome = "Marta Isabel Lopes",           Nif = "310000011", Email = "marta.lopes@exemplo.pt",       Telefone = "913000000", Ativo = true },
+                new Convidado { Nome = "Rui Miguel Carvalho",          Nif = "310000148", Email = "rui.carvalho@exemplo.pt",      Telefone = "923001117", Ativo = true },
+                new Convidado { Nome = "Sofia Alexandra Pires",        Nif = "310000285", Email = "sofia.pires@exemplo.pt",       Telefone = "933002234", Ativo = true },
+                new Convidado { Nome = "Tiago Filipe Moura",           Nif = "310000422", Email = "tiago.moura@exemplo.pt",       Telefone = "963003351", Ativo = true },
+                new Convidado { Nome = "Inês Maria Ventura",           Nif = "310000559", Email = "ines.ventura@exemplo.pt",      Telefone = "913004468", Ativo = true },
+                new Convidado { Nome = "Miguel José Quintela",         Nif = "310000696", Email = "miguel.quintela@exemplo.pt",   Telefone = "923005585", Ativo = true },
+                new Convidado { Nome = "Joana Cristina Brito",         Nif = "310000833", Email = "joana.brito@exemplo.pt",       Telefone = "933006702", Ativo = false },
+                new Convidado { Nome = "Pedro Manuel Valente",         Nif = "310000970", Email = "pedro.valente@exemplo.pt",     Telefone = "963007819", Ativo = true },
+                new Convidado { Nome = "Carolina Sofia Neto",          Nif = "310001107", Email = "carolina.neto@exemplo.pt",     Telefone = "913008936", Ativo = true },
+                new Convidado { Nome = "Diogo André Faria",            Nif = "310001244", Email = "diogo.faria@exemplo.pt",       Telefone = "923010053", Ativo = true },
+                new Convidado { Nome = "Beatriz Luísa Cordeiro",       Nif = "310001381", Email = "beatriz.cordeiro@exemplo.pt",  Telefone = "933011170", Ativo = true },
+                new Convidado { Nome = "Gonçalo Pedro Paiva",          Nif = "310001518", Email = "goncalo.paiva@exemplo.pt",     Telefone = "963012287", Ativo = true },
+                new Convidado { Nome = "Leonor Margarida Esteves",     Nif = "310001655", Email = "leonor.esteves@exemplo.pt",    Telefone = "913013404", Ativo = true },
+                new Convidado { Nome = "Francisco Xavier Leite",       Nif = "310001792", Email = "francisco.leite@exemplo.pt",   Telefone = "923014521", Ativo = false },
+                new Convidado { Nome = "Matilde Rosa Garcia",          Nif = "310001929", Email = "matilde.garcia@exemplo.pt",    Telefone = "933015638", Ativo = true },
+                new Convidado { Nome = "Rodrigo António Magalhães",    Nif = "310002066", Email = "rodrigo.magalhaes@exemplo.pt", Telefone = "963016755", Ativo = true },
+                new Convidado { Nome = "Mariana Gabriela Rebelo",      Nif = "310002203", Email = "mariana.rebelo@exemplo.pt",    Telefone = "913017872", Ativo = true },
+                new Convidado { Nome = "Duarte Nuno Calado",           Nif = "310002340", Email = "duarte.calado@exemplo.pt",     Telefone = "923018989", Ativo = true },
+                new Convidado { Nome = "Catarina Teresa Godinho",      Nif = "310002477", Email = "catarina.godinho@exemplo.pt",  Telefone = "933020106", Ativo = true },
+                new Convidado { Nome = "Henrique Paulo Sequeira",      Nif = "310002614", Email = "henrique.sequeira@exemplo.pt", Telefone = "963021223", Ativo = true },
+                new Convidado { Nome = "Lara Vitória Seixas",          Nif = "310002751", Email = "lara.seixas@exemplo.pt",       Telefone = "913022340", Ativo = false },
+                new Convidado { Nome = "Afonso Rafael Couto",          Nif = "310002888", Email = "afonso.couto@exemplo.pt",      Telefone = "923023457", Ativo = true },
+                new Convidado { Nome = "Rita Joana Barreto",           Nif = "310003025", Email = "rita.barreto@exemplo.pt",      Telefone = "933024574", Ativo = true },
+                new Convidado { Nome = "Vasco Tiago Morais",           Nif = "310003162", Email = "vasco.morais@exemplo.pt",      Telefone = "963025691", Ativo = true },
+                new Convidado { Nome = "Helena Lúcia Lacerda",         Nif = "310003299", Email = "helena.lacerda@exemplo.pt",    Telefone = "913026808", Ativo = true },
+                new Convidado { Nome = "Tomás Duarte Vaz",             Nif = "310003436", Email = "tomas.vaz@exemplo.pt",         Telefone = "923027925", Ativo = true },
+                new Convidado { Nome = "Filipa Carla Gaspar",          Nif = "310003573", Email = "filipa.gaspar@exemplo.pt",     Telefone = "933029042", Ativo = true },
+                new Convidado { Nome = "Martim Simão Correia",         Nif = "310003710", Email = "martim.correia@exemplo.pt",    Telefone = "963030159", Ativo = false },
+                new Convidado { Nome = "Clara Raquel Bastos",          Nif = "310003847", Email = "clara.bastos@exemplo.pt",      Telefone = "913031276", Ativo = true },
+                new Convidado { Nome = "Bernardo Jorge Sardinha",      Nif = "310003984", Email = "bernardo.sardinha@exemplo.pt", Telefone = "923032393", Ativo = true },
+                new Convidado { Nome = "Teresa Fernanda Melo",         Nif = "310004121", Email = "teresa.melo@exemplo.pt",       Telefone = "933033510", Ativo = true },
+                new Convidado { Nome = "Guilherme Luís Abreu",         Nif = "310004258", Email = "guilherme.abreu@exemplo.pt",   Telefone = "963034627", Ativo = true },
+                new Convidado { Nome = "Raquel Inês Lobo",             Nif = "310004395", Email = "raquel.lobo@exemplo.pt",       Telefone = "913035744", Ativo = true },
+                new Convidado { Nome = "Simão Ricardo Matias",         Nif = "310004532", Email = "simao.matias@exemplo.pt",      Telefone = "923036861", Ativo = true },
+                new Convidado { Nome = "Daniela Marta Henriques",      Nif = "310004669", Email = "daniela.henriques@exemplo.pt", Telefone = "933037978", Ativo = false },
+                new Convidado { Nome = "Lourenço João Pacheco",        Nif = "310004806", Email = "lourenco.pacheco@exemplo.pt",  Telefone = "963039095", Ativo = true },
+                new Convidado { Nome = "Patrícia Beatriz Fontes",      Nif = "310004943", Email = "patricia.fontes@exemplo.pt",   Telefone = "913040212", Ativo = true },
+                new Convidado { Nome = "Gustavo Diogo Mota",           Nif = "310005080", Email = "gustavo.mota@exemplo.pt",      Telefone = "923041329", Ativo = true },
+                new Convidado { Nome = "Mafalda Leonor Aguiar",        Nif = "310005217", Email = "mafalda.aguiar@exemplo.pt",    Telefone = "933042446", Ativo = true },
+                new Convidado { Nome = "Hugo Henrique Pinheiro",       Nif = "310005354", Email = "hugo.pinheiro@exemplo.pt",     Telefone = "963043563", Ativo = true },
+                new Convidado { Nome = "Vera Patrícia Rosário",        Nif = "310005491", Email = "vera.rosario@exemplo.pt",      Telefone = "913044680", Ativo = true },
+                new Convidado { Nome = "Nuno Gonçalo Branco",          Nif = "310005628", Email = "nuno.branco@exemplo.pt",       Telefone = "923045797", Ativo = false },
+                new Convidado { Nome = "Bruna Mariana Toscano",        Nif = "310005765", Email = "bruna.toscano@exemplo.pt",     Telefone = "933046914", Ativo = true },
+                new Convidado { Nome = "Ricardo Vasco Salgado",        Nif = "310005902", Email = "ricardo.salgado@exemplo.pt",   Telefone = "963048031", Ativo = true },
+                new Convidado { Nome = "Alice Cláudia Viegas",         Nif = "310006039", Email = "alice.viegas@exemplo.pt",      Telefone = "913049148", Ativo = true },
+                new Convidado { Nome = "Fábio Rui Prates",             Nif = "310006176", Email = "fabio.prates@exemplo.pt",      Telefone = "923050265", Ativo = true },
+                new Convidado { Nome = "Eva Paula Patrício",           Nif = "310006313", Email = "eva.patricio@exemplo.pt",      Telefone = "933051382", Ativo = true },
+                new Convidado { Nome = "Sérgio Hugo Frade",            Nif = "310006450", Email = "sergio.frade@exemplo.pt",      Telefone = "963052499", Ativo = true },
+                new Convidado { Nome = "Íris Ana Coutinho",            Nif = "310006587", Email = "iris.coutinho@exemplo.pt",     Telefone = "913053616", Ativo = false },
+                new Convidado { Nome = "Jorge Carlos Nogueira",        Nif = "310006724", Email = "jorge.nogueira@exemplo.pt",    Telefone = "923054733", Ativo = true }
+            };
+
+            db.Convidado.AddRange(convidados);
             db.SaveChanges();
         }
     }
