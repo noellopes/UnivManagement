@@ -361,6 +361,7 @@ namespace UnivManagement.Data
                 ("New desk lamps for the academic office", "Equipment request", RequesterRole.Employee, 1, "Rejected", 19)
             };
             var now = DateTime.Now;
+            var histories = new List<ServiceRequestHistory>();
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -408,12 +409,77 @@ namespace UnivManagement.Data
                     request.ClosedAt = created + span;
                 }
 
+                // The employee who handles the request (never the one who asks)
+                var handler = employees[(row.Role == RequesterRole.Employee ? row.Person + 1 : i) % employees.Count];
+
+                // One history entry for each status it went through
+                var journey = StatusJourney(row.Status, waited: i % 3 == 0);
+                var steps = Math.Max(1, journey.Count - 1);
+
+                for (int k = 0; k < journey.Count; k++)
+                {
+                    var status = statuses[journey[k]];
+                    histories.Add(new ServiceRequestHistory
+                    {
+                        ServiceRequest = request,
+                        OldStatusId = k == 0 ? null : statuses[journey[k - 1]].ServiceRequestStatusId,
+                        NewStatusId = status.ServiceRequestStatusId,
+                        Action = k == 0 ? "Request submitted" : status.IsFinal ? $"Request {status.Name.ToLower()}" : "Status changed",
+                        Author = k == 0 ? request.RequesterName : handler.Nome,
+                        Note = k == 0 ? null : NoteFor(status.Name),
+                        ChangedAt = created + span * k / steps
+                    });
+                }
+
+                // The request keeps the date of its last change and who handles it
+                if (journey.Count > 1)
+                {
+                    request.UpdatedAt = created + span;
+                    request.AssignedTo = row.Status == "Cancelled" ? null : handler.Nome;
+                }
+
+                // In some requests the requester asks for news in the middle of the history
+                if (journey.Count >= 3 && i % 2 == 0)
+                {
+                    histories.Add(new ServiceRequestHistory
+                    {
+                        ServiceRequest = request,
+                        Action = "Note added",
+                        Author = request.RequesterName,
+                        Note = "Is there any news about my request?",
+                        ChangedAt = created + span * 1.5 / steps
+                    });
+                }
+
                 db.ServiceRequests.Add(request);
             }
-
+            db.ServiceRequestHistories.AddRange(histories);
             db.SaveChanges();
         }
 
+        // The statuses a request goes through until its current one. It never goes back to the first
+        private static List<string> StatusJourney(string current, bool waited)
+        {
+            if (current == "Submitted") return new List<string> { "Submitted" };
+            if (current == "Cancelled") return new List<string> { "Submitted", "Cancelled" };
+
+            var journey = new List<string> { "Submitted", "In progress" };
+            if (waited && (current == "Resolved" || current == "Rejected")) journey.Add("Waiting for information");
+            if (current != "In progress") journey.Add(current);
+            return journey;
+        }
+
+        // The statuses that require a note get one
+        private static string? NoteFor(string status)
+        {
+            return status switch
+            {
+                "Waiting for information" => "Please send the missing documents.",
+                "Rejected" => "The request does not meet the requirements.",
+                "Cancelled" => "Cancelled at the request of the requester.",
+                _ => null
+            };
+        }
 
         private static void PopulateStudents(UniversityDbContext dbContext)
         {
