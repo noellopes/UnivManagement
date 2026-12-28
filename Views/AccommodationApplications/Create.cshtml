@@ -69,17 +69,6 @@
                         @if (User.IsStaff())
                         {
                             <div class="mb-4">
-                                <label asp-for="SubmissionDate" class="form-label fw-semibold"></label>
-
-                                <input asp-for="SubmissionDate" type="date" class="form-control" />
-
-                                <span asp-validation-for="SubmissionDate" class="text-danger small"></span>
-                            </div>
-                        }
-
-                        @if (User.IsStaff())
-                        {
-                            <div class="mb-4">
                                 <label asp-for="DistanceToCampus" class="form-label fw-semibold"></label>
 
                                 <input asp-for="DistanceToCampus"
@@ -100,21 +89,6 @@
                                     <label asp-for="HasScholarship" class="form-check-label fw-semibold"></label>
                                 </div>
                                 <span asp-validation-for="HasScholarship" class="text-danger small"></span>
-                            </div>
-                        }
-
-                        @if (User.IsStaff())
-                        {
-                            <div class="mb-4">
-                                <label asp-for="ApplicationStateId" class="form-label fw-semibold"></label>
-
-                                <select asp-for="ApplicationStateId"
-                                        class="form-select"
-                                        asp-items="ViewBag.ApplicationStateId">
-                                    <option value="">-- Select a state --</option>
-                                </select>
-
-                                <span asp-validation-for="ApplicationStateId" class="text-danger small"></span>
                             </div>
                         }
 

@@ -67,7 +67,7 @@ public class AccommodationApplicationsController : Controller
 
     // GET: ACCOMMODATIONAPPLICATIONS/Details/5
     [Authorize(Roles = AccommodationRoles.All)]
-    public async Task<IActionResult> Details(int? id, string? successMessage = null)
+    public async Task<IActionResult> Details(int? id, string? successMessage = null, string? errorMessage = null)
     {
         if (id == null)
         {
@@ -89,6 +89,8 @@ public class AccommodationApplicationsController : Controller
         {
             ViewBag.SuccessMessage = successMessage;
         }
+
+        ViewBag.ErrorMessage = errorMessage;
 
         return View(application);
     }
@@ -117,7 +119,7 @@ public class AccommodationApplicationsController : Controller
     {
         if (!User.IsStaff())
         {
-            // A student can only apply for himself/herself, always as "Submitted".
+            // A student can only apply for himself/herself.
             var email = User.Identity?.Name;
             var student = await _context.Student.FirstOrDefaultAsync(s => s.Email == email);
 
@@ -129,17 +131,19 @@ public class AccommodationApplicationsController : Controller
             }
 
             application.StudentId = student.StudentId;
-            application.SubmissionDate = DateTime.Today;
             application.DistanceToCampus = null;
             application.HasScholarship = false;
-            application.ApplicationStateId = ApplicationStateIds.Submitted;
 
             ModelState.Remove(nameof(AccommodationApplication.StudentId));
-            ModelState.Remove(nameof(AccommodationApplication.SubmissionDate));
             ModelState.Remove(nameof(AccommodationApplication.DistanceToCampus));
             ModelState.Remove(nameof(AccommodationApplication.HasScholarship));
-            ModelState.Remove(nameof(AccommodationApplication.ApplicationStateId));
         }
+
+        // The submission date and the state are set by the system, also when staff create the application.
+        application.SubmissionDate = DateTime.Today;
+        ModelState.Remove(nameof(AccommodationApplication.SubmissionDate));
+        application.ApplicationStateId = ApplicationStateIds.Submitted;
+        ModelState.Remove(nameof(AccommodationApplication.ApplicationStateId));
 
         if (await _context.AccommodationApplication.AnyAsync(a => a.StudentId == application.StudentId
                 && a.AcademicYearId == application.AcademicYearId
@@ -184,57 +188,71 @@ public class AccommodationApplicationsController : Controller
             return View("NotFound");
         }
 
-        await PopulateDropdownsAsync(application.StudentId, application.AcademicYearId, application.ApplicationStateId);
+        if (application.ApplicationStateId == ApplicationStateIds.Cancelled)
+        {
+            return Failed(application.AccommodationApplicationId, "Cancelled applications cannot be edited.");
+        }
+
+        await PopulateDropdownsAsync(application.StudentId, application.AcademicYearId);
 
         return View(application);
     }
 
     // POST: ACCOMMODATIONAPPLICATIONS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // The state and the submission date are never edited.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.Staff)]
-    public async Task<IActionResult> Edit(int? id, [Bind("AccommodationApplicationId,StudentId,AcademicYearId,SubmissionDate,DistanceToCampus,HasScholarship,ApplicationStateId")] AccommodationApplication application)
+    public async Task<IActionResult> Edit(int? id, [Bind("AccommodationApplicationId,StudentId,AcademicYearId,DistanceToCampus,HasScholarship")] AccommodationApplication form)
     {
-        if (id != application.AccommodationApplicationId)
+        if (id != form.AccommodationApplicationId)
         {
             return NotFound();
         }
 
-        if (await _context.AccommodationApplication.AnyAsync(a => a.StudentId == application.StudentId
-                && a.AcademicYearId == application.AcademicYearId
+        var application = await _context.AccommodationApplication.FindAsync(id);
+        if (application == null)
+        {
+            return View("NotFound");
+        }
+
+        if (application.ApplicationStateId == ApplicationStateIds.Cancelled)
+        {
+            return Failed(application.AccommodationApplicationId, "Cancelled applications cannot be edited.");
+        }
+
+        ModelState.Remove(nameof(AccommodationApplication.ApplicationStateId));
+        ModelState.Remove(nameof(AccommodationApplication.SubmissionDate));
+
+        if (await _context.AccommodationApplication.AnyAsync(a => a.StudentId == form.StudentId
+                && a.AcademicYearId == form.AcademicYearId
                 && a.ApplicationStateId != ApplicationStateIds.Cancelled
-                && a.AccommodationApplicationId != application.AccommodationApplicationId)
-            && application.ApplicationStateId != ApplicationStateIds.Cancelled)
+                && a.AccommodationApplicationId != form.AccommodationApplicationId))
         {
             ModelState.AddModelError("", "This student already has another open application for the selected academic year.");
         }
 
         if (ModelState.IsValid)
         {
+            application.StudentId = form.StudentId;
+            application.AcademicYearId = form.AcademicYearId;
+            application.DistanceToCampus = form.DistanceToCampus;
+            application.HasScholarship = form.HasScholarship;
+
             try
             {
-                _context.Update(application);
                 await _context.SaveChangesAsync();
             }
-            catch (DbUpdateConcurrencyException)
+            catch (DbUpdateException)
             {
-                if (!ApplicationExists(application.AccommodationApplicationId))
-                {
-                    return View("NotFound");
-                }
-                else
-                {
-                    throw;
-                }
+                return Failed(application.AccommodationApplicationId, "The application could not be updated. Please try again.");
             }
 
             return RedirectToAction(nameof(Details), new { id = application.AccommodationApplicationId, successMessage = "Application successfully updated." });
         }
 
-        await PopulateDropdownsAsync(application.StudentId, application.AcademicYearId, application.ApplicationStateId);
-        return View(application);
+        await PopulateDropdownsAsync(form.StudentId, form.AcademicYearId);
+        return View(form);
     }
 
     // GET: ACCOMMODATIONAPPLICATIONS/Delete/5
@@ -292,7 +310,7 @@ public class AccommodationApplicationsController : Controller
 
     // POST: ACCOMMODATIONAPPLICATIONS/Cancel/5
     // Students can cancel their own application; staff can cancel any.
-    // For now it only changes the state. Cancelling the allocation/contract and freeing the spot comes later.
+    // For now it only changes the state. Freeing the room comes with the allocation table.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.All)]
@@ -312,13 +330,23 @@ public class AccommodationApplicationsController : Controller
             return View("NotFound");
         }
 
-        if (application.ApplicationStateId != ApplicationStateIds.Cancelled)
+        application.ApplicationStateId = ApplicationStateIds.Cancelled;
+
+        try
         {
-            application.ApplicationStateId = ApplicationStateIds.Cancelled;
             await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Failed(application.AccommodationApplicationId, "The application could not be cancelled. Please try again.");
         }
 
         return RedirectToAction(nameof(Details), new { id = application.AccommodationApplicationId, successMessage = "Application cancelled." });
+    }
+
+    private IActionResult Failed(int applicationId, string message)
+    {
+        return RedirectToAction(nameof(Details), new { id = applicationId, errorMessage = message });
     }
 
     // Staff can access every application; a student only his/her own (the Student must be loaded).

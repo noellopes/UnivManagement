@@ -10,6 +10,14 @@
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
 
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+                    @ViewBag.ErrorMessage
+                </div>
+            }
+
             @if (ViewBag.SuccessMessage != null)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
