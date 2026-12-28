@@ -16,8 +16,13 @@ namespace UnivManagement.Controllers
         }
 
         // GET: Refeicoes
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? successMessage = null)
         {
+            if (successMessage != null)
+            {
+                ViewBag.SuccessMessage = successMessage;
+            }
+
             var refeicoes = _context.Refeicoes.Include(r => r.TipoRefeicao);
             return View(await refeicoes.ToListAsync());
         }
@@ -30,7 +35,7 @@ namespace UnivManagement.Controllers
             var refeicao = await _context.Refeicoes
                 .Include(r => r.TipoRefeicao)
                 .FirstOrDefaultAsync(m => m.RefeicaoId == id);
-            if (refeicao == null) return NotFound();
+            if (refeicao == null) return View("NotFound");
 
             return View(refeicao);
         }
@@ -51,7 +56,8 @@ namespace UnivManagement.Controllers
             {
                 _context.Add(refeicao);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Refeição criada com sucesso." });
             }
             ViewData["TipoRefeicaoId"] = new SelectList(_context.TiposRefeicao, "TipoRefeicaoId", "Nome", refeicao.TipoRefeicaoId);
             return View(refeicao);
@@ -63,7 +69,7 @@ namespace UnivManagement.Controllers
             if (id == null) return NotFound();
 
             var refeicao = await _context.Refeicoes.FindAsync(id);
-            if (refeicao == null) return NotFound();
+            if (refeicao == null) return View("NotFound");
 
             ViewData["TipoRefeicaoId"] = new SelectList(_context.TiposRefeicao, "TipoRefeicaoId", "Nome", refeicao.TipoRefeicaoId);
             return View(refeicao);
@@ -85,10 +91,11 @@ namespace UnivManagement.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!RefeicaoExists(refeicao.RefeicaoId)) return NotFound();
+                    if (!RefeicaoExists(refeicao.RefeicaoId)) return View("NotFound");
                     else throw;
                 }
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Refeição alterada com sucesso." });
             }
             ViewData["TipoRefeicaoId"] = new SelectList(_context.TiposRefeicao, "TipoRefeicaoId", "Nome", refeicao.TipoRefeicaoId);
             return View(refeicao);
@@ -102,7 +109,13 @@ namespace UnivManagement.Controllers
             var refeicao = await _context.Refeicoes
                 .Include(r => r.TipoRefeicao)
                 .FirstOrDefaultAsync(m => m.RefeicaoId == id);
-            if (refeicao == null) return NotFound();
+
+            // Caso o registo já tenha sido eliminado
+            if (refeicao == null)
+            {
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Aviso: A refeição já tinha sido eliminada por outro utilizador." });
+            }
 
             return View(refeicao);
         }
@@ -113,13 +126,18 @@ namespace UnivManagement.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var refeicao = await _context.Refeicoes.FindAsync(id);
-            if (refeicao != null)
+
+            // Caso o registo já tenha sido eliminado
+            if (refeicao == null)
             {
-                _context.Refeicoes.Remove(refeicao);
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Aviso: A refeição já tinha sido eliminada por outro utilizador." });
             }
 
+            _context.Refeicoes.Remove(refeicao);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index),
+                new { successMessage = "Refeição eliminada com sucesso." });
         }
 
         private bool RefeicaoExists(int id)
