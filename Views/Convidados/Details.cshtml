@@ -11,14 +11,14 @@
     <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Nome)</dt>
     <dd class="col-sm-9">@Html.DisplayFor(model => model.Nome)</dd>
 
-    <dt class="col-sm-3">NIF</dt>
-    <dd class="col-sm-9">@Html.DisplayFor(model => model.Nif)</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Nif)</dt>
+    <dd class="col-sm-9">@(Model.Nif ?? "—")</dd>
 
     <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Email)</dt>
-    <dd class="col-sm-9">@Html.DisplayFor(model => model.Email)</dd>
+    <dd class="col-sm-9">@(Model.Email ?? "—")</dd>
 
     <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Telefone)</dt>
-    <dd class="col-sm-9">@Html.DisplayFor(model => model.Telefone)</dd>
+    <dd class="col-sm-9">@(Model.Telefone ?? "—")</dd>
 
     <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Ativo)</dt>
     <dd class="col-sm-9">@(Model.Ativo ? "Sim" : "Não")</dd>
@@ -26,5 +26,6 @@
 
 <div>
     <a asp-action="Edit" asp-route-id="@Model.ConvidadoId" class="btn btn-warning">Editar</a>
+    <a asp-action="Delete" asp-route-id="@Model.ConvidadoId" class="btn btn-danger">Eliminar</a>
     <a asp-action="Index" class="btn btn-secondary">Voltar à lista</a>
 </div>

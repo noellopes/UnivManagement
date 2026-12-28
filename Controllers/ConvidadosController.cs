@@ -15,8 +15,13 @@ namespace UnivManagement.Controllers
         }
 
         // GET: Convidados
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? successMessage = null)
         {
+            if (successMessage != null)
+            {
+                ViewBag.SuccessMessage = successMessage;
+            }
+
             return View(await _context.Convidado.ToListAsync());
         }
 
@@ -32,7 +37,7 @@ namespace UnivManagement.Controllers
                 .FirstOrDefaultAsync(m => m.ConvidadoId == id);
             if (convidado == null)
             {
-                return NotFound();
+                return View("NotFound");
             }
 
             return View(convidado);
@@ -53,7 +58,8 @@ namespace UnivManagement.Controllers
             {
                 _context.Add(convidado);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Convidado criado com sucesso." });
             }
             return View(convidado);
         }
@@ -69,7 +75,7 @@ namespace UnivManagement.Controllers
             var convidado = await _context.Convidado.FindAsync(id);
             if (convidado == null)
             {
-                return NotFound();
+                return View("NotFound");
             }
             return View(convidado);
         }
@@ -95,14 +101,15 @@ namespace UnivManagement.Controllers
                 {
                     if (!ConvidadoExists(convidado.ConvidadoId))
                     {
-                        return NotFound();
+                        return View("NotFound");
                     }
                     else
                     {
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Convidado alterado com sucesso." });
             }
             return View(convidado);
         }
@@ -117,9 +124,12 @@ namespace UnivManagement.Controllers
 
             var convidado = await _context.Convidado
                 .FirstOrDefaultAsync(m => m.ConvidadoId == id);
+
+            // Caso o registo já tenha sido eliminado
             if (convidado == null)
             {
-                return NotFound();
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Aviso: O convidado já tinha sido eliminado por outro utilizador." });
             }
 
             return View(convidado);
@@ -131,13 +141,18 @@ namespace UnivManagement.Controllers
         public async Task<IActionResult> DeleteConfirmed(long id)
         {
             var convidado = await _context.Convidado.FindAsync(id);
-            if (convidado != null)
+
+            // Caso o registo já tenha sido eliminado
+            if (convidado == null)
             {
-                _context.Convidado.Remove(convidado);
+                return RedirectToAction(nameof(Index),
+                    new { successMessage = "Aviso: O convidado já tinha sido eliminado por outro utilizador." });
             }
 
+            _context.Convidado.Remove(convidado);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index),
+                new { successMessage = "Convidado eliminado com sucesso." });
         }
 
         private bool ConvidadoExists(long id)
