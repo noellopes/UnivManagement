@@ -146,6 +146,25 @@ namespace UnivManagement.Data
                 new ApplicationState { ApplicationStateId = ApplicationStateIds.Proposed, Name = "Proposed" },
                 new ApplicationState { ApplicationStateId = ApplicationStateIds.Confirmed, Name = "Confirmed" },
                 new ApplicationState { ApplicationStateId = ApplicationStateIds.Cancelled, Name = "Cancelled" });
+
+            // AccommodationApplication: a student, academic year or state in use cannot be deleted
+            modelBuilder.Entity<AccommodationApplication>()
+                .HasOne(e => e.Student)
+                .WithMany()
+                .HasForeignKey(e => e.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<AccommodationApplication>()
+                .HasOne(e => e.AcademicYear)
+                .WithMany()
+                .HasForeignKey(e => e.AcademicYearId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<AccommodationApplication>()
+                .HasOne(e => e.ApplicationState)
+                .WithMany()
+                .HasForeignKey(e => e.ApplicationStateId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -197,6 +216,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.ApplicationState> ApplicationState { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationApplication> AccommodationApplication { get; set; } = default!;
 
     }
 }
