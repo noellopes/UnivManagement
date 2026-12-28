@@ -15,6 +15,7 @@ namespace UnivManagement.Data
             PopulateEstadoPossivel(db);
             PopulateCourseStates(db);
             PopulateStudents(db);
+            PopulateCourseEnrolments(db);
             PopulateServicosFuncionarios(db);
             PopulateServiceRequestTypes(db);
             PopulateServiceRequestCatalogItems(db);
@@ -163,10 +164,15 @@ namespace UnivManagement.Data
                 new ServiceRequestCatalogItem { Name = "Enrolment certificate", Description = "Official proof that the student is enrolled this year.", ServiceRequestTypeId = types["Certificate"], ProcessingDays = 3, RequiredDocuments = "Student card", IsActive = true },
                 new ServiceRequestCatalogItem { Name = "Attendance certificate", Description = "Proof of attendance to the classes of a course.", ServiceRequestTypeId = types["Certificate"], ProcessingDays = 3, RequiredDocuments = "Student card", IsActive = true },
                 new ServiceRequestCatalogItem { Name = "Grades transcript", Description = "Official list of the grades obtained so far.", ServiceRequestTypeId = types["Official document"], ProcessingDays = 5, RequiredDocuments = "Student card and payment receipt", IsActive = true },
-                new ServiceRequestCatalogItem { Name = "Diploma copy", Description = "A certified copy of the diploma.", ServiceRequestTypeId = types["Official document"], ProcessingDays = 15, RequiredDocuments = "Identification document and payment receipt", IsActive = true },
+                new ServiceRequestCatalogItem { Name = "Diploma copy", Description = "A certified copy of the diploma.", ServiceRequestTypeId = types["Official document"], ProcessingDays = 15, RequiredDocuments = "Identification document and payment receipt", IsActive = true, EligibilityRule = EligibilityRule.AllCoursesCompleted },
                 new ServiceRequestCatalogItem { Name = "Academic counselling", Description = "A meeting with the student support service.", ServiceRequestTypeId = types["Student support"], ProcessingDays = 7, IsActive = true },
                 new ServiceRequestCatalogItem { Name = "Classroom equipment repair", Description = "Report a broken projector, computer or chair.", ServiceRequestTypeId = types["Maintenance"], ProcessingDays = 2, RequiredDocuments = "Room number and a short description", IsActive = true },
-                new ServiceRequestCatalogItem { Name = "Paper enrolment form", Description = "Replaced by the online enrolment.", ServiceRequestTypeId = types["Official document"], ProcessingDays = 20, IsActive = false }
+                new ServiceRequestCatalogItem { Name = "Paper enrolment form", Description = "Replaced by the online enrolment.", ServiceRequestTypeId = types["Official document"], ProcessingDays = 20, IsActive = false },
+                new ServiceRequestCatalogItem { Name = "Tuition payment certificate", Description = "Proof of the tuition fees paid in the year.", ServiceRequestTypeId = types["Certificate"], ProcessingDays = 3, RequiredDocuments = "Student card", IsActive = true },
+                new ServiceRequestCatalogItem { Name = "Student card replacement", Description = "A new student card when it was lost or damaged.", ServiceRequestTypeId = types["Official document"], ProcessingDays = 7, RequiredDocuments = "Identification document and payment receipt", IsActive = true },
+                new ServiceRequestCatalogItem { Name = "Course syllabus copy", Description = "Certified copy of the programmes of the courses attended.", ServiceRequestTypeId = types["Official document"], ProcessingDays = 10, RequiredDocuments = "Student card", IsActive = true },
+                new ServiceRequestCatalogItem { Name = "Tutoring request", Description = "Extra help with a course from a tutor.", ServiceRequestTypeId = types["Student support"], ProcessingDays = 7, IsActive = true },
+                new ServiceRequestCatalogItem { Name = "Heating or air conditioning fault", Description = "Report a room that is too cold or too hot.", ServiceRequestTypeId = types["Maintenance"], ProcessingDays = 3, RequiredDocuments = "Room number and a short description", IsActive = true }
             };
 
             db.ServiceRequestCatalogItems.AddRange(services);
@@ -432,6 +438,28 @@ namespace UnivManagement.Data
 
             dbContext.Student.AddRange(students);
             dbContext.SaveChanges();
+        }
+
+        // Two students to check the eligibility rule: one finished the course, the other did not
+        private static void PopulateCourseEnrolments(UniversityDbContext db)
+        {
+            if (db.InscrCourse.Any()) return;
+
+            var graduate = db.Student.FirstOrDefault(s => s.NumStudent == "1000001");
+            var undergraduate = db.Student.FirstOrDefault(s => s.NumStudent == "1000002");
+            if (graduate == null || undergraduate == null) return;
+
+            // Reuse the academic years and states that exist and create only the missing ones
+            AcademicYear Year(int start) => db.AcademicYear.FirstOrDefault(y => y.StartYear == start)
+                ?? new AcademicYear { AcademicYearId = 0, StartYear = start, EndYear = start + 1 };
+            StateInscCourse State(string name) => db.StateInscCourse.FirstOrDefault(s => s.Name == name)
+                ?? new StateInscCourse { Name = name };
+
+            db.InscrCourse.AddRange(
+                new InscrCourse { Student = graduate, AcademicYear = Year(2023), StateInscCourse = State("CONCLUDED"), CourseStudyPlanYearId = 1, DateInscr = new DateOnly(2023, 9, 18), DateGrad = new DateOnly(2024, 7, 12), FinalAvgGrade = 15.5m, CourseFeePaid = true },
+                new InscrCourse { Student = undergraduate, AcademicYear = Year(2026), StateInscCourse = State("ENROLLED"), CourseStudyPlanYearId = 1, DateInscr = new DateOnly(2026, 9, 14), FinalAvgGrade = 12m, CourseFeePaid = true }
+            );
+            db.SaveChanges();
         }
 
         private static void PopulateCourseStates(UniversityDbContext dbContext)
