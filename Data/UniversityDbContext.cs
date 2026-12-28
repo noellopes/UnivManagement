@@ -143,6 +143,15 @@ namespace UnivManagement.Data
                 new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Female, Name = "Female", GenderCode = "F" },
                 new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Male, Name = "Male", GenderCode = "M" },
                 new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Mixed, Name = "Mixed" });
+            // ResidenceState: name is unique + fixed rows (Active, Inactive)
+            modelBuilder.Entity<ResidenceState>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<ResidenceState>().HasData(
+                new ResidenceState { ResidenceStateId = ResidenceStateIds.Active, Name = "Active" },
+                new ResidenceState { ResidenceStateId = ResidenceStateIds.Inactive, Name = "Inactive" });
+
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -194,6 +203,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceType> ResidenceType { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceState> ResidenceState { get; set; } = default!;
 
     }
 }
