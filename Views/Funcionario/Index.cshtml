@@ -40,7 +40,7 @@
             <form asp-action="Index" method="get">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label for="searchNome" class="form-label fw-semibold">Nome</label>
+                        <label for="searchNome" class="form-label fw-semibold">Nome ou Nº</label>
                         <input type="text" id="searchNome" name="searchNome"
                                value="@ViewBag.SearchNome" class="form-control" />
                     </div>
@@ -68,6 +68,7 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
+                        <th class="ps-4">Nº Funcionário</th>
                         <th class="ps-4">@Html.DisplayNameFor(model => funcionarios.First().Nome)</th>
                         <th>Serviço</th>
                         <th class="text-center">@Html.DisplayNameFor(model => funcionarios.First().Ativo)</th>
@@ -89,7 +90,9 @@
                         @foreach (var funcionario in funcionarios)
                         {
                             <tr>
-                                <!-- Nome e -->
+                                <!-- Nº Funcionário -->
+                                <td class="ps-4">@funcionario.NumFuncionario</td>
+                                <!-- Nome -->
                                 <td class="ps-4">
                                     <div class="fw-bold text-dark">@funcionario.Nome</div>
                                 </td>

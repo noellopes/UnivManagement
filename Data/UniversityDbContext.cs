@@ -20,6 +20,23 @@ namespace UnivManagement.Data
                 .HasForeignKey(f => f.ServicoFuncionarioId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            //Defunir o atributo NumFuncionario como único na tabela Funcionario
+            modelBuilder.Entity<Funcionario>()
+                .HasIndex(f => f.NumFuncionario)
+                .IsUnique();
+            //definir o atributo Nif como único na tabela Funcionario
+            modelBuilder.Entity<Funcionario>()
+                .HasIndex(f => f.Nif)
+                .IsUnique();
+            //definir o atributo Telefone como único na tabela Funcionario
+            modelBuilder.Entity<Funcionario>()
+                .HasIndex(f => f.Telefone)
+                .IsUnique();
+            //definir o atributo email como único na tabela Funcionario
+            modelBuilder.Entity<Funcionario>()
+                .HasIndex(f => f.Email)
+                .IsUnique();
+
             // Biblioteca: impedir associações duplicadas entre obras e autores
             modelBuilder.Entity<ObraAutor>()
                 .HasIndex(la => new { la.ObraId, la.AutorId })
@@ -185,6 +202,7 @@ namespace UnivManagement.Data
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
         }
+
 
         public DbSet<Obra> Obras { get; set; } = default!;
         public DbSet<TipoObra> Tipos { get; set;  } = default!;

@@ -23,7 +23,15 @@
                         <!-- Campo Oculto para o ID -->
                         <input type="hidden" asp-for="FuncionarioId" />
 
+                         <!-- Morada -->
                         <div class="row g-3">
+                        <div class="col-md-3">
+                            <label asp-for="NumFuncionario" class="form-label fw-bold"></label>
+                            <input asp-for="NumFuncionario" class="form-control" readonly />
+                        </div>
+
+                        <div class="w-100"></div>
+
                             <!-- Nome -->
                             <div class="col-md-8">
                                 <label asp-for="Nome" class="form-label fw-bold"></label>
@@ -74,6 +82,17 @@
                                 <span asp-validation-for="Morada" class="text-danger small"></span>
                             </div>
 
+                        <div class="col-md-4">
+                            <label asp-for="CodigoPostal" class="form-label fw-bold"></label>
+                            <input asp-for="CodigoPostal" class="form-control" placeholder="6300-000" />
+                            <span asp-validation-for="CodigoPostal" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="Localidade" class="form-label fw-bold"></label>
+                            <input asp-for="Localidade" class="form-control" />
+                            <span asp-validation-for="Localidade" class="text-danger small"></span>
+                        </div>
+
                             <!-- Serviço (Dropdown) -->
                             <div class="col-md-6">
                                 <label asp-for="ServicoFuncionarioId" class="form-label fw-bold">Serviço</label>
@@ -86,15 +105,6 @@
                                 <span asp-validation-for="ServicoFuncionarioId" class="text-danger small"></span>
                             </div>
 
-                            <!-- Data de Admissão -->
-                            <div class="col-md-6">
-                                <label asp-for="DataAdmissao" class="form-label fw-bold">Data de Admissão</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
-                                    <input asp-for="DataAdmissao" class="form-control" type="date" />
-                                </div>
-                                <span asp-validation-for="DataAdmissao" class="text-danger small"></span>
-                            </div>
 
                             <!-- Estado Ativo (Switch Dinâmico) -->
                             <div class="col-12 mt-4">
@@ -139,7 +149,9 @@
             const statusIcon = document.getElementById("statusIcon");
             const statusLabel = document.getElementById("statusLabel");
 
-            function atualizarStatus() {
+            if (!(switchAtivo instanceof HTMLInputElement) || !statusIcon || !statusLabel) return;
+
+            const atualizarStatus = () => {
                 if (switchAtivo.checked) {
                     statusIcon.className = "bi bi-check-circle-fill me-1 text-success";
                     statusLabel.textContent = "Funcionário Ativo";
@@ -147,12 +159,9 @@
                     statusIcon.className = "bi bi-x-circle-fill me-1 text-danger";
                     statusLabel.textContent = "Funcionário Inativo";
                 }
-            }
+            };
 
-            // Atualiza o estado inicial do toggle com base nos dados do modelo
             atualizarStatus();
-
-            // Escuta as alterações manuais do utilizador
             switchAtivo.addEventListener("change", atualizarStatus);
         });
     </script>
