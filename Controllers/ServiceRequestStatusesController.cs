@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
@@ -5,6 +6,7 @@ using UnivManagement.Models;
 
 namespace UnivManagement.Controllers
 {
+    [Authorize]
     // Statuses a request goes through (submitted, in progress, resolved...) managed by the administrative services
     public class ServiceRequestStatusesController : Controller
     {
@@ -49,6 +51,7 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestStatuses/Create
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public IActionResult Create()
         {
             return View();
@@ -57,6 +60,7 @@ namespace UnivManagement.Controllers
         // POST: ServiceRequestStatuses/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> Create([Bind("ServiceRequestStatusId,Name,Description,DisplayOrder,IsFinal,RequiresNote,Color")] ServiceRequestStatus serviceRequestStatus)
         {
             // Two statuses cannot have the same name
@@ -75,6 +79,7 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestStatuses/Edit/5
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -94,6 +99,7 @@ namespace UnivManagement.Controllers
         // POST: ServiceRequestStatuses/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> Edit(int? id, [Bind("ServiceRequestStatusId,Name,Description,DisplayOrder,IsFinal,RequiresNote,Color")] ServiceRequestStatus serviceRequestStatus)
         {
             if (id != serviceRequestStatus.ServiceRequestStatusId)
@@ -132,6 +138,7 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestStatuses/Delete/5
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -152,6 +159,7 @@ namespace UnivManagement.Controllers
         // POST: ServiceRequestStatuses/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var serviceRequestStatus = await _context.ServiceRequestStatuses.FindAsync(id);

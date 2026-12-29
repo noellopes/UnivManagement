@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
@@ -6,6 +7,7 @@ using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers
 {
+    [Authorize]
     public class ServiceRequestTypesController : Controller
     {
         private readonly UniversityDbContext _context;
@@ -28,6 +30,7 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestTypes/Create
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public IActionResult Create()
         {
             return View();
@@ -36,6 +39,7 @@ namespace UnivManagement.Controllers
         // POST: ServiceRequestTypes/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> Create([Bind("Name,Description,AllowedRole")] ServiceRequestType serviceRequestType)
         {
             if (await _context.ServiceRequestTypes.AnyAsync(t => t.Name == serviceRequestType.Name))
@@ -78,6 +82,7 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestTypes/Edit/5
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -96,6 +101,7 @@ namespace UnivManagement.Controllers
         // POST: ServiceRequestTypes/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> Edit(int id, [Bind("ServiceRequestTypeId,Name,Description,AllowedRole")] ServiceRequestType serviceRequestType)
         {
             if (id != serviceRequestType.ServiceRequestTypeId)
@@ -135,6 +141,7 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestTypes/Delete/5
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -156,6 +163,7 @@ namespace UnivManagement.Controllers
         // POST: ServiceRequestTypes/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.ADMIN_ROLE)]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var serviceRequestType = await _context.ServiceRequestTypes.FindAsync(id);
