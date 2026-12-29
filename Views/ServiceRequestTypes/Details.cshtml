@@ -1,7 +1,9 @@
+@using UnivManagement.Data
 @model UnivManagement.Models.ServiceRequestType
 
 @{
     ViewData["Title"] = "Request type details";
+    var isAdmin = User.IsInRole(IdentitySeeder.ADMIN_ROLE);
 }
 
 <div class="container py-4">
@@ -60,15 +62,20 @@
 
                 <div class="card-footer bg-body-tertiary p-3">
                     <div class="d-flex flex-wrap gap-2">
-                        <a asp-action="Edit" asp-route-id="@Model?.ServiceRequestTypeId" class="btn btn-primary">
-                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                            Edit
-                        </a>
-
-                        <a asp-action="Delete" asp-route-id="@Model?.ServiceRequestTypeId" class="btn btn-danger">
-                            <i class="bi bi-trash" aria-hidden="true"></i>
-                            Delete
-                        </a>
+                        @if (isAdmin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model?.ServiceRequestTypeId" class="btn btn-primary">
+                                <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                                Edit
+                            </a>
+                        }
+                        @if (isAdmin)
+                        {
+                            <a asp-action="Delete" asp-route-id="@Model?.ServiceRequestTypeId" class="btn btn-danger">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                Delete
+                            </a>
+                        }
 
                         <a asp-action="Index" class="btn btn-outline-secondary">
                             <i class="bi bi-arrow-left-square me-1" aria-hidden="true"></i>

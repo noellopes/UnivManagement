@@ -1,8 +1,10 @@
+@using UnivManagement.Data
 @model QueryOptions<ServiceRequestType>
 
 @{
     ViewData["Title"] = "Request types";
     var types = Model.Items;
+    var isAdmin = User.IsInRole(IdentitySeeder.ADMIN_ROLE);
 }
 
 @if (ViewBag.SuccessMessage != null)
@@ -19,9 +21,12 @@
         <h1 class="h2 text-body-emphasis fw-bold mb-1">Request types</h1>
         <p class="text-muted small mb-0">Manage the kinds of requests that can be submitted.</p>
     </div>
-    <div class="mt-2 mt-sm-0">
-        <a asp-action="Create" class="btn btn-primary shadow-sm">Add New</a>
-    </div>
+    @if (isAdmin)
+    {
+        <div class="mt-2 mt-sm-0">
+            <a asp-action="Create" class="btn btn-primary shadow-sm">Add New</a>
+        </div>
+    }
 </div>
 
 <div class="card shadow-sm border-0">
@@ -52,20 +57,25 @@
                             <td>@Html.DisplayFor(model => item.AllowedRole)</td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Request type actions">
-                                    <a asp-action="Edit" asp-route-id="@item.ServiceRequestTypeId"
-                                       class="btn btn-outline-secondary" title="Edit">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </a>
+                                    @if (isAdmin)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.ServiceRequestTypeId"
+                                           class="btn btn-outline-secondary" title="Edit">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                    }
 
                                     <a asp-action="Details" asp-route-id="@item.ServiceRequestTypeId"
                                        class="btn btn-outline-secondary" title="Details">
                                         <i class="bi bi-eye-fill"></i>
                                     </a>
-
-                                    <a asp-action="Delete" asp-route-id="@item.ServiceRequestTypeId"
-                                       class="btn btn-outline-danger" title="Delete">
-                                        <i class="bi bi-trash-fill"></i>
-                                    </a>
+                                    @if (isAdmin)
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.ServiceRequestTypeId"
+                                           class="btn btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </a>
+                                    }
                                 </div>
                             </td>
                         </tr>
