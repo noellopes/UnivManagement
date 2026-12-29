@@ -2,10 +2,16 @@
 
 namespace UnivManagement.Data {
     public class IdentitySeeder {
-        private const string ADMIN_ROLE = "Admin";
+        public const string ADMIN_ROLE = "Admin";
+        public const string STUDENT_ROLE = "Student";
+        public const string TEACHER_ROLE = "Teacher";
+        public const string EMPLOYEE_ROLE = "Employee";
 
         public static void SeedRoles(RoleManager<IdentityRole> roleManager) {
             EnsureRoleIsCreatedAsync(roleManager, ADMIN_ROLE).Wait();
+            EnsureRoleIsCreatedAsync(roleManager, STUDENT_ROLE).Wait();
+            EnsureRoleIsCreatedAsync(roleManager, TEACHER_ROLE).Wait();
+            EnsureRoleIsCreatedAsync(roleManager, EMPLOYEE_ROLE).Wait();
         }
 
         public static void SeedDefaultAdmin(UserManager<IdentityUser> userManager) {
