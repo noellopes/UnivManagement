@@ -1,7 +1,7 @@
-@model UnivManagement.Models.FuncaoDocente
+@model UnivManagement.Models.CategoriaDocente
 
 @{
-    ViewData["Title"] = "Detalhes da Função Docente";
+    ViewData["Title"] = "Detalhes da Categoria Docente";
 }
 
 <div class="row justify-content-center">
@@ -22,7 +22,7 @@
             <!-- Cabeçalho do Cartão -->
             <div class="card-header bg-info text-white py-3">
                 <h4 class="card-title mb-0 fw-bold">
-                    <i class="bi bi-info-circle-fill me-2"></i>Detalhes da Função Docente
+                    <i class="bi bi-info-circle-fill me-2"></i>Detalhes da Categoria Docente
                 </h4>
             </div>
 
@@ -76,16 +76,16 @@
                 <!-- Botões de Ação -->
                 <div class="d-flex justify-content-between align-items-center">
                     <a asp-action="Delete"
-                       asp-route-id="@Model?.FuncaoDocenteId"
+                       asp-route-id="@Model?.CategoriaDocenteId"
                        class="btn btn-danger">
                         <i class="bi bi-trash me-1" aria-hidden="true"></i>
-                        Eliminar Função docente
+                        Eliminar Categoria docente 
                     </a>
                     <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3">
                         <i class="bi bi-arrow-left me-1"></i> Voltar à Lista
                     </a>
-                    <a asp-action="Edit" asp-route-id="@Model?.FuncaoDocenteId" class="btn btn-warning rounded-pill px-4 shadow-sm fw-bold">
-                        <i class="bi bi-pencil-fill me-1"></i> Editar Função
+                    <a asp-action="Edit" asp-route-id="@Model?.CategoriaDocenteId" class="btn btn-warning rounded-pill px-4 shadow-sm fw-bold">
+                        <i class="bi bi-pencil-fill me-1"></i> Editar Categoria
                     </a>
                 </div>
             </div>

@@ -35,6 +35,12 @@
 
                     <div class="bg-light rounded p-4 mb-4">
                         <dl class="row mb-0 gy-3">
+                           <!-- NumFuncionario -->
+                            <dt class="col-sm-4 text-muted">
+                            <i class="bi bi-hash me-1"></i> @Html.DisplayNameFor(model => model.NumFuncionario)
+                            </dt>
+                            <dd class="col-sm-8 mb-0">@Model.NumFuncionario</dd>
+
                             <!-- Nome -->
                             <dt class="col-sm-4 text-muted">
                                 <i class="bi bi-person me-1"></i> @Html.DisplayNameFor(model => model.Nome)
@@ -76,6 +82,16 @@
                             <dd class="col-sm-8 mb-0">
                                 @Html.DisplayFor(model => model.Morada)
                             </dd>
+                            <!-- Codigo postal -->
+                           <dt class="col-sm-4 text-muted">
+                            <i class="bi bi-mailbox me-1"></i> @Html.DisplayNameFor(model => model.CodigoPostal)
+                           </dt>
+                            <dd class="col-sm-8 mb-0">@Model.CodigoPostal</dd>
+                             <!-- Localidade -->
+                            <dt class="col-sm-4 text-muted">
+                            <i class="bi bi-pin-map me-1"></i> @Html.DisplayNameFor(model => model.Localidade)
+                            </dt>
+                            <dd class="col-sm-8 mb-0">@Model.Localidade</dd>
 
                             <hr class="my-2 text-muted" />
 
@@ -85,14 +101,6 @@
                             </dt>
                             <dd class="col-sm-8 fw-bold text-primary mb-0">
                                 @(Model.Servico != null ? Model.Servico.Nome : "Sem Serviço Atribuído")
-                            </dd>
-
-                            <!-- Data de Admissão -->
-                            <dt class="col-sm-4 text-muted">
-                                <i class="bi bi-calendar-event me-1"></i> Data de Admissão
-                            </dt>
-                            <dd class="col-sm-8 mb-0">
-                                @Model.DataAdmissao.ToString("dd/MM/yyyy")
                             </dd>
 
                             <!-- Estado Ativo/Inativo -->

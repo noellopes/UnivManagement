@@ -1,4 +1,4 @@
-@model IEnumerable<UnivManagement.Models.ServicoFuncionario>
+@model QueryOptions<ServicoFuncionario>
 
 @{
     ViewData["Title"] = "Serviços de Funcionários";
@@ -31,6 +31,19 @@
         </a>
     </div>
 
+<!-- Pesquisar serviços -->
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+       
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="d-flex gap-2">
+                <input type="text" name="nomePesquisa" value="@ViewBag.nomePesquisa"
+                       class="form-control" placeholder="Nome do serviço" />
+                <button type="submit" class="btn btn-primary">Pesquisar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
+            </form>
+        </div>
+    </div>
+
     <!-- Cartão Contentor da Tabela -->
     <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
         <div class="card-body p-0">
@@ -39,28 +52,26 @@
                     <thead class="table-light border-bottom">
                         <tr>
                             <th class="ps-4">
-                                <i class="bi bi-tag-fill me-1 text-secondary"></i> @Html.DisplayNameFor(model => model.Nome)
+                                <i class="bi bi-tag-fill me-1 text-secondary"></i> @Html.DisplayNameFor(model => model.Items.First().Nome)
                             </th>
                             <th class="text-center">
                                 <i class="bi bi-toggle-on me-1 text-secondary"></i> Estado
                             </th>
-                            <th class="text-center">
-                                <i class="bi bi-calendar-event me-1 text-secondary"></i> @Html.DisplayNameFor(model => model.DataCriacao)
-                            </th>
+                            
                             <th class="text-center pe-4">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @if (Model != null && Model.Any())
+                        @if (Model != null && Model.Items.Any())
                         {
-                            @foreach (var item in Model)
+                            @foreach (var servicoFuncionario in Model.Items)
                             {
                                 <tr>
                                     <td class="ps-4 fw-semibold text-dark">
-                                        @Html.DisplayFor(modelItem => item.Nome)
+                                    @Html.DisplayFor(modelItem => servicoFuncionario.Nome)
                                     </td>
                                     <td class="text-center">
-                                        @if (item.Ativo)
+                                    @if (servicoFuncionario.Ativo)
                                         {
                                             <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
                                                 <i class="bi bi-check-circle-fill me-1"></i> Ativo
@@ -73,18 +84,17 @@
                                             </span>
                                         }
                                     </td>
-                                    <td class="text-center text-muted">
-                                        @item.DataCriacao.ToString("dd/MM/yyyy HH:mm")
-                                    </td>
+                                    
+
                                     <td class="text-center pe-4">
                                         <div class="btn-group" role="group">
-                                            <a asp-action="Edit" asp-route-id="@item.ServicoFuncionarioId" class="btn btn-sm btn-outline-warning" title="Editar">
+                                        <a asp-action="Edit" asp-route-id="@servicoFuncionario.ServicoFuncionarioId" class="btn btn-sm btn-outline-warning" title="Editar">
                                                 <i class="bi bi-pencil-fill"></i> <span class="d-none d-md-inline ms-1">Editar</span>
                                             </a>
-                                            <a asp-action="Details" asp-route-id="@item.ServicoFuncionarioId" class="btn btn-sm btn-outline-info" title="Detalhes">
+                                        <a asp-action="Details" asp-route-id="@servicoFuncionario.ServicoFuncionarioId" class="btn btn-sm btn-outline-info" title="Detalhes">
                                                 <i class="bi bi-info-circle-fill"></i> <span class="d-none d-md-inline ms-1">Detalhes</span>
                                             </a>
-                                            <a asp-action="Delete" asp-route-id="@item.ServicoFuncionarioId" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                        <a asp-action="Delete" asp-route-id="@servicoFuncionario.ServicoFuncionarioId" class="btn btn-sm btn-outline-danger" title="Eliminar">
                                                 <i class="bi bi-trash-fill"></i> <span class="d-none d-md-inline ms-1">Apagar</span>
                                             </a>
                                         </div>
@@ -103,6 +113,13 @@
                         }
                     </tbody>
                 </table>
+                 <div class="d-flex justify-content-between align-items-center m-2 mt-4">
+                     <partial name="_Pagination" model="Model" />
+
+                <a asp-controller="GestaoCantinaAlimentacaoAdmin" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="bi bi-arrow-left-circle me-1"></i> Voltar
+                    </a>
+                 </div>
             </div>
         </div>
     </div>
