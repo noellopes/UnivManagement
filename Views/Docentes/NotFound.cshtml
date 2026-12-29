@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Docente não encontrado";
+}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="card shadow-sm text-center p-4" style="max-width: 440px; width: 100%;">
+        <h1 class="display-5 fw-bold mb-2">404</h1>
+        <h2 class="h4 fw-bold mb-2">Docente não encontrado</h2>
+        <p class="text-muted mb-4">O docente indicado não existe ou foi removido.</p>
+
+        <div class="d-flex justify-content-center gap-2">
+            <a asp-action="Index" class="btn btn-primary">Voltar à lista</a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Início</a>
+        </div>
+    </div>
+</div>
