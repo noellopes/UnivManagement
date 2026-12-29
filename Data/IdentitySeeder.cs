@@ -6,6 +6,7 @@ namespace UnivManagement.Data {
         public const string STUDENT_ROLE = "Student";
         public const string TEACHER_ROLE = "Teacher";
         public const string EMPLOYEE_ROLE = "Employee";
+        private const string DEMO_PASSWORD = "Secret123!";
 
         public static void SeedRoles(RoleManager<IdentityRole> roleManager) {
             EnsureRoleIsCreatedAsync(roleManager, ADMIN_ROLE).Wait();
@@ -19,7 +20,10 @@ namespace UnivManagement.Data {
         }
 
         public static void SeedUsers(UserManager<IdentityUser> userManager) {
-            
+            EnsureUserIsCreatedAsync(userManager, "ana.silva@uni.pt", DEMO_PASSWORD, [STUDENT_ROLE]).Wait();
+            EnsureUserIsCreatedAsync(userManager, "ana.silva@upg.pt", DEMO_PASSWORD, [EMPLOYEE_ROLE]).Wait();
+            EnsureUserIsCreatedAsync(userManager, "carlos.santos@upg.pt", DEMO_PASSWORD, [EMPLOYEE_ROLE]).Wait();
+            EnsureUserIsCreatedAsync(userManager, "helena.marques@upg.pt", DEMO_PASSWORD, [TEACHER_ROLE]).Wait();
         }
 
         private static async Task EnsureRoleIsCreatedAsync(RoleManager<IdentityRole> roleManager, string role) {
