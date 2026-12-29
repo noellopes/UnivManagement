@@ -1,8 +1,10 @@
+@using UnivManagement.Data
 @model QueryOptions<ServiceRequest>
 
 @{
     ViewData["Title"] = "Requests";
     var requests = Model.Items;
+    var isStaff = User.IsInRole(IdentitySeeder.EMPLOYEE_ROLE) || User.IsInRole(IdentitySeeder.ADMIN_ROLE);
 }
 
 @if (ViewBag.SuccessMessage != null)
@@ -82,10 +84,13 @@
                             <td>@item.CreatedAt.ToString("g")</td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Request actions">
-                                    <a asp-action="Edit" asp-route-id="@item.ServiceRequestId"
-                                       class="btn btn-outline-secondary" title="Edit">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </a>
+                                    @if (isStaff)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.ServiceRequestId"
+                                           class="btn btn-outline-secondary" title="Edit">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                    }
 
                                     <a asp-action="Details" asp-route-id="@item.ServiceRequestId"
                                        class="btn btn-outline-secondary" title="Details">

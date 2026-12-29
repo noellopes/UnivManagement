@@ -1,9 +1,11 @@
+@using UnivManagement.Data
 @model QueryOptions<ServiceRequestHistory>
 
 @{
     ViewData["Title"] = "Request history";
     var histories = Model.Items;
     int? requestId = ViewBag.RequestId;
+    var isStaff = User.IsInRole(IdentitySeeder.EMPLOYEE_ROLE) || User.IsInRole(IdentitySeeder.ADMIN_ROLE);
 }
 
 @if (ViewBag.SuccessMessage != null)
@@ -31,7 +33,10 @@
     @if (requestId != null)
     {
         <div class="mt-2 mt-sm-0 d-flex gap-2">
-            <a asp-action="Create" asp-route-requestId="@requestId" class="btn btn-primary shadow-sm">Add note</a>
+            @if (isStaff)
+            {
+                <a asp-action="Create" asp-route-requestId="@requestId" class="btn btn-primary shadow-sm">Add note</a>
+            }
             <a asp-action="Index" class="btn btn-outline-secondary">All history</a>
         </div>
     }
