@@ -1,11 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace UnivManagement.Models
 {
     public class Docente
     {
-
         public int DocenteId { get; set; }
 
         [Display(Name = "Número de Docente")]
@@ -38,16 +36,9 @@ namespace UnivManagement.Models
         [StringLength(100, ErrorMessage = "O campo {0} não pode exceder {1} carateres.")]
         public required string Morada { get; set; }
 
-   
-
-        // Função Docente (FK) (Opcional)
-        //public int? FuncaoDocenteId { get; set; }
-        // public DocenteFuncao? FuncaoDocente  { get; set; } // Navigation property
-
-
-        // Departamento (FK) (Opcional)
+        // Departamento (Chave Estrangeira)
         public int? DepartamentoId { get; set; }
-        public Departamento? Departamento { get; set; } // Navigation property
 
+        public Departamento? Departamento { get; set; }
     }
 }

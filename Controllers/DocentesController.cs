@@ -23,7 +23,10 @@ namespace UnivManagement.Controllers
         }
 
         // GET: Docentes
-        public async Task<IActionResult> Index(string? searchString, int page = 1, int pageSize = 10)
+        public async Task<IActionResult> Index(
+            string? searchString,
+            int page = 1,
+            int pageSize = 10)
         {
             ViewData["CurrentFilter"] = searchString;
 
@@ -40,20 +43,24 @@ namespace UnivManagement.Controllers
 
             query = query.OrderBy(d => d.NumDocente);
 
-            var model = await QueryOptions<Docente>.CreateAsync(query, page, pageSize);
+            var model = await QueryOptions<Docente>.CreateAsync(
+                query, page, pageSize);
+
             return View(model);
         }
 
         // GET: Docentes/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null) return DocenteNotFound();
+            if (id == null)
+                return DocenteNotFound();
 
             var docente = await _context.Docentes
                 .Include(d => d.Departamento)
                 .FirstOrDefaultAsync(m => m.DocenteId == id);
 
-            if (docente == null) return DocenteNotFound();
+            if (docente == null)
+                return DocenteNotFound();
 
             return View(docente);
         }
@@ -68,74 +75,198 @@ namespace UnivManagement.Controllers
         // POST: Docentes/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("DocenteId,NumDocente,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,DepartamentoId")] Docente docente)
+        public async Task<IActionResult> Create(
+            [Bind("DocenteId,NumDocente,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,DepartamentoId")]
+            Docente docente,
+            string? MoradaRua,
+            string? CodigoPostal,
+            string? Localidade)
         {
+            ViewData["MoradaRua"] = MoradaRua;
+            ViewData["CodigoPostal"] = CodigoPostal;
+            ViewData["Localidade"] = Localidade;
+
+            // Construir a morada completa
+            string codigoPostalLocalidade = string.Join(" ",
+                new[] { CodigoPostal?.Trim(), Localidade?.Trim() }
+                .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+            docente.Morada = string.Join(", ",
+                new[] { MoradaRua?.Trim(), codigoPostalLocalidade }
+                .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+            ModelState.Remove(nameof(Docente.Morada));
+
+            // Validar morada
+            if (string.IsNullOrWhiteSpace(MoradaRua) ||
+                string.IsNullOrWhiteSpace(CodigoPostal) ||
+                string.IsNullOrWhiteSpace(Localidade))
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Preencha todos os campos da morada.");
+            }
+            else if (!System.Text.RegularExpressions.Regex.IsMatch(
+                CodigoPostal.Trim(), @"^\d{4}-\d{3}$"))
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "O código postal deve ter o formato 0000-000.");
+            }
+
+            if (docente.Morada.Length > 100)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "A morada completa não pode exceder 100 caracteres.");
+            }
+
             if (ModelState.IsValid)
             {
-                _context.Add(docente);
+                _context.Docentes.Add(docente);
                 await _context.SaveChangesAsync();
 
-                TempData["MensagemSucesso"] = "Docente criado com sucesso!";
+                TempData["MensagemSucesso"] =
+                    "Docente criado com sucesso!";
+
                 return RedirectToAction(nameof(Index));
             }
 
             PopularDepartamentosDropDown(docente.DepartamentoId);
+
             return View(docente);
         }
 
         // GET: Docentes/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null) return DocenteNotFound();
+            if (id == null)
+                return DocenteNotFound();
 
             var docente = await _context.Docentes
                 .Include(d => d.Departamento)
                 .FirstOrDefaultAsync(m => m.DocenteId == id);
 
-            if (docente == null) return DocenteNotFound();
+            if (docente == null)
+                return DocenteNotFound();
+
+            // Separar a morada guardada
+            var partes = System.Text.RegularExpressions.Regex.Match(
+                docente.Morada,
+                @"^(.*),\s*(\d{4}-\d{3})\s+(.+)$");
+
+            if (partes.Success)
+            {
+                ViewData["MoradaRua"] = partes.Groups[1].Value;
+                ViewData["CodigoPostal"] = partes.Groups[2].Value;
+                ViewData["Localidade"] = partes.Groups[3].Value;
+            }
+            else
+            {
+                ViewData["MoradaRua"] = docente.Morada;
+                ViewData["CodigoPostal"] = "";
+                ViewData["Localidade"] = "";
+            }
 
             PopularDepartamentosDropDown(docente.DepartamentoId);
+
             return View(docente);
         }
 
         // POST: Docentes/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("DocenteId,NumDocente,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,DepartamentoId")] Docente docente)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("DocenteId,NumDocente,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,DepartamentoId")]
+            Docente dados,
+            string? MoradaRua,
+            string? CodigoPostal,
+            string? Localidade)
         {
-            if (id != docente.DocenteId) return DocenteNotFound();
+            if (id != dados.DocenteId)
+                return DocenteNotFound();
 
-            if (ModelState.IsValid)
+            ViewData["MoradaRua"] = MoradaRua;
+            ViewData["CodigoPostal"] = CodigoPostal;
+            ViewData["Localidade"] = Localidade;
+
+            // Construir morada completa
+            string codigoPostalLocalidade = string.Join(" ",
+                new[] { CodigoPostal?.Trim(), Localidade?.Trim() }
+                .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+            string moradaCompleta = string.Join(", ",
+                new[] { MoradaRua?.Trim(), codigoPostalLocalidade }
+                .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+            if (string.IsNullOrWhiteSpace(MoradaRua) ||
+                string.IsNullOrWhiteSpace(CodigoPostal) ||
+                string.IsNullOrWhiteSpace(Localidade))
             {
-                try
-                {
-                    _context.Update(docente);
-                    await _context.SaveChangesAsync();
-
-                    TempData["MensagemSucesso"] = "Docente atualizado com sucesso!";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!DocenteExists(docente.DocenteId)) return DocenteNotFound();
-                    else throw;
-                }
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Preencha todos os campos da morada.");
+            }
+            else if (!System.Text.RegularExpressions.Regex.IsMatch(
+                CodigoPostal.Trim(), @"^\d{4}-\d{3}$"))
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "O código postal deve ter o formato 0000-000.");
             }
 
-            PopularDepartamentosDropDown(docente.DepartamentoId);
-            return View(docente);
+            if (moradaCompleta.Length > 100)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "A morada completa não pode exceder 100 caracteres.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                PopularDepartamentosDropDown(dados.DepartamentoId);
+                return View(dados);
+            }
+
+            // Procurar o docente original
+            var docente = await _context.Docentes
+                .FirstOrDefaultAsync(d => d.DocenteId == id);
+
+            if (docente == null)
+                return DocenteNotFound();
+
+            // Atualizar os dados
+            docente.NumDocente = dados.NumDocente;
+            docente.Nome = dados.Nome;
+            docente.Nif = dados.Nif;
+            docente.Email = dados.Email;
+            docente.Telefone = dados.Telefone;
+            docente.Ativo = dados.Ativo;
+            docente.DataAdmissao = dados.DataAdmissao;
+            docente.DepartamentoId = dados.DepartamentoId;
+            docente.Morada = moradaCompleta;
+
+            await _context.SaveChangesAsync();
+
+            TempData["MensagemSucesso"] =
+                "Docente atualizado com sucesso!";
+
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Docentes/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null) return DocenteNotFound();
+            if (id == null)
+                return DocenteNotFound();
 
             var docente = await _context.Docentes
                 .Include(d => d.Departamento)
                 .FirstOrDefaultAsync(m => m.DocenteId == id);
 
-            if (docente == null) return DocenteNotFound();
+            if (docente == null)
+                return DocenteNotFound();
 
             return View(docente);
         }
@@ -146,37 +277,46 @@ namespace UnivManagement.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var docente = await _context.Docentes
-                .Include(d => d.Departamento)
                 .FirstOrDefaultAsync(d => d.DocenteId == id);
 
             if (docente == null)
-            {
                 return DocenteNotFound();
-            }
 
             try
             {
                 _context.Docentes.Remove(docente);
                 await _context.SaveChangesAsync();
 
-                TempData["MensagemSucesso"] = "Docente eliminado com sucesso!";
+                TempData["MensagemSucesso"] =
+                    "Docente eliminado com sucesso!";
+
                 return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateException)
             {
-                ModelState.AddModelError(string.Empty, "Não é possível eliminar este docente porque existem registos associados.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Não é possível eliminar este docente porque existem registos associados.");
+
                 return View("Delete", docente);
             }
         }
 
-        private void PopularDepartamentosDropDown(int? departamentoSelecionado = null)
+        // Carregar departamentos
+        private void PopularDepartamentosDropDown(
+            int? departamentoSelecionado = null)
         {
-            ViewData["DepartamentoId"] = new SelectList(_context.Departamentos, "DepartamentoId", "Nome", departamentoSelecionado);
+            ViewData["DepartamentoId"] = new SelectList(
+                _context.Departamentos,
+                "DepartamentoId",
+                "Nome",
+                departamentoSelecionado);
         }
 
         private bool DocenteExists(int id)
         {
-            return _context.Docentes.Any(e => e.DocenteId == id);
+            return _context.Docentes.Any(
+                e => e.DocenteId == id);
         }
     }
 }
