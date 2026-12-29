@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
@@ -6,6 +7,7 @@ using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers {
     // The history is a log: entries can be listed, read and added (notes), but never edited or deleted
+    [Authorize(Roles = IdentitySeeder.ALL_ROLES)]
     public class ServiceRequestHistoriesController : Controller
     {
         private readonly UniversityDbContext _context;
@@ -72,6 +74,7 @@ namespace UnivManagement.Controllers {
         }
 
         // GET: ServiceRequestHistories/Create?requestId=5
+        [Authorize(Roles = IdentitySeeder.STAFF_ROLES)]
         public async Task<IActionResult> Create(int? requestId)
         {
             if (requestId == null)
@@ -97,6 +100,7 @@ namespace UnivManagement.Controllers {
         // POST: ServiceRequestHistories/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.STAFF_ROLES)]
         public async Task<IActionResult> Create([Bind("ServiceRequestId,Author,Note")] ServiceRequestHistory serviceRequestHistory)
         {
             // The user does not type the action: everything created here is a note

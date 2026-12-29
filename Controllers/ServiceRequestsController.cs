@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers {
     // Requests are never deleted: they are closed with a status, and every change stays in their history
+    [Authorize(Roles = IdentitySeeder.ALL_ROLES)]
     public class ServiceRequestsController : Controller {
         private readonly UniversityDbContext _context;
 
@@ -133,6 +135,7 @@ namespace UnivManagement.Controllers {
         }
 
         // GET: ServiceRequests/Edit/5
+        [Authorize(Roles = IdentitySeeder.STAFF_ROLES)]
         public async Task<IActionResult> Edit(int? id) {
             if (id == null) {
                 return NotFound();
@@ -151,6 +154,7 @@ namespace UnivManagement.Controllers {
         // The status is not in the form: it only changes through ChangeStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.STAFF_ROLES)]
         public async Task<IActionResult> Edit(int id,
             [Bind("ServiceRequestId,Title,Description,ServiceRequestTypeId,RequesterName,RequesterEmail,AssignedTo")] ServiceRequest posted) {
             if (id != posted.ServiceRequestId) {
@@ -193,6 +197,7 @@ namespace UnivManagement.Controllers {
         }
 
         // GET: ServiceRequests/ChangeStatus/5?newStatusId=4
+        [Authorize(Roles = IdentitySeeder.STAFF_ROLES)]
         public async Task<IActionResult> ChangeStatus(int? id, int? newStatusId) {
             if (id == null || newStatusId == null) {
                 return NotFound();
@@ -213,6 +218,7 @@ namespace UnivManagement.Controllers {
         // POST: ServiceRequests/ChangeStatus/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = IdentitySeeder.STAFF_ROLES)]
         public async Task<IActionResult> ChangeStatus(int id,
             [Bind("ServiceRequestId,NewStatusId,FuncionarioId,Note")] ChangeStatusViewModel posted) {
             if (id != posted.ServiceRequestId) {

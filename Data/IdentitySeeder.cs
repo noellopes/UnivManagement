@@ -6,6 +6,8 @@ namespace UnivManagement.Data {
         public const string STUDENT_ROLE = "Student";
         public const string TEACHER_ROLE = "Teacher";
         public const string EMPLOYEE_ROLE = "Employee";
+        public const string STAFF_ROLES = EMPLOYEE_ROLE + "," + ADMIN_ROLE;
+        public const string ALL_ROLES = ADMIN_ROLE + "," + STUDENT_ROLE + "," + TEACHER_ROLE + "," + EMPLOYEE_ROLE;
         private const string DEMO_PASSWORD = "Secret123!";
 
         public static void SeedRoles(RoleManager<IdentityRole> roleManager) {
