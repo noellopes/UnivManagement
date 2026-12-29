@@ -6,8 +6,8 @@ using UnivManagement.Models;
 
 namespace UnivManagement.Controllers
 {
-    [Authorize]
     // Statuses a request goes through (submitted, in progress, resolved...) managed by the administrative services
+    [Authorize]
     public class ServiceRequestStatusesController : Controller
     {
         private readonly UniversityDbContext _context;
