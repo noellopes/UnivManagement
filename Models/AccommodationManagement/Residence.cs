@@ -25,10 +25,6 @@ namespace UnivManagement.Models.AccommodationManagement
 
         public ICollection<ResidenceRoom>? Rooms { get; set; }
 
-        /// <summary>
-        /// Sum of the capacity of its rooms (calculated, not stored).
-        /// The Rooms collection must be loaded with Include(r => r.Rooms).
-        /// </summary>
         [NotMapped]
         [Display(Name = "Total capacity")]
         public int TotalCapacity => Rooms?.Sum(room => room.Capacity) ?? 0;
