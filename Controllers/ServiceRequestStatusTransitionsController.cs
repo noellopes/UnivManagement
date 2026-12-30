@@ -120,6 +120,45 @@ namespace UnivManagement.Controllers
             return View(transition);
         }
 
+        // GET: ServiceRequestStatusTransitions/Delete?fromStatusId=2&toStatusId=3
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int? fromStatusId, int? toStatusId)
+        {
+            if (fromStatusId == null || toStatusId == null)
+            {
+                return NotFound();
+            }
+
+            var transition = await _context.ServiceRequestStatusTransitions
+                .Include(t => t.From)
+                .Include(t => t.To)
+                .FirstOrDefaultAsync(t => t.FromStatusId == fromStatusId && t.ToStatusId == toStatusId);
+            if (transition == null)
+            {
+                return RedirectToAction(nameof(Index),
+                    new { statusId = fromStatusId, successMessage = "The next status was already deleted by another user." });
+            }
+
+            return View(transition);
+        }
+
+        // POST: ServiceRequestStatusTransitions/Delete
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteConfirmed(int fromStatusId, int toStatusId)
+        {
+            var transition = await _context.ServiceRequestStatusTransitions.FindAsync(fromStatusId, toStatusId);
+            if (transition != null)
+            {
+                _context.ServiceRequestStatusTransitions.Remove(transition);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index),
+                new { statusId = fromStatusId, successMessage = "Next status deleted successfully." });
+        }
+
         // The status we come from and the statuses that can be chosen as next (all except itself)
         private async Task PrepareCreateViewAsync(ServiceRequestStatus status)
         {
