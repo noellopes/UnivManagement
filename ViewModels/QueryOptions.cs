@@ -1,17 +1,26 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace UnivManagement.ViewModels {
-    public interface IPagination {
-        public int CurrentPage { get; }
-        public int PageCount { get; }
-        public int FirstPageToShow { get; }
-        public int LastPageToShow { get; }
+namespace UnivManagement.ViewModels
+{
+    public interface IPagination
+    {
+        int CurrentPage { get; }
+        int PageCount { get; }
+        int FirstPageToShow { get; }
+        int LastPageToShow { get; }
     }
 
-    public class QueryOptions<T> : IPagination {
+    public class QueryOptions<T> : IPagination
+    {
         private const int NUMBER_PAGES_AROUND_SELECTED = 5;
 
-        private QueryOptions(IEnumerable<T> items, int currentPage, int itemsPerPage, int totalItems, int pageCount) {
+        private QueryOptions(
+            IEnumerable<T> items,
+            int currentPage,
+            int itemsPerPage,
+            int totalItems,
+            int pageCount)
+        {
             Items = items;
             TotalItems = totalItems;
             CurrentPage = currentPage;
@@ -21,12 +30,10 @@ namespace UnivManagement.ViewModels {
 
         public static async Task<QueryOptions<T>> CreateAsync(
             IQueryable<T> queryData,
-            int currentPage,
+            int currentPage = 1,
             int itemsPerPage = 10)
         {
-            if (itemsPerPage < 1) {
-                throw new ArgumentOutOfRangeException(nameof(itemsPerPage), "Page size must be greater than zero.");
-            }
+            itemsPerPage = Math.Clamp(itemsPerPage, 1, 100);
 
             int totalItems = await queryData.CountAsync();
 

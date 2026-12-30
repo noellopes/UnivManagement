@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Estado de reserva não encontrado";
+    var mensagem = ViewData["NotFoundMessage"] as string
+        ?? "O estado de reserva indicado não existe ou foi removido.";
+}
+
+<div class="container py-5 text-center">
+    <div class="card shadow-sm mx-auto" style="max-width: 520px;">
+        <div class="card-body p-4">
+            <h1 class="display-6 fw-bold text-secondary mb-2">404</h1>
+            <h2 class="h5 fw-bold mb-3">Estado de reserva não encontrado</h2>
+            <p class="text-muted mb-4">@mensagem</p>
+
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a asp-action="Index" class="btn btn-primary">
+                    Voltar à lista
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                    Início
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
