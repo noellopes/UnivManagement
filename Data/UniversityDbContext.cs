@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Models;
 using UnivManagement.Models.AcademicManagement;
+using UnivManagement.Models.AccommodationManagement;
 
 namespace UnivManagement.Data
 {
@@ -134,6 +135,10 @@ namespace UnivManagement.Data
             modelBuilder.Entity<InscrUC>()
                 .Property(i => i.Grade)
                 .HasPrecision(4, 2);
+
+            // AccommodationSettings: single row (id = 1) with the general settings; 250.00 is a placeholder price
+            modelBuilder.Entity<AccommodationSettings>().HasData(
+                new AccommodationSettings { AccommodationSettingsId = 1, MonthlyFee = 250.00m });
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -184,5 +189,6 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationSettings> AccommodationSettings { get; set; } = default!;
     }
 }
