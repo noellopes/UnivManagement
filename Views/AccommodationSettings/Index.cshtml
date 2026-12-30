@@ -1,0 +1,75 @@
+@using UnivManagement.Models.AccommodationManagement
+@model AccommodationSettings
+
+@{
+    ViewData["Title"] = "Accommodation Settings";
+}
+
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            @if (ViewBag.SuccessMessage != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                    @ViewBag.SuccessMessage
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+                </div>
+            }
+
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h1 class="h2 mb-1">Accommodation Settings</h1>
+                    <p class="text-body-secondary mb-0">
+                        General configuration of the accommodation module.
+                    </p>
+                </div>
+                <a asp-controller="Accommodation"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-house-door me-1"></i> Module home
+                </a>
+            </div>
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-body-tertiary py-3">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-gear me-2" aria-hidden="true"></i>
+                        Settings
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.MonthlyFee)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-0">
+                            @Model.MonthlyFee.ToString("0.00") &euro;
+                            <div class="form-text fw-normal">
+                                Same price for every room. It is copied to each new contract.
+                            </div>
+                        </dd>
+                    </dl>
+                </div>
+
+                <div class="card-footer bg-body-tertiary p-3">
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.AccommodationSettingsId"
+                       class="btn btn-primary">
+                        <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                        Edit Settings
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
