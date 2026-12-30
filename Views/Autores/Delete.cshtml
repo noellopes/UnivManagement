@@ -1,0 +1,69 @@
+@model UnivManagement.Models.Autor
+
+@{
+    ViewData["Title"] = "Eliminar Autor";
+}
+
+<div class="container mt-4">
+
+    <h1 class="mb-4">Eliminar Autor</h1>
+
+    <div class="row">
+        <div class="col-md-8 col-lg-6">
+
+            <div class="alert alert-warning" role="alert">
+                Tens a certeza de que pretendes eliminar este autor?
+                Esta ação não pode ser revertida.
+            </div>
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Dados do Autor</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">
+                            Nome do Autor
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            @Html.DisplayFor(model => model.Nome)
+                        </dd>
+
+                    </dl>
+
+                    <hr />
+
+                    <form asp-action="Delete"
+                          asp-route-autorid="@Model.AutorId"
+                          method="post">
+
+                        <input type="hidden" asp-for="AutorId" />
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+                                Eliminar Autor
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

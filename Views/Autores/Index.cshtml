@@ -1,0 +1,97 @@
+@model IEnumerable<UnivManagement.Models.Autor>
+
+@{
+    ViewData["Title"] = "Gestão de Autores";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <h1 class="mb-0">Gestão de Autores</h1>
+
+        <a asp-action="Create" class="btn btn-primary">
+            Adicionar Autor
+        </a>
+    </div>
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Erro"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Fechar">
+            </button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Lista de Autores</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Não existem autores registados.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nome</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @Html.DisplayFor(model => item.Nome)
+                                    </td>
+
+                                    <td class="text-end text-nowrap">
+
+                                        <a asp-action="Edit"
+                                           asp-route-autorid="@item.AutorId"
+                                           class="btn btn-outline-primary btn-sm">
+                                            Editar
+                                        </a>
+
+                                        <a asp-action="Details"
+                                           asp-route-autorid="@item.AutorId"
+                                           class="btn btn-outline-secondary btn-sm">
+                                            Detalhes
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-autorid="@item.AutorId"
+                                           class="btn btn-outline-danger btn-sm">
+                                            Eliminar
+                                        </a>
+
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
