@@ -32,5 +32,10 @@ namespace UnivManagement.Models
         [Required(ErrorMessage = "The {0} is required.")]
         [RegularExpression("^(primary|secondary|success|danger|warning|info|dark)$", ErrorMessage = "Please choose a colour from the list.")]
         public string Color { get; set; } = "secondary";
+
+        // The statuses a request can move to from this one, and the statuses it can come from
+        public ICollection<ServiceRequestStatusTransition>? NextStatuses { get; set; }
+
+        public ICollection<ServiceRequestStatusTransition>? PreviousStatuses { get; set; }
     }
 }

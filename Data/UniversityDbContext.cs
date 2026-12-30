@@ -29,13 +29,13 @@ namespace UnivManagement.Data
             // ServiceRequestStatusTransition: both keys point to the statuses table, so a status used in a transition cannot be deleted
             modelBuilder.Entity<Models.ServiceRequestStatusTransition>()
                 .HasOne(t => t.From)
-                .WithMany()
+                .WithMany(s => s.NextStatuses)
                 .HasForeignKey(t => t.FromStatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Models.ServiceRequestStatusTransition>()
                 .HasOne(t => t.To)
-                .WithMany()
+                .WithMany(s => s.PreviousStatuses)
                 .HasForeignKey(t => t.ToStatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
