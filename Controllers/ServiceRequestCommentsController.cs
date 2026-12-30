@@ -34,7 +34,7 @@ namespace UnivManagement.Controllers
                 var serviceRequest = await _context.ServiceRequests.FindAsync(requestId);
                 if (serviceRequest == null)
                 {
-                    return View("NotFound");
+                    return View("~/Views/ServiceRequests/NotFound.cshtml");
                 }
 
                 ViewBag.Request = serviceRequest;
