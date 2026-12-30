@@ -1,0 +1,38 @@
+﻿@model UnivManagement.Models.CarteiraDigital
+@using System.Collections.Generic
+
+@{
+    ViewData["Title"] = "Detalhes da carteira";
+    var clientesMap = ViewBag.ClientesMap as IDictionary<int, string>;
+    var clienteTexto = (Model.ClienteId.HasValue && clientesMap != null && clientesMap.TryGetValue(Model.ClienteId.Value, out var nome))
+        ? nome
+        : (Model.ClienteId?.ToString() ?? "-");
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h4 mb-4">Detalhes da carteira</h2>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Cliente</dt>
+                    <dd class="col-sm-8">@clienteTexto</dd>
+
+                    <dt class="col-sm-4">Saldo</dt>
+                    <dd class="col-sm-8">@((Model.Saldo ?? 0m).ToString("N2"))</dd>
+
+                    <dt class="col-sm-4">Moeda</dt>
+                    <dd class="col-sm-8">@Model.Moeda</dd>
+
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">@(Model.Ativo ? "Ativa" : "Inativa")</dd>
+                </dl>
+
+                <a asp-action="Edit" asp-route-id="@Model.CarteiraDigitalId" class="btn btn-primary">Editar</a>
+                <a asp-action="Delete" asp-route-id="@Model.CarteiraDigitalId" class="btn btn-outline-danger">Eliminar</a>
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+            </div>
+        </div>
+    </div>
+</div>

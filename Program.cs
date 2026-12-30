@@ -50,7 +50,10 @@ if (app.Environment.IsDevelopment()) {
     app.UseHsts();
 }
 
-using (var servicesScope = app.Services.CreateScope()) {
+    using (var servicesScope = app.Services.CreateScope()) {
+        var db = servicesScope.ServiceProvider.GetService<UniversityDbContext>();
+       // SeedData.Populate(db);
+
     var serviceProvider = servicesScope.ServiceProvider;
 
     var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -63,7 +66,6 @@ using (var servicesScope = app.Services.CreateScope()) {
         IdentitySeeder.SeedUsers(userManager);
         IdentitySeeder.SeedManagers(userManager);
 
-        var db = serviceProvider.GetService<UniversityDbContext>();
         SeedData.Populate(db);
         IdentitySeeder.SeedFuncionarios(userManager, db);
     }

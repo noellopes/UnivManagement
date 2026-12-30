@@ -220,6 +220,7 @@ namespace UnivManagement.Data
         public DbSet<Refeicao> Refeicoes { get; set; }
         public DbSet<Departamento> Departamentos { get; set; }
         public DbSet<TipoRefeicao> TiposRefeicao { get; set; } = default!;
+        public DbSet<CarteiraDigital> CarteirasDigitais { get; set; }
         public DbSet<PeriodoRefeicao> PeriodosRefeicao { get; set; } = default!;
         public DbSet<Ementa> Ementas { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.StayRecord> StayRecord { get; set; } = default!;

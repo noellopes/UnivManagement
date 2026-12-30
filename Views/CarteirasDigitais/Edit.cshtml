@@ -1,0 +1,55 @@
+﻿@model UnivManagement.Models.CarteiraDigital
+
+@{
+    ViewData["Title"] = "Editar carteira";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h4 mb-4">Editar carteira</h2>
+
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="CarteiraDigitalId" />
+
+                    <div class="mb-3">
+                        <label asp-for="ClienteId" class="form-label"></label>
+                        <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
+                            <option value="">-- Seleciona o cliente --</option>
+                        </select>
+                        <span asp-validation-for="ClienteId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Saldo" class="form-label"></label>
+                        <input asp-for="Saldo" class="form-control" step="0.01" />
+                        <span asp-validation-for="Saldo" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Moeda" class="form-label"></label>
+                        <input asp-for="Moeda" class="form-control" readonly />
+                        <span asp-validation-for="Moeda" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="Ativo" class="form-check-input" />
+                        <label asp-for="Ativo" class="form-check-label">Carteira ativa</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Guardar alterações</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
