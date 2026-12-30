@@ -74,10 +74,11 @@ namespace UnivManagement.Controllers
             return View(serviceRequestComment);
         }
 
-        // GET: ServiceRequestComments/Create
-        public IActionResult Create()
+        // GET: ServiceRequestComments/Create?requestId=5 (the request comes chosen when we come from it)
+        public IActionResult Create(int? requestId)
         {
-            ViewData["ServiceRequestId"] = new SelectList(_context.ServiceRequests, "ServiceRequestId", "Title");
+            ViewData["ServiceRequestId"] = new SelectList(_context.ServiceRequests, "ServiceRequestId", "Title", requestId);
+            ViewBag.RequestId = requestId;
             return View();
         }
 

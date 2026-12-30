@@ -5,7 +5,7 @@
 }
 
 <div class="container py-4">
-    <a asp-action="Index" class="link-secondary text-decoration-none">Back to comments</a>
+    <a asp-action="Index" asp-route-requestId="@ViewBag.RequestId" class="link-secondary text-decoration-none">Back to comments</a>
 
     <header class="my-4">
         <h1 class="display-6">New comment</h1>
@@ -39,7 +39,7 @@
 
                 <div class="mt-4">
                     <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Create</button>
-                    <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to list</a>
+                    <a asp-action="Index" asp-route-requestId="@ViewBag.RequestId" class="btn btn-secondary"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to list</a>
                 </div>
             </form>
         </div>
