@@ -27,8 +27,7 @@ namespace UnivManagement.Controllers {
                 .Include(r => r.Status);
 
             // Anyone who is not staff only sees the requests they asked for
-            if (!IsStaff())
-            {
+            if (!IsStaff()) {
                 var email = User.Identity?.Name;
                 requests = requests.Where(r => r.RequesterEmail == email);
             }
@@ -66,8 +65,7 @@ namespace UnivManagement.Controllers {
             }
 
             var serviceRequest = await FindRequestAsync(id.Value);
-            if (serviceRequest == null || !CanSee(serviceRequest))
-            {
+            if (serviceRequest == null || !CanSee(serviceRequest)) {
                 return View("NotFound");
             }
 
@@ -331,13 +329,11 @@ namespace UnivManagement.Controllers {
         }
 
         // Staff handle every request; anyone else only deals with the ones they asked for
-        private bool IsStaff()
-        {
+        private bool IsStaff() {
             return User.IsInRole(IdentitySeeder.ADMIN_ROLE) || User.IsInRole(IdentitySeeder.EMPLOYEE_ROLE);
         }
 
-        private bool CanSee(ServiceRequest serviceRequest)
-        {
+        private bool CanSee(ServiceRequest serviceRequest) {
             return IsStaff() || string.Equals(serviceRequest.RequesterEmail, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
         }
 
