@@ -1,0 +1,89 @@
+@using UnivManagement.Models.AccommodationManagement
+@model UnivManagement.Models.AccommodationManagement.ResidenceType
+
+@{
+    ViewData["Title"] = "Delete Residence Type";
+}
+
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div class="mb-4">
+                <h1 class="h2 mb-1">Delete Residence Type</h1>
+                <p class="text-body-secondary mb-0">
+                    Review the residence type's information before deleting it.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-body-tertiary py-3">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-tags me-2" aria-hidden="true"></i>
+                        Residence Type Information
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-warning"
+                         role="alert"></div>
+
+                    <div class="alert alert-danger d-flex align-items-start gap-2"
+                         role="alert">
+                        <i class="bi bi-exclamation-triangle-fill mt-1"
+                           aria-hidden="true"></i>
+                        <div>
+                            <strong>Warning!</strong>
+                            <p class="mb-0">
+                                Are you sure you want to delete this residence type?
+                                This action cannot be undone.
+                            </p>
+                        </div>
+                    </div>
+
+                    <dl class="row mb-4">
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.Name)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @Html.DisplayFor(model => model.Name)
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.GenderCode)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @(string.IsNullOrEmpty(Model.GenderCode) ? "-" : Model.GenderCode)
+                        </dd>
+
+                    </dl>
+
+                    <hr class="mb-4" />
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="ResidenceTypeId" />
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                                Delete Residence Type
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                                Back to List
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

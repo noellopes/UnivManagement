@@ -1,63 +1,107 @@
+﻿@using UnivManagement.Models.AccommodationManagement
+@using System.Globalization
 @model UnivManagement.Models.AccommodationManagement.AccommodationApplication
 
 @{
     ViewData["Title"] = "Edit Application";
 }
 
-<h1>Edit Application</h1>
-<hr />
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
 
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="AccommodationApplicationId" />
-
-            <div class="form-group mb-3">
-                <label asp-for="StudentId" class="control-label"></label>
-                <input asp-for="StudentId" class="form-control" type="number" min="1" />
-                <span asp-validation-for="StudentId" class="text-danger"></span>
+            <div class="mb-4">
+                <h1 class="h2 mb-1">Edit Application</h1>
+                <p class="text-body-secondary mb-0">
+                    Update the application's information below.
+                </p>
             </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="AcademicYearId" class="control-label"></label>
-                <input asp-for="AcademicYearId" class="form-control" type="number" min="1" />
-                <span asp-validation-for="AcademicYearId" class="text-danger"></span>
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-body-tertiary py-3">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>
+                        Application Information
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"
+                             role="alert"></div>
+
+                        <input type="hidden" asp-for="AccommodationApplicationId" />
+
+                        @if (User.IsStaff())
+                        {
+                            <div class="mb-4">
+                                <label asp-for="StudentId" class="form-label fw-semibold"></label>
+
+                                <select asp-for="StudentId"
+                                        class="form-select"
+                                        asp-items="ViewBag.StudentId">
+                                </select>
+
+                                <span asp-validation-for="StudentId" class="text-danger small"></span>
+                            </div>
+                        }
+
+                        <div class="mb-4">
+                            <label asp-for="AcademicYearId" class="form-label fw-semibold"></label>
+
+                            <select asp-for="AcademicYearId"
+                                    class="form-select"
+                                    asp-items="ViewBag.AcademicYearId">
+                            </select>
+
+                            <span asp-validation-for="AcademicYearId" class="text-danger small"></span>
+                        </div>
+
+                        @if (User.IsStaff())
+                        {
+                            <div class="mb-4">
+                                <label asp-for="DistanceToCampus" class="form-label fw-semibold"></label>
+
+                                <input asp-for="DistanceToCampus"
+                                       type="number" step="0.01" min="0"
+                                       class="form-control"
+                                       value="@(Model?.DistanceToCampus?.ToString("0.00", CultureInfo.InvariantCulture))" />
+
+                                <span asp-validation-for="DistanceToCampus" class="text-danger small"></span>
+                                <div class="form-text">Optional. Distance from home to the campus, in km.</div>
+                            </div>
+                        }
+
+                        @if (User.IsStaff())
+                        {
+                            <div class="mb-4">
+                                <div class="form-check form-switch">
+                                    <input asp-for="HasScholarship" class="form-check-input" role="switch" />
+                                    <label asp-for="HasScholarship" class="form-check-label fw-semibold"></label>
+                                </div>
+                                <span asp-validation-for="HasScholarship" class="text-danger small"></span>
+                            </div>
+                        }
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                                Save Changes
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                                Back to List
+                            </a>
+                        </div>
+                    </form>
+                </div>
             </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="SubmittedAt" class="control-label"></label>
-                <input asp-for="SubmittedAt" class="form-control" />
-                <span asp-validation-for="SubmittedAt" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="HasScholarshipPriority" class="control-label"></label>
-                <input asp-for="HasScholarshipPriority" class="form-check-input" />
-                <span asp-validation-for="HasScholarshipPriority" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="PriorityCheckedAt" class="control-label"></label>
-                <input asp-for="PriorityCheckedAt" class="form-control" />
-                <span asp-validation-for="PriorityCheckedAt" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="PriorityOverrideReason" class="control-label"></label>
-                <input asp-for="PriorityOverrideReason" class="form-control" />
-                <span asp-validation-for="PriorityOverrideReason" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mt-4">
-                <input type="submit" value="Save Changes" class="btn btn-primary " />
-            </div>
-        </form>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index" class="btn btn-secondary mt-3">Back to List</a>
 </div>
 
 @section Scripts {
