@@ -1,15 +1,15 @@
-@model UnivManagement.Models.FuncaoDocente
+@model UnivManagement.Models.CategoriaDocente
 
 @{
-    ViewData["Title"] = "Criar Função Docente";
+    ViewData["Title"] = "Criar Categoria Docente";
 }
 
 
     <!-- Cabeçalho -->
     <div class="d-flex align-items-center justify-content-between mb-4">
         <div>
-            <h2 class="h3 mb-1 text-gray-800">Criar Nova Função Docente</h2>
-            <p class="text-muted small mb-0">Preencha os campos abaixo para registar uma nova função docente no sistema.</p>
+            <h2 class="h3 mb-1 text-gray-800">Criar Nova Categoria Docente</h2>
+            <p class="text-muted small mb-0">Preencha os campos abaixo para registar uma nova Categoria docente no sistema.</p>
         </div>
         <div>
             <a asp-action="Index" class="btn btn-outline-secondary">
@@ -24,7 +24,7 @@
             <div class="card shadow-sm border-0 rounded-3">
                 <div class="card-header bg-white py-3 border-bottom-0">
                     <h6 class="m-0 font-weight-bold text-primary">
-                        <i class="bi bi-person-badge me-2"></i>Informações da Função
+                        <i class="bi bi-person-badge me-2"></i>Informações da Categoria
                     </h6>
                 </div>
                 <div class="card-body p-4">
@@ -62,7 +62,7 @@
                         <div class="d-flex justify-content-end gap-2">
                             <a asp-action="Index" class="btn btn-light px-4">Cancelar</a>
                             <button type="submit" class="btn btn-primary px-4">
-                                <i class="bi bi-check-lg me-1"></i> Criar Função
+                                <i class="bi bi-check-lg me-1"></i> Criar Categoria
                             </button>
                         </div>
                     </form>

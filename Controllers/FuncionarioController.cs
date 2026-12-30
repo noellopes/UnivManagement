@@ -1,31 +1,54 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 
+    
+[Authorize(Roles = "AdminCantina")]
 public class FuncionarioController : Controller
 {
+    
     private readonly UniversityDbContext _context;
+    private const string PASSWORD_PADRAO = "Secret123!";
+    private readonly UserManager<IdentityUser> _userManager;
 
-    public FuncionarioController(UniversityDbContext context)
+    public FuncionarioController(UniversityDbContext context, UserManager<IdentityUser> userManager)
     {
         _context = context;
+        _userManager = userManager;
+
     }
 
     // GET: FUNCIONARIOS
-    public async Task<IActionResult> Index(string? successMessage = null)
+    public async Task<IActionResult> Index(int page = 1,string? successMessage = null, string? searchNome = "", int? searchServicoId = null)
     {
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
         }
 
-        var funcionarios = await _context.Funcionario
-            .Include(f => f.Servico)
-            .ToListAsync();
+        var funcionarios = _context.Funcionario.Include(f => f.Servico).AsQueryable();
 
-        return View(funcionarios);
+        if (!string.IsNullOrEmpty(searchNome))
+        {
+            funcionarios = funcionarios.Where(f => f.Nome.Contains(searchNome));
+        }
+
+        if (searchServicoId != null)
+        {
+            funcionarios = funcionarios.Where(f => f.ServicoFuncionarioId == searchServicoId);
+        }
+
+        ViewBag.Servicos = new SelectList(_context.ServicoFuncionario,
+            "ServicoFuncionarioId", "Nome", searchServicoId);
+        ViewBag.SearchNome = searchNome;
+
+        var queryOptions = await QueryOptions<Funcionario>.CreateAsync(funcionarios, page);
+        return View(queryOptions);
     }
 
     // GET: FUNCIONARIOS/Details/5
@@ -66,17 +89,32 @@ public class FuncionarioController : Controller
     // POST: Funcionarios/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("FuncionarioId,Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,ServicoFuncionarioId")] Funcionario funcionario)
+    public async Task<IActionResult> Create([Bind("Nome,Nif,Email,Telefone,Ativo,DataAdmissao,Morada,ServicoFuncionarioId")] Funcionario funcionario)
     {
         if (ModelState.IsValid)
         {
-            _context.Add(funcionario);
-            await _context.SaveChangesAsync();
 
-            return RedirectToAction(
-                nameof(Details),
-                new { funcionarioid = funcionario.FuncionarioId, successMessage = "Funcionário criado com sucesso." }
-            );
+            var user = new IdentityUser { UserName = funcionario.Email, Email = funcionario.Email };
+            var result = await _userManager.CreateAsync(user, PASSWORD_PADRAO);
+
+            if (result.Succeeded)
+            { 
+
+                _context.Add(funcionario);
+                await _context.SaveChangesAsync();
+                await _userManager.AddToRoleAsync(user, "ClienteCantina");
+
+                return RedirectToAction(
+                    nameof(Details),
+                    new { funcionarioid = funcionario.FuncionarioId, successMessage = "Funcionário criado com sucesso." }
+                );
+
+            }   // fim if (result.Succeeded)
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
         }
 
         var servicos = _context.ServicoFuncionario.ToList();
