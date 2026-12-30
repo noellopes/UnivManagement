@@ -87,6 +87,9 @@ namespace UnivManagement.Controllers {
         // GET: ServiceRequests/Create
         // GET: ServiceRequests/Create?requesterRole=Student
         public async Task<IActionResult> Create(RequesterRole? requesterRole) {
+            // Someone who is not staff always asks as themselves, so they skip the first step
+            requesterRole = RequesterRoleOfUser() ?? requesterRole;
+
             // First step: ask who is asking, because each one can ask for different types
             if (!IsRequester(requesterRole)) {
                 return View("ChooseRequester");
@@ -108,6 +111,9 @@ namespace UnivManagement.Controllers {
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
             [Bind("Title,Description,ServiceRequestTypeId,RequesterRole,StudentId,FuncionarioId,RequesterName,RequesterEmail")] ServiceRequest serviceRequest) {
+            // Someone who is not staff always asks as themselves, whatever the form sends
+            await SetOwnRequesterAsync(serviceRequest);
+
             if (!IsRequester(serviceRequest.RequesterRole)) {
                 return View("ChooseRequester");
             }
@@ -365,6 +371,49 @@ namespace UnivManagement.Controllers {
 
         private bool CanSee(ServiceRequest serviceRequest) {
             return IsStaff() || string.Equals(serviceRequest.RequesterEmail, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // The requester type of someone who is not staff comes from their account. Staff have none: they choose it
+        private RequesterRole? RequesterRoleOfUser()
+        {
+            if (User.IsInRole(IdentitySeeder.STUDENT_ROLE))
+            {
+                return RequesterRole.Student;
+            }
+            if (User.IsInRole(IdentitySeeder.TEACHER_ROLE))
+            {
+                return RequesterRole.Teacher;
+            }
+            return null;
+        }
+
+        // Role and person come from the account, never from the form: a student is the one with their email,
+        // and a teacher keeps the name they type but always has the email of their account
+        private async Task SetOwnRequesterAsync(ServiceRequest serviceRequest)
+        {
+            var role = RequesterRoleOfUser();
+            if (role == null)
+            {
+                return;
+            }
+
+            serviceRequest.RequesterRole = role.Value;
+            var email = User.Identity?.Name;
+
+            if (role == RequesterRole.Student)
+            {
+                var student = await _context.Student.FirstOrDefaultAsync(s => s.Email == email);
+                if (student == null)
+                {
+                    ModelState.AddModelError(string.Empty, "There is no student with the email of your account.");
+                }
+                serviceRequest.StudentId = student?.StudentId;
+            }
+            else
+            {
+                ModelState.Remove(nameof(ServiceRequest.RequesterEmail));
+                serviceRequest.RequesterEmail = email ?? string.Empty;
+            }
         }
 
         // New requests start with the first status of the list that does not close the request
