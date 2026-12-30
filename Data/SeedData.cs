@@ -91,6 +91,8 @@ namespace UnivManagement.Data
                 new Docente { NumDocente = 149, Nome = "Carla Macedo", Nif = "234567939", Email = "carla.macedo149@upg.pt", Telefone = "912345719", Ativo = true, DataAdmissao = new DateTime(2021, 10, 18), Morada = "Avenida 25 de Abril, 78, 6300-505 Guarda", DepartamentoId = deptInformatica?.DepartamentoId },
                 new Docente { NumDocente = 150, Nome = "Fernando Valente", Nif = "234567940", Email = "fernando.valente150@upg.pt", Telefone = "912345720", Ativo = true, DataAdmissao = new DateTime(2022, 9, 26), Morada = "Rua do Carmo, 101, 6300-670 Guarda", DepartamentoId = deptMatematica?.DepartamentoId }
             };
+            db.Docentes.AddRange(docentes);
+            db.SaveChanges();
             PopulateServiceRequestAttachments(db);
             PopulateFuncoesDocentes(db);
             PopulateEstadoPossivel(db);
@@ -103,6 +105,8 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            PopulateDocentes(db);
+            PopulateEstadoReservas(db);
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
@@ -253,11 +257,8 @@ namespace UnivManagement.Data
             };
 
             db.ServiceRequestCatalogItems.AddRange(services);
-            db.Docentes.AddRange(docentes);
             db.SaveChanges();
         }
-
-        private static void PopulateEstadoReservas(UniversityDbContext db)
         private static void PopulateServiceRequestStatuses(UniversityDbContext db)
         {
             if (db.ServiceRequestStatuses.Any()) return;
@@ -572,15 +573,10 @@ namespace UnivManagement.Data
 
         private static void PopulateFuncoesDocentes(UniversityDbContext db)
         {
-            if (db.EstadoReservas.Any()) return;
             if (db.CategoriaDocente.Any()) return;
 
-            var estados = new List<EstadoReserva>
             var funcoes = new List<CategoriaDocente>
             {
-                new EstadoReserva { Nome = "Confirmada" },
-                new EstadoReserva { Nome = "Cancelada" },
-                new EstadoReserva { Nome = "Consumida" }
                 new CategoriaDocente { Nome = "Professor Catedrático" },
                 new CategoriaDocente { Nome = "Professor Coordenador " },
                 new CategoriaDocente { Nome = "Professor Convidado" },
@@ -590,9 +586,24 @@ namespace UnivManagement.Data
                 new CategoriaDocente { Nome = "Monitor" }
             };
 
-            db.EstadoReservas.AddRange(estados);
             db.CategoriaDocente.AddRange(funcoes);
             db.SaveChanges();
         }
+        private static void PopulateEstadoReservas(UniversityDbContext db)
+        {
+            if (db.EstadoReservas.Any()) return;
+
+            var estados = new List<EstadoReserva>
+            {
+
+                new EstadoReserva { Nome = "Confirmada" },
+                new EstadoReserva { Nome = "Cancelada" },
+                new EstadoReserva { Nome = "Consumida" },
+            };
+
+            db.EstadoReservas.AddRange(estados);
+            db.SaveChanges();
+        }
+
     }
 }

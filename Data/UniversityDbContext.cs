@@ -258,5 +258,8 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.HorarioAtendimento> HorarioAtendimento { get; set; } = default!;
         public DbSet<UnivManagement.Models.AtribuicaoDocente> AtribuicaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.CategoriaDocente> CategoriaDocente { get; set; } = default!;
+        public DbSet<UnivManagement.Models.Departamento> Departamentos { get; set; } = default!;
+        public DbSet<UnivManagement.Models.Docente> Docentes { get; set; } = default!;
+        public DbSet<UnivManagement.Models.EstadoReserva> EstadoReservas { get; set; } = default!;
     }
 }
