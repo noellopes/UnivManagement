@@ -22,6 +22,7 @@ namespace UnivManagement.Data
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
+            PopulateServiceRequestComments(db);
         }
 
         private static void PopulateServiceRequestAttachments(UniversityDbContext db)
@@ -285,6 +286,49 @@ namespace UnivManagement.Data
         }
 
         // A request needs a type and a status, so it is only added when they already exist
+        private static void PopulateServiceRequestComments(UniversityDbContext db)
+        {
+            if (db.ServiceRequestComments.Any()) return;
+
+            // The requests and the employees are added by the methods above
+            db.SaveChanges();
+
+            var requests = db.ServiceRequests.OrderBy(r => r.CreatedAt).ToList();
+            var employees = db.Funcionario.Where(f => f.Ativo).OrderBy(f => f.Nome).Select(f => f.Nome).ToList();
+            if (requests.Count == 0) return;
+
+            // The requester and an employee of the administrative services write in turns
+            var texts = new[] {
+                "Could you tell me when the request will be ready?",
+                "We are checking the documents and will answer soon.",
+                "I have just sent the missing document by email.",
+                "Thank you, the document was received."
+            };
+
+            for (int i = 0; i < requests.Count; i++)
+            {
+                var request = requests[i];
+                var end = request.ClosedAt ?? DateTime.Now;
+                var employee = employees.Count > 0 ? employees[i % employees.Count] : "Administrative services";
+                var count = 1 + i % 3;
+
+                for (int k = 0; k < count; k++)
+                {
+                    // Between the creation of the request and its closing (or today), never outside
+                    var postedAt = request.CreatedAt + (end - request.CreatedAt) * (k + 1) / (count + 1);
+
+                    db.ServiceRequestComments.Add(new ServiceRequestComment {
+                        ServiceRequestId = request.ServiceRequestId,
+                        Author = k % 2 == 0 ? request.RequesterName : employee,
+                        Text = texts[k % texts.Length],
+                        CreatedAt = postedAt
+                    });
+                }
+            }
+
+            db.SaveChanges();
+        }
+
         internal static void PopulateServiceRequests(UniversityDbContext? db)
         {
             if (db == null || db.ServiceRequests.Any()) return;
