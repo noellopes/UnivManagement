@@ -26,6 +26,13 @@ namespace UnivManagement.Controllers {
                 .Include(r => r.Type)
                 .Include(r => r.Status);
 
+            // Anyone who is not staff only sees the requests they asked for
+            if (!IsStaff())
+            {
+                var email = User.Identity?.Name;
+                requests = requests.Where(r => r.RequesterEmail == email);
+            }
+
             if (!string.IsNullOrWhiteSpace(search)) {
                 search = search.Trim();
                 requests = requests.Where(r => r.Title.Contains(search)
@@ -59,7 +66,8 @@ namespace UnivManagement.Controllers {
             }
 
             var serviceRequest = await FindRequestAsync(id.Value);
-            if (serviceRequest == null) {
+            if (serviceRequest == null || !CanSee(serviceRequest))
+            {
                 return View("NotFound");
             }
 
@@ -320,6 +328,17 @@ namespace UnivManagement.Controllers {
                 .Include(r => r.Type)
                 .Include(r => r.Status)
                 .FirstOrDefaultAsync(r => r.ServiceRequestId == id);
+        }
+
+        // Staff handle every request; anyone else only deals with the ones they asked for
+        private bool IsStaff()
+        {
+            return User.IsInRole(IdentitySeeder.ADMIN_ROLE) || User.IsInRole(IdentitySeeder.EMPLOYEE_ROLE);
+        }
+
+        private bool CanSee(ServiceRequest serviceRequest)
+        {
+            return IsStaff() || string.Equals(serviceRequest.RequesterEmail, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
         }
 
         // New requests start with the first status of the list that does not close the request
