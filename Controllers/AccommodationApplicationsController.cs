@@ -199,7 +199,7 @@ public class AccommodationApplicationsController : Controller
     }
 
     // POST: ACCOMMODATIONAPPLICATIONS/Edit/5
-    // The state and the submission date are never edited.
+    // The state and the submission date are never edited. Student and academic year are fixed once there is an allocation.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.Staff)]
@@ -223,6 +223,13 @@ public class AccommodationApplicationsController : Controller
 
         ModelState.Remove(nameof(AccommodationApplication.ApplicationStateId));
         ModelState.Remove(nameof(AccommodationApplication.SubmissionDate));
+
+        var changesOwner = form.StudentId != application.StudentId || form.AcademicYearId != application.AcademicYearId;
+
+        if (changesOwner && await _context.Allocation.AnyAsync(a => a.AccommodationApplicationId == application.AccommodationApplicationId))
+        {
+            ModelState.AddModelError("", "The student and the academic year cannot change after a room was allocated.");
+        }
 
         if (await _context.AccommodationApplication.AnyAsync(a => a.StudentId == form.StudentId
                 && a.AcademicYearId == form.AcademicYearId
@@ -309,8 +316,8 @@ public class AccommodationApplicationsController : Controller
     }
 
     // POST: ACCOMMODATIONAPPLICATIONS/Cancel/5
-    // Students can cancel their own application; staff can cancel any.
-    // For now it only changes the state. Freeing the room comes with the allocation table.
+    // Students can cancel their own application; staff can cancel any. Not possible after check-in.
+    // The allocation is cancelled too, which frees the spot.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.All)]
@@ -328,6 +335,20 @@ public class AccommodationApplicationsController : Controller
         if (application == null || !CanAccess(application))
         {
             return View("NotFound");
+        }
+
+        var allocation = await _context.Allocation
+            .FirstOrDefaultAsync(a => a.AccommodationApplicationId == application.AccommodationApplicationId);
+
+        if (allocation != null)
+        {
+            if (allocation.AllocationStateId == AllocationStateIds.Active
+                || allocation.AllocationStateId == AllocationStateIds.Ended)
+            {
+                return Failed(application.AccommodationApplicationId, "The stay has already started, so the application cannot be cancelled. A check-out is needed.");
+            }
+
+            allocation.AllocationStateId = AllocationStateIds.Cancelled;
         }
 
         application.ApplicationStateId = ApplicationStateIds.Cancelled;
