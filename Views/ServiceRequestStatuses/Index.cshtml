@@ -51,6 +51,7 @@
                             <td>@Html.DisplayFor(modelItem => item.RequiresNote)</td>
                             <td class="text-end text-nowrap">
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Status actions">
+                                    <a asp-controller="ServiceRequestStatusTransitions" asp-action="Index" asp-route-statusId="@item.ServiceRequestStatusId" class="btn btn-outline-primary" title="Next statuses"><i class="bi bi-diagram-3-fill"></i></a>
                                     <a asp-action="Details" asp-route-id="@item.ServiceRequestStatusId" class="btn btn-outline-secondary" title="Details"><i class="bi bi-eye-fill"></i></a>
                                     <a asp-action="Edit" asp-route-id="@item.ServiceRequestStatusId" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil-fill"></i></a>
                                     <a asp-action="Delete" asp-route-id="@item.ServiceRequestStatusId" class="btn btn-outline-danger" title="Delete"><i class="bi bi-trash-fill"></i></a>
