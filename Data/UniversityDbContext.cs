@@ -175,6 +175,19 @@ namespace UnivManagement.Data
                     .WithMany()
                     .HasForeignKey(h => h.AccommodationApplicationId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+
+            // Ementa: só pode existir uma ementa por dia e período
+            modelBuilder.Entity<Ementa>()
+                .HasIndex(e => new { e.Data, e.PeriodoRefeicaoId })
+                .IsUnique();
+
+            // Ementa: não deixar apagar um período que tenha ementas
+            modelBuilder.Entity<Ementa>()
+                .HasOne(e => e.PeriodoRefeicao)
+                .WithMany()
+                .HasForeignKey(e => e.PeriodoRefeicaoId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -198,6 +211,8 @@ namespace UnivManagement.Data
         public DbSet<Refeicao> Refeicoes { get; set; }
         public DbSet<Departamento> Departamentos { get; set; }
         public DbSet<TipoRefeicao> TiposRefeicao { get; set; } = default!;
+        public DbSet<PeriodoRefeicao> PeriodosRefeicao { get; set; } = default!;
+        public DbSet<Ementa> Ementas { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.StayRecord> StayRecord { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationPayment> AccommodationPayment { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationContract> AccommodationContract { get; set; } = default!;
