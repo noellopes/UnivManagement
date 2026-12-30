@@ -227,6 +227,36 @@ namespace UnivManagement.Data
                 new AllocationState { AllocationStateId = AllocationStateIds.Cancelled, Name = "Cancelled" },
                 new AllocationState { AllocationStateId = AllocationStateIds.Ended, Name = "Ended" });
 
+            // Allocation: an application has at most one allocation
+            modelBuilder.Entity<Allocation>()
+                .HasIndex(e => e.AccommodationApplicationId)
+                .IsUnique();
+
+            modelBuilder.Entity<Allocation>()
+                .HasOne(e => e.AccommodationApplication)
+                .WithMany()
+                .HasForeignKey(e => e.AccommodationApplicationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Allocation>()
+                .HasOne(e => e.ResidenceRoom)
+                .WithMany()
+                .HasForeignKey(e => e.ResidenceRoomId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Allocation>()
+                .HasOne(e => e.ConfirmedBy)
+                .WithMany()
+                .HasForeignKey(e => e.ConfirmedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Allocation>()
+                .HasOne(e => e.AllocationState)
+                .WithMany()
+                .HasForeignKey(e => e.AllocationStateId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
 
         }
 
@@ -285,6 +315,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AccommodationManagement.Residence> Residence { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceRoom> ResidenceRoom { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.AllocationState> AllocationState { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.Allocation> Allocation { get; set; } = default!;
 
 
     }
