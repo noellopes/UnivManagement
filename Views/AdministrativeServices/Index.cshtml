@@ -1,3 +1,5 @@
+@model ServiceRequestDashboardViewModel
+
 @{
     ViewData["Title"] = "Requests and Administrative Services";
 }
@@ -13,6 +15,39 @@
             Submit administrative requests and follow them until they are resolved.
         </p>
     </header>
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-5 text-center">
+        <div class="col">
+            <div class="border rounded p-3 h-100">
+                <div class="fs-2 fw-semibold">@Model.TotalRequests</div>
+                <div class="text-body-secondary"><i class="bi bi-inbox" aria-hidden="true"></i> Total requests</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="border rounded p-3 h-100">
+                <div class="fs-2 fw-semibold">@Model.OpenRequests</div>
+                <div class="text-body-secondary"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Open</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="border rounded p-3 h-100">
+                <div class="fs-2 fw-semibold">@Model.UnassignedRequests</div>
+                <div class="text-body-secondary"><i class="bi bi-person-dash" aria-hidden="true"></i> Not assigned</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="border rounded p-3 h-100">
+                <div class="fs-2 fw-semibold">@Model.ClosedRequests</div>
+                <div class="text-body-secondary"><i class="bi bi-check2-circle" aria-hidden="true"></i> Closed</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="border rounded p-3 h-100">
+                <div class="fs-2 fw-semibold">@(Model.AverageDaysToClose?.ToString("0.0") ?? "-")</div>
+                <div class="text-body-secondary"><i class="bi bi-stopwatch" aria-hidden="true"></i> Average days to close</div>
+            </div>
+        </div>
+    </div>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
         <div class="col">
@@ -48,9 +83,14 @@
                     <p class="card-text text-body-secondary flex-grow-1">
                         Request certificates and other official documents.
                     </p>
-                    <button type="button" class="btn btn-outline-primary w-100" disabled>
-                        Coming soon
-                    </button>
+                    <div class="d-flex gap-2">
+                        <a asp-controller="ServiceRequestCatalogItems" asp-action="Index" asp-route-type="@Model.TypeId("Certificate")" class="btn btn-outline-primary w-100">
+                            Certificates
+                        </a>
+                        <a asp-controller="ServiceRequestCatalogItems" asp-action="Index" asp-route-type="@Model.TypeId("Official document")" class="btn btn-outline-primary w-100">
+                            Documents
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -62,9 +102,9 @@
                     <p class="card-text text-body-secondary flex-grow-1">
                         Submit and follow up on student support requests.
                     </p>
-                    <button type="button" class="btn btn-outline-primary w-100" disabled>
-                        Coming soon
-                    </button>
+                    <a asp-controller="ServiceRequestCatalogItems" asp-action="Index" asp-route-type="@Model.TypeId("Student support")" class="btn btn-outline-primary w-100">
+                        See services
+                    </a>
                 </div>
             </div>
         </div>
@@ -76,9 +116,9 @@
                     <p class="card-text text-body-secondary flex-grow-1">
                         Report maintenance issues in campus buildings, rooms, and equipment.
                     </p>
-                    <button type="button" class="btn btn-outline-primary w-100" disabled>
-                        Coming soon
-                    </button>
+                    <a asp-controller="ServiceRequestCatalogItems" asp-action="Index" asp-route-type="@Model.TypeId("Maintenance")" class="btn btn-outline-primary w-100">
+                        See services
+                    </a>
                 </div>
             </div>
         </div>
@@ -120,6 +160,13 @@
                     </p>
                     <a asp-controller="ServiceRequestCatalogItems" asp-action="Index" class="btn btn-outline-primary w-100">
                       Manage services</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
                     <h2 class="card-title h5"><i class="bi bi-list-check"></i> Statuses</h2>
                     <p class="card-text text-body-secondary flex-grow-1">
                         Define the steps a request goes through, from submitted to resolved.
@@ -127,6 +174,13 @@
                     <a asp-controller="ServiceRequestStatuses" asp-action="Index" class="btn btn-outline-primary w-100">
                         Open
                     </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
                     <h2 class="card-title h5"><i class="bi bi-flag"></i> Priorities</h2>
                     <p class="card-text text-body-secondary flex-grow-1">
                         Define how fast each request has to be answered: the priority levels and their response days.
@@ -152,4 +206,101 @@
             </div>
         </div>
     </div>
+
+    @if (Model.TotalRequests > 0)
+    {
+        <div class="row row-cols-1 row-cols-lg-2 g-4 mt-4">
+            <section class="col">
+                <h2 class="h4 mb-3">Requests by status</h2>
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th class="w-50"><span class="visually-hidden">Share of all requests</span></th>
+                            <th class="text-end">Requests</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.RequestsByStatus)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="ServiceRequests" asp-action="Index" asp-route-status="@item.Id" class="text-decoration-none">
+                                        <span class="badge text-bg-@item.Color">@item.Name</span>
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 8px" title="@Model.PercentOfTotal(item.Count)% of all requests">
+                                        <div class="progress-bar" style="width: @Model.PercentOfTotal(item.Count)%"></div>
+                                    </div>
+                                </td>
+                                <td class="text-end">@item.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="col">
+                <h2 class="h4 mb-3">Requests by type</h2>
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th class="w-50"><span class="visually-hidden">Share of all requests</span></th>
+                            <th class="text-end">Requests</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.RequestsByType.Where(t => t.Count > 0))
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="ServiceRequests" asp-action="Index" asp-route-type="@item.Id" class="text-decoration-none">
+                                        @item.Name
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 8px" title="@Model.PercentOfTotal(item.Count)% of all requests">
+                                        <div class="progress-bar" style="width: @Model.PercentOfTotal(item.Count)%"></div>
+                                    </div>
+                                </td>
+                                <td class="text-end">@item.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    }
+
+    <section class="mt-4">
+        <h2 class="h4 mb-3">Latest requests</h2>
+
+        @if (Model.LatestRequests.Any())
+        {
+            <div class="list-group shadow-sm">
+                @foreach (var request in Model.LatestRequests)
+                {
+                    <a asp-controller="ServiceRequests" asp-action="Details" asp-route-id="@request.ServiceRequestId"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span>
+                            <span class="fw-semibold">@request.Title</span>
+                            <small class="text-body-secondary d-block">
+                                @request.RequesterName &middot; @request.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                            </small>
+                        </span>
+                        <span class="badge text-bg-@(request.Status?.Color ?? "secondary")">@request.Status?.Name</span>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info" role="alert">
+                There are no requests yet.
+                <a asp-controller="ServiceRequests" asp-action="Create" class="alert-link">Submit the first one</a>.
+            </div>
+        }
+    </section>
 </div>
