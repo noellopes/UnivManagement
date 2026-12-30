@@ -1,18 +1,97 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using global::UnivManagement.Models;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
+using UnivManagement.Models;
 
 namespace UnivManagement.Data
 {
     public class SeedData
     {
+        private const string ADMIN = "Administrador";
+        private const string DOCENTE = "Docente";
+
         internal static void Populate(UniversityDbContext? db)
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
 
             PopulateDepartamentos(db);
             PopulateDocentes(db);
+        }
+
+        internal static void PopulateRoles(RoleManager<IdentityRole> roleManager)
+        {
+            EnsureRoleIsCreatedAsync(roleManager, ADMIN).GetAwaiter().GetResult();
+            EnsureRoleIsCreatedAsync(roleManager, DOCENTE).GetAwaiter().GetResult();
+        }
+
+        internal static void PopulateDefaultAdmin(UserManager<IdentityUser> userManager)
+        {
+            EnsureUserIsCreatedAsync(userManager, "admin@ipg.pt", "Secret123$", new[] { ADMIN })
+                .GetAwaiter()
+                .GetResult();
+        }
+
+        internal static void PopulateUsers(UserManager<IdentityUser> userManager)
+        {
+            EnsureUserIsCreatedAsync(userManager, "ana.sofia101@upg.pt", "Secret123$", new[] { DOCENTE })
+                .GetAwaiter()
+                .GetResult();
+
+            EnsureUserIsCreatedAsync(userManager, "carlos.ferreira102@upg.pt", "Secret123$", new[] { DOCENTE })
+                .GetAwaiter()
+                .GetResult();
+
+            EnsureUserIsCreatedAsync(userManager, "sofia.almeida103@upg.pt", "Secret123$", new[] { DOCENTE })
+                .GetAwaiter()
+                .GetResult();
+        }
+
+        private static async Task EnsureRoleIsCreatedAsync(RoleManager<IdentityRole> roleManager, string role)
+        {
+            if (await roleManager.RoleExistsAsync(role)) return;
+
+            await roleManager.CreateAsync(new IdentityRole(role));
+        }
+
+        private static async Task EnsureUserIsCreatedAsync(
+            UserManager<IdentityUser> userManager,
+            string username,
+            string password,
+            string[] roles)
+        {
+            IdentityUser? user = await userManager.FindByNameAsync(username);
+
+            if (user == null)
+            {
+                user = new IdentityUser
+                {
+                    UserName = username,
+                    Email = username,
+                    EmailConfirmed = true
+                };
+
+                var result = await userManager.CreateAsync(user, password);
+                if (!result.Succeeded)
+                {
+                    var erros = string.Join("; ", result.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Falha ao criar utilizador '{username}': {erros}");
+                }
+            }
+            else if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                await userManager.UpdateAsync(user);
+            }
+
+            foreach (var role in roles)
+            {
+                if (!await userManager.IsInRoleAsync(user, role))
+                {
+                    await userManager.AddToRoleAsync(user, role);
+                }
+            }
         }
 
         private static void PopulateDepartamentos(UniversityDbContext db)
@@ -49,9 +128,9 @@ namespace UnivManagement.Data
         {
             if (db.Docentes.Any()) return;
 
-            var deptInformatica = db.Departamentos.FirstOrDefault(d => d.Nome == " Departamento de Informática");
-            var deptMatematica = db.Departamentos.FirstOrDefault(d => d.Nome == "Departamento de Matemática");
-            var deptGestao = db.Departamentos.FirstOrDefault(d => d.Nome == "Departamento de Gestão");
+            var deptInformatica = db.Departamentos.FirstOrDefault(d => d.Nome == "Informática");
+            var deptMatematica = db.Departamentos.FirstOrDefault(d => d.Nome == "Matemática");
+            var deptGestao = db.Departamentos.FirstOrDefault(d => d.Nome == "Gestão");
 
             var docentes = new List<Docente>
             {
@@ -106,6 +185,7 @@ namespace UnivManagement.Data
                 new Docente { NumDocente = 149, Nome = "Carla Macedo", Nif = "234567939", Email = "carla.macedo149@upg.pt", Telefone = "912345719", Ativo = true, DataAdmissao = new DateTime(2021, 10, 18), Morada = "Avenida 25 de Abril, 78, 6300-505 Guarda", DepartamentoId = deptInformatica?.DepartamentoId },
                 new Docente { NumDocente = 150, Nome = "Fernando Valente", Nif = "234567940", Email = "fernando.valente150@upg.pt", Telefone = "912345720", Ativo = true, DataAdmissao = new DateTime(2022, 9, 26), Morada = "Rua do Carmo, 101, 6300-670 Guarda", DepartamentoId = deptMatematica?.DepartamentoId }
             };
+
             db.Docentes.AddRange(docentes);
             db.SaveChanges();
         }

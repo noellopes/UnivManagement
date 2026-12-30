@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
@@ -5,40 +6,81 @@ using UnivManagement.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("UniversityConnection") ?? throw new InvalidOperationException("Connection string 'UniversityConnection' not found.");
+// Base de dados dos departamentos e docentes
+var connectionString = builder.Configuration.GetConnectionString("UniversityConnection")
+    ?? throw new InvalidOperationException("Connection string 'UniversityConnection' not found.");
+
 builder.Services.AddDbContext<UniversityDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-connectionString = builder.Configuration.GetConnectionString("UsersConnection") ?? throw new InvalidOperationException("Connection string 'UsersConnection' not found.");
+// Base de dados das contas dos utilizadores
+connectionString = builder.Configuration.GetConnectionString("UsersConnection")
+    ?? throw new InvalidOperationException("Connection string 'UsersConnection' not found.");
+
 builder.Services.AddDbContext<ApplicationUsersDbContext>(options =>
     options.UseSqlServer(connectionString));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-    .AddEntityFrameworkStores<ApplicationUsersDbContext>();
+// Configuração do Identity
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+{
+    options.SignIn.RequireConfirmedAccount = false;
+
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequiredLength = 8;
+    options.Password.RequiredUniqueChars = 6;
+    options.Password.RequireNonAlphanumeric = true;
+
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(30);
+    options.Lockout.MaxFailedAccessAttempts = 3;
+
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<ApplicationUsersDbContext>()
+.AddDefaultUI()
+.AddDefaultTokenProviders();
+
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment()) {
+if (app.Environment.IsDevelopment())
+{
     app.UseMigrationsEndPoint();
-
-    using (var servicesScope = app.Services.CreateScope()) {
-        var db = servicesScope.ServiceProvider.GetService<UniversityDbContext>();
-        SeedData.Populate(db);
-    }
-} else {
+}
+else
+{
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+using (var servicesScope = app.Services.CreateScope())
+{
+    var serviceProvider = servicesScope.ServiceProvider;
 
+    var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    SeedData.PopulateRoles(roleManager);
+
+    var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
+    SeedData.PopulateDefaultAdmin(userManager);
+
+    if (app.Environment.IsDevelopment())
+    {
+        SeedData.PopulateUsers(userManager);
+
+        var db = serviceProvider.GetService<UniversityDbContext>();
+        SeedData.Populate(db);
+    }
+}
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
