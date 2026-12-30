@@ -1,7 +1,9 @@
 @model UnivManagement.Models.ServiceRequest
+@using UnivManagement.Data
 
 @{
     ViewData["Title"] = "Add request";
+    var isStaff = User.IsInRole(IdentitySeeder.ADMIN_ROLE) || User.IsInRole(IdentitySeeder.EMPLOYEE_ROLE);
 }
 
 <div class="container py-4">
@@ -30,7 +32,10 @@
                             <label class="form-label fw-semibold">Requester type</label>
                             <div>
                                 <span class="badge text-bg-primary">@Model.RequesterRole</span>
-                                <a asp-action="Create" class="ms-2 small">Change</a>
+                                @if (isStaff)
+                                {
+                                    <a asp-action="Create" class="ms-2 small">Change</a>
+                                }
                             </div>
                         </div>
 
@@ -50,13 +55,16 @@
 
                         @if (Model.RequesterRole == UnivManagement.Models.RequesterRole.Student)
                         {
-                            <div class="mb-3">
-                                <label asp-for="StudentId" class="form-label fw-semibold"></label>
-                                <select asp-for="StudentId" asp-items="ViewBag.Students" class="form-select">
-                                    <option value="">Select a student</option>
-                                </select>
-                                <span asp-validation-for="StudentId" class="text-danger small"></span>
-                            </div>
+                            @if(isStaff)
+                            {
+                                <div class="mb-3">
+                                    <label asp-for="StudentId" class="form-label fw-semibold"></label>
+                                    <select asp-for="StudentId" asp-items="ViewBag.Students" class="form-select">
+                                        <option value="">Select a student</option>
+                                    </select>
+                                    <span asp-validation-for="StudentId" class="text-danger small"></span>
+                                </div>
+                            }
                         }
                         else if (Model.RequesterRole == UnivManagement.Models.RequesterRole.Employee)
                         {
@@ -76,11 +84,14 @@
                                 <span asp-validation-for="RequesterName" class="text-danger small"></span>
                             </div>
 
-                            <div class="mb-3">
-                                <label asp-for="RequesterEmail" class="form-label fw-semibold"></label>
-                                <input asp-for="RequesterEmail" class="form-control" placeholder="Enter the requester's email" />
-                                <span asp-validation-for="RequesterEmail" class="text-danger small"></span>
-                            </div>
+                            @if (isStaff)
+                            {
+                                <div class="mb-3">
+                                    <label asp-for="RequesterEmail" class="form-label fw-semibold"></label>
+                                    <input asp-for="RequesterEmail" class="form-control" placeholder="Enter the requester's email" />
+                                    <span asp-validation-for="RequesterEmail" class="text-danger small"></span>
+                                </div>
+                            }
                         }
 
                         <div class="mb-4">
