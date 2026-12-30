@@ -43,7 +43,7 @@
                     @foreach (var item in Model)
                     {
                         <tr>
-                            <td class="fw-semibold">@Html.DisplayFor(modelItem => item.ServiceRequest!.Title)</td>
+                            <td class="fw-semibold"><a asp-controller="ServiceRequests" asp-action="Details" asp-route-id="@item.ServiceRequestId">@item.ServiceRequest!.Title</a></td>
                             <td>@Html.DisplayFor(modelItem => item.Author)</td>
                             <td>@Html.DisplayFor(modelItem => item.Text)</td>
                             <td>@Html.DisplayFor(modelItem => item.CreatedAt)</td>
