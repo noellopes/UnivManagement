@@ -26,6 +26,19 @@ namespace UnivManagement.Data
                 .HasIndex(s => s.Name)
                 .IsUnique();
 
+            // ServiceRequestStatusTransition: both keys point to the statuses table, so a status used in a transition cannot be deleted
+            modelBuilder.Entity<Models.ServiceRequestStatusTransition>()
+                .HasOne(t => t.From)
+                .WithMany()
+                .HasForeignKey(t => t.FromStatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Models.ServiceRequestStatusTransition>()
+                .HasOne(t => t.To)
+                .WithMany()
+                .HasForeignKey(t => t.ToStatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // ServiceRequest: a type or status that is used by a request cannot be deleted
             modelBuilder.Entity<Models.ServiceRequest>()
                 .HasOne(r => r.Type)
@@ -185,6 +198,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.ReservaSala> Reserva { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestType> ServiceRequestTypes { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestStatus> ServiceRequestStatuses { get; set; } = default!;
+        public DbSet<UnivManagement.Models.ServiceRequestStatusTransition> ServiceRequestStatusTransitions { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequest> ServiceRequests { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestAttachment> ServiceRequestAttachments { get; set; } = default!;
         public DbSet<UnivManagement.Models.ServiceRequestHistory> ServiceRequestHistories { get; set; } = default!;
