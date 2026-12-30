@@ -238,12 +238,18 @@
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Actions">
                                     @if (canWrite)
                                     {
-                                        <a asp-action="Edit" asp-route-id="@item.AllocationId" class="btn btn-outline-secondary" title="Edit">
-                                            <i class="bi bi-pencil-fill"></i>
-                                        </a>
-                                        <a asp-action="Delete" asp-route-id="@item.AllocationId" class="btn btn-outline-danger" title="Delete">
-                                            <i class="bi bi-trash-fill"></i>
-                                        </a>
+                                        @if (item.AllocationStateId == AllocationStateIds.Proposed)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.AllocationId" class="btn btn-outline-secondary" title="Edit">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </a>
+                                        }
+                                        @if (item.AllocationStateId == AllocationStateIds.Proposed || item.AllocationStateId == AllocationStateIds.Cancelled)
+                                        {
+                                            <a asp-action="Delete" asp-route-id="@item.AllocationId" class="btn btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </a>
+                                        }
                                     }
                                     <a asp-action="Details" asp-route-id="@item.AllocationId" class="btn btn-outline-secondary" title="Details">
                                         <i class="bi bi-eye-fill"></i>

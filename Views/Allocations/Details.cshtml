@@ -10,6 +10,14 @@
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
 
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+                    @ViewBag.ErrorMessage
+                </div>
+            }
+
             @if (ViewBag.SuccessMessage != null)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -107,21 +115,41 @@
                 <div class="card-footer bg-body-tertiary p-3">
                     <div class="d-flex flex-wrap gap-2">
 
+                        @if (canWrite && Model.AllocationStateId == AllocationStateIds.Proposed)
+                        {
+                            <form asp-action="Confirm"
+                                  asp-route-id="@Model.AllocationId"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Confirm this allocation?');">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                                    Confirm Allocation
+                                </button>
+                            </form>
+                        }
+
                         @if (canWrite)
                         {
-                            <a asp-action="Edit"
-                               asp-route-id="@Model?.AllocationId"
-                               class="btn btn-primary">
-                                <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
-                                Edit Allocation
-                            </a>
+                            @if (Model.AllocationStateId == AllocationStateIds.Proposed)
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@Model.AllocationId"
+                                   class="btn btn-primary">
+                                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                                    Edit Allocation
+                                </a>
+                            }
 
-                            <a asp-action="Delete"
-                               asp-route-id="@Model?.AllocationId"
-                               class="btn btn-danger">
-                                <i class="bi bi-trash me-1" aria-hidden="true"></i>
-                                Delete Allocation
-                            </a>
+                            @if (Model.AllocationStateId == AllocationStateIds.Proposed || Model.AllocationStateId == AllocationStateIds.Cancelled)
+                            {
+                                <a asp-action="Delete"
+                                   asp-route-id="@Model.AllocationId"
+                                   class="btn btn-danger">
+                                    <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                                    Delete Allocation
+                                </a>
+                            }
                         }
 
                         <a asp-action="Index"

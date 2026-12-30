@@ -57,7 +57,7 @@ public class AllocationsController : Controller
 
     // GET: ALLOCATIONS/Details/5
     [Authorize(Roles = AccommodationRoles.All)]
-    public async Task<IActionResult> Details(int? id, string? successMessage = null)
+    public async Task<IActionResult> Details(int? id, string? successMessage = null, string? errorMessage = null)
     {
         if (id == null)
         {
@@ -77,6 +77,8 @@ public class AllocationsController : Controller
             ViewBag.SuccessMessage = successMessage;
         }
 
+        ViewBag.ErrorMessage = errorMessage;
+
         return View(allocation);
     }
 
@@ -94,22 +96,38 @@ public class AllocationsController : Controller
     }
 
     // POST: ALLOCATIONS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // Only the application and the room come from the form. Everything else is set by the system.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.Staff)]
-    public async Task<IActionResult> Create([Bind("AllocationId,AccommodationApplicationId,ResidenceRoomId,ConfirmedById,ProposalDate,ConfirmationDate,CheckInDate,CheckOutDate,AllocationStateId")] Allocation allocation)
+    public async Task<IActionResult> Create([Bind("AccommodationApplicationId,ResidenceRoomId")] Allocation allocation)
     {
+        allocation.ProposalDate = DateTime.Today;
+        allocation.AllocationStateId = AllocationStateIds.Proposed;
+        ModelState.Remove(nameof(Allocation.ProposalDate));
+        ModelState.Remove(nameof(Allocation.AllocationStateId));
+
         if (await _context.Allocation.AnyAsync(a => a.AccommodationApplicationId == allocation.AccommodationApplicationId))
         {
             ModelState.AddModelError(nameof(Allocation.AccommodationApplicationId), "This application already has an allocation.");
         }
 
+        var application = await _context.AccommodationApplication
+            .FirstOrDefaultAsync(a => a.AccommodationApplicationId == allocation.AccommodationApplicationId);
+
+        if (application == null || (application.ApplicationStateId != ApplicationStateIds.Submitted
+                && application.ApplicationStateId != ApplicationStateIds.WaitingList))
+        {
+            ModelState.AddModelError(nameof(Allocation.AccommodationApplicationId), "Only submitted or waiting list applications can be allocated.");
+        }
+
+        await ValidateRoomAsync(allocation.ResidenceRoomId, 0);
+
         if (ModelState.IsValid)
         {
             try
             {
+                application!.ApplicationStateId = ApplicationStateIds.Proposed;
                 _context.Add(allocation);
                 await _context.SaveChangesAsync();
             }
@@ -127,6 +145,61 @@ public class AllocationsController : Controller
         return View(allocation);
     }
 
+    // POST: ALLOCATIONS/Confirm/5
+    // Confirms a proposal.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = AccommodationRoles.Staff)]
+    public async Task<IActionResult> Confirm(int? id)
+    {
+        var allocation = await _context.Allocation
+            .Include(a => a.AccommodationApplication)
+            .FirstOrDefaultAsync(a => a.AllocationId == id);
+
+        if (allocation == null)
+        {
+            return View("NotFound");
+        }
+
+        var application = allocation.AccommodationApplication!;
+
+        if (allocation.AllocationStateId != AllocationStateIds.Proposed
+            || application.ApplicationStateId == ApplicationStateIds.Cancelled)
+        {
+            return Failed(allocation.AllocationId, "Only proposed allocations of open applications can be confirmed.");
+        }
+
+        await ValidateRoomAsync(allocation.ResidenceRoomId, allocation.AllocationId);
+        if (!ModelState.IsValid)
+        {
+            return Failed(allocation.AllocationId, ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage);
+        }
+
+        var email = User.Identity?.Name;
+        var funcionario = await _context.Funcionario.FirstOrDefaultAsync(f => f.Email == email);
+
+        if (funcionario == null && !User.IsInRole(AccommodationRoles.Admin))
+        {
+            return Failed(allocation.AllocationId, "Your user account is not linked to a staff record (Funcionario).");
+        }
+
+        allocation.AllocationStateId = AllocationStateIds.Confirmed;
+        allocation.ConfirmedById = funcionario?.FuncionarioId;
+        allocation.ConfirmationDate = DateTime.Today;
+        application.ApplicationStateId = ApplicationStateIds.Confirmed;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Failed(allocation.AllocationId, "The allocation could not be confirmed. Please try again.");
+        }
+
+        return RedirectToAction(nameof(Details), new { id = allocation.AllocationId, successMessage = "Allocation confirmed." });
+    }
+
     // GET: ALLOCATIONS/Edit/5
     [Authorize(Roles = AccommodationRoles.Staff)]
     public async Task<IActionResult> Edit(int? id)
@@ -142,54 +215,64 @@ public class AllocationsController : Controller
             return View("NotFound");
         }
 
+        if (allocation.AllocationStateId != AllocationStateIds.Proposed)
+        {
+            return Failed(allocation.AllocationId, "Only proposed allocations can be edited.");
+        }
+
         await PopulateDropdownsAsync(allocation);
 
         return View(allocation);
     }
 
     // POST: ALLOCATIONS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // While proposed, only the room can change.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.Staff)]
-    public async Task<IActionResult> Edit(int? id, [Bind("AllocationId,AccommodationApplicationId,ResidenceRoomId,ConfirmedById,ProposalDate,ConfirmationDate,CheckInDate,CheckOutDate,AllocationStateId")] Allocation allocation)
+    public async Task<IActionResult> Edit(int? id, [Bind("AllocationId,ResidenceRoomId")] Allocation form)
     {
-        if (id != allocation.AllocationId)
+        if (id != form.AllocationId)
         {
             return NotFound();
         }
 
-        if (await _context.Allocation.AnyAsync(a => a.AccommodationApplicationId == allocation.AccommodationApplicationId
-                && a.AllocationId != allocation.AllocationId))
+        var allocation = await _context.Allocation.FindAsync(id);
+        if (allocation == null)
         {
-            ModelState.AddModelError(nameof(Allocation.AccommodationApplicationId), "This application already has another allocation.");
+            return View("NotFound");
         }
+
+        if (allocation.AllocationStateId != AllocationStateIds.Proposed)
+        {
+            return Failed(allocation.AllocationId, "Only proposed allocations can be edited.");
+        }
+
+        ModelState.Remove(nameof(Allocation.AccommodationApplicationId));
+        ModelState.Remove(nameof(Allocation.ProposalDate));
+        ModelState.Remove(nameof(Allocation.AllocationStateId));
+
+        await ValidateRoomAsync(form.ResidenceRoomId, allocation.AllocationId);
 
         if (ModelState.IsValid)
         {
+            allocation.ResidenceRoomId = form.ResidenceRoomId;
+
             try
             {
-                _context.Update(allocation);
                 await _context.SaveChangesAsync();
             }
-            catch (DbUpdateConcurrencyException)
+            catch (DbUpdateException)
             {
-                if (!AllocationExists(allocation.AllocationId))
-                {
-                    return View("NotFound");
-                }
-                else
-                {
-                    throw;
-                }
+                return Failed(allocation.AllocationId, "The allocation could not be updated. Please try again.");
             }
 
             return RedirectToAction(nameof(Details), new { id = allocation.AllocationId, successMessage = "Allocation successfully updated." });
         }
 
-        await PopulateDropdownsAsync(allocation);
-        return View(allocation);
+        form.AccommodationApplicationId = allocation.AccommodationApplicationId;
+        await PopulateDropdownsAsync(form);
+        return View(form);
     }
 
     // GET: ALLOCATIONS/Delete/5
@@ -224,8 +307,20 @@ public class AllocationsController : Controller
 
         if (allocation != null)
         {
+            if (allocation.AllocationStateId != AllocationStateIds.Proposed
+                && allocation.AllocationStateId != AllocationStateIds.Cancelled)
+            {
+                return Failed(allocation.AllocationId, "Confirmed, active or ended allocations cannot be deleted.");
+            }
+
             try
             {
+                // Deleting a proposal puts the application back to "Submitted".
+                if (allocation.AccommodationApplication?.ApplicationStateId == ApplicationStateIds.Proposed)
+                {
+                    allocation.AccommodationApplication.ApplicationStateId = ApplicationStateIds.Submitted;
+                }
+
                 _context.Allocation.Remove(allocation);
                 await _context.SaveChangesAsync();
             }
@@ -296,8 +391,33 @@ public class AllocationsController : Controller
         ViewBag.AllocationStateId = new SelectList(states, "AllocationStateId", "Name", current?.AllocationStateId);
     }
 
-    private bool AllocationExists(int id)
+    // The room must belong to an active residence and still have a free spot.
+    private async Task ValidateRoomAsync(int roomId, int allocationId)
     {
-        return _context.Allocation.Any(e => e.AllocationId == id);
+        var room = await _context.ResidenceRoom
+            .Include(r => r.Residence)
+            .FirstOrDefaultAsync(r => r.ResidenceRoomId == roomId);
+
+        if (room == null || room.Residence!.ResidenceStateId != ResidenceStateIds.Active)
+        {
+            ModelState.AddModelError(nameof(Allocation.ResidenceRoomId), "Choose a room of an active residence.");
+            return;
+        }
+
+        var occupied = await _context.Allocation.CountAsync(a => a.ResidenceRoomId == roomId
+            && a.AllocationId != allocationId
+            && (a.AllocationStateId == AllocationStateIds.Proposed
+                || a.AllocationStateId == AllocationStateIds.Confirmed
+                || a.AllocationStateId == AllocationStateIds.Active));
+
+        if (occupied >= room.Capacity)
+        {
+            ModelState.AddModelError(nameof(Allocation.ResidenceRoomId), "This room has no free spots.");
+        }
+    }
+
+    private IActionResult Failed(int allocationId, string message)
+    {
+        return RedirectToAction(nameof(Details), new { id = allocationId, errorMessage = message });
     }
 }
