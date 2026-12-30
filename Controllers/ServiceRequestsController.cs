@@ -10,6 +10,9 @@ namespace UnivManagement.Controllers {
     // Requests are never deleted: they are closed with a status, and every change stays in their history
     [Authorize(Roles = IdentitySeeder.ALL_ROLES)]
     public class ServiceRequestsController : Controller {
+        // The only status a requester can set by themselves
+        private const string CANCELLED_STATUS = "Cancelled";
+
         private readonly UniversityDbContext _context;
 
         public ServiceRequestsController(UniversityDbContext context) {
@@ -74,7 +77,10 @@ namespace UnivManagement.Controllers {
             }
 
             // One button for each status the request can move to
-            ViewBag.NextStatuses = await FindNextStatusesAsync(serviceRequest);
+            var nextStatuses = await FindNextStatusesAsync(serviceRequest);
+            ViewBag.NextStatuses = nextStatuses;
+            // Someone who is not staff can only cancel their own request (this page is already limited to it)
+            ViewBag.CanCancel = !IsStaff() && nextStatuses.Any(s => s.Name == CANCELLED_STATUS);
             return View(serviceRequest);
         }
 
@@ -261,6 +267,30 @@ namespace UnivManagement.Controllers {
             return RedirectToAction(
                 nameof(Details),
                 new { id = serviceRequest.ServiceRequestId, msg = $"Status changed to {newStatus.Name}." });
+        }
+
+        // POST: ServiceRequests/Cancel/5
+        // The only change of status that someone who is not staff can make: cancelling a request of their own.
+        // Staff use ChangeStatus, where they say who they are
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var serviceRequest = await FindRequestAsync(id);
+            if (serviceRequest == null || IsStaff() || !CanSee(serviceRequest))
+            {
+                return View("NotFound");
+            }
+
+            var cancelled = (await FindNextStatusesAsync(serviceRequest)).FirstOrDefault(s => s.Name == CANCELLED_STATUS);
+            if (cancelled == null)
+            {
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            await ChangeStatusAsync(serviceRequest, cancelled, serviceRequest.RequesterName, null);
+
+            return RedirectToAction(nameof(Details), new { id, msg = "Request cancelled." });
         }
 
         // The only place where the status of a request changes: the request and its new history entry

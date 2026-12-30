@@ -134,6 +134,16 @@
                             }
                         </div>
                     }
+                    @* Someone who is not staff can only cancel their own request *@
+                    @if (ViewBag.CanCancel == true)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@Model.ServiceRequestId" method="post" class="mb-3 pb-3 border-bottom">
+                            <button type="submit" class="btn btn-dark"
+                                    onclick="return confirm('Cancel this request? It cannot be reopened.');">
+                                Cancel request
+                            </button>
+                        </form>
+                    }
                     <div class="d-flex flex-wrap gap-2">
                         @if (isStaff)
                         {
