@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
 using UnivManagement.Models;
+using UnivManagement.ViewModels;
 
 namespace UnivManagement.Controllers
 {
@@ -16,16 +17,37 @@ namespace UnivManagement.Controllers
             _context = context;
         }
 
-        // GET: ServiceRequestComments
-        public async Task<IActionResult> Index(string? successMessage = null)
+        // GET: ServiceRequestComments or ServiceRequestComments?requestId=5 (only the comments of one request)
+        public async Task<IActionResult> Index(int? requestId, int page = 1, string? successMessage = null)
         {
             if (successMessage != null)
             {
                 ViewBag.SuccessMessage = successMessage;
             }
 
-            var comments = _context.ServiceRequestComments.Include(c => c.ServiceRequest);
-            return View(await comments.ToListAsync());
+            var query = _context.ServiceRequestComments
+                .Include(c => c.ServiceRequest)
+                .AsQueryable();
+
+            if (requestId != null)
+            {
+                var serviceRequest = await _context.ServiceRequests.FindAsync(requestId);
+                if (serviceRequest == null)
+                {
+                    return View("NotFound");
+                }
+
+                ViewBag.Request = serviceRequest;
+                query = query.Where(c => c.ServiceRequestId == requestId);
+            }
+
+            query = query
+                .OrderByDescending(c => c.CreatedAt)
+                .ThenByDescending(c => c.ServiceRequestCommentId);
+
+            var model = await QueryOptions<ServiceRequestComment>.CreateAsync(query, page);
+
+            return View(model);
         }
 
         // GET: ServiceRequestComments/Details/5

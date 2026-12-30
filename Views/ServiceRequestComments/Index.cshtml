@@ -1,7 +1,9 @@
-@model IEnumerable<ServiceRequestComment>
+@model QueryOptions<ServiceRequestComment>
 
 @{
     ViewData["Title"] = "Comments";
+    var items = Model.Items;
+    ServiceRequest? serviceRequest = ViewBag.Request;
 }
 
 <div class="container py-4">
@@ -14,33 +16,53 @@
         </div>
     }
 
-    <a asp-controller="AdministrativeServices" asp-action="Index" class="link-secondary text-decoration-none">
-        Back to Requests and Administrative Services
-    </a>
+    @if (serviceRequest != null)
+    {
+        <a asp-controller="ServiceRequests" asp-action="Details" asp-route-id="@serviceRequest.ServiceRequestId" class="link-secondary text-decoration-none">
+            Back to the request
+        </a>
+    }
+    else
+    {
+        <a asp-controller="AdministrativeServices" asp-action="Index" class="link-secondary text-decoration-none">
+            Back to Requests and Administrative Services
+        </a>
+    }
 
     <header class="d-flex flex-wrap justify-content-between align-items-center my-4">
         <div>
-            <h1 class="display-6 mb-0">Comments</h1>
-            <p class="text-body-secondary mb-0">The comments written about the requests.</p>
+            @if (serviceRequest != null)
+            {
+                <h1 class="display-6 mb-0">Comments of the request</h1>
+                <p class="text-body-secondary mb-0">
+                    <a asp-controller="ServiceRequests" asp-action="Details" asp-route-id="@serviceRequest.ServiceRequestId">@serviceRequest.Title</a>
+                    · <a asp-action="Index" class="link-secondary">All comments</a>
+                </p>
+            }
+            else
+            {
+                <h1 class="display-6 mb-0">Comments</h1>
+                <p class="text-body-secondary mb-0">The comments written about the requests.</p>
+            }
         </div>
-        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New comment</a>
+        <a asp-action="Create" asp-route-requestId="@serviceRequest?.ServiceRequestId" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New comment</a>
     </header>
 
-    @if (Model != null && Model.Any())
+    @if (items.Any())
     {
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>@Html.DisplayNameFor(model => model.ServiceRequest)</th>
-                        <th>@Html.DisplayNameFor(model => model.Author)</th>
-                        <th>@Html.DisplayNameFor(model => model.Text)</th>
-                        <th>@Html.DisplayNameFor(model => model.CreatedAt)</th>
+                        <th>Request</th>
+                        <th>Author</th>
+                        <th>Comment</th>
+                        <th>Posted at</th>
                         <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in Model)
+                    @foreach (var item in items)
                     {
                         <tr>
                             <td class="fw-semibold"><a asp-controller="ServiceRequests" asp-action="Details" asp-route-id="@item.ServiceRequestId">@item.ServiceRequest!.Title</a></td>
@@ -59,11 +81,13 @@
                 </tbody>
             </table>
         </div>
+
+        <partial name="_Pagination" model="Model" />
     }
     else
     {
         <div class="alert alert-info" role="alert">
-            There are no comments yet. Create the first one.
+            There are no comments yet. Write the first one.
         </div>
     }
 </div>
