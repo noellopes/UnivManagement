@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -316,8 +316,8 @@ public class AccommodationApplicationsController : Controller
     }
 
     // POST: ACCOMMODATIONAPPLICATIONS/Cancel/5
-    // Students can cancel their own application; staff can cancel any. Not possible after check-in.
-    // The allocation is cancelled too, which frees the spot.
+    // Students can cancel their own application; staff can cancel any. Not possible after the contract is signed.
+    // The allocation and the pending contract are cancelled too, which frees the spot.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.All)]
@@ -342,13 +342,21 @@ public class AccommodationApplicationsController : Controller
 
         if (allocation != null)
         {
+            var contract = await _context.Contract.FirstOrDefaultAsync(c => c.AllocationId == allocation.AllocationId);
+
             if (allocation.AllocationStateId == AllocationStateIds.Active
-                || allocation.AllocationStateId == AllocationStateIds.Ended)
+                || allocation.AllocationStateId == AllocationStateIds.Ended
+                || (contract != null && contract.SignedDate != null))
             {
-                return Failed(application.AccommodationApplicationId, "The stay has already started, so the application cannot be cancelled. A check-out is needed.");
+                return Failed(application.AccommodationApplicationId, "The contract is already signed, so the application cannot be cancelled. A check-out is needed.");
             }
 
             allocation.AllocationStateId = AllocationStateIds.Cancelled;
+
+            if (contract != null)
+            {
+                contract.ContractStateId = ContractStateIds.Cancelled;
+            }
         }
 
         application.ApplicationStateId = ApplicationStateIds.Cancelled;
