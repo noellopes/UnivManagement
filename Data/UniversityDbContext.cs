@@ -151,6 +151,31 @@ namespace UnivManagement.Data
             modelBuilder.Entity<ResidenceState>().HasData(
                 new ResidenceState { ResidenceStateId = ResidenceStateIds.Active, Name = "Active" },
                 new ResidenceState { ResidenceStateId = ResidenceStateIds.Inactive, Name = "Inactive" });
+            modelBuilder.Entity<Residence>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<Residence>()
+                .HasOne(e => e.ResidenceType)
+                .WithMany()
+                .HasForeignKey(e => e.ResidenceTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Residence>()
+                .HasOne(e => e.ResidenceState)
+                .WithMany()
+                .HasForeignKey(e => e.ResidenceStateId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ResidenceRoom>()
+                .HasIndex(e => new { e.ResidenceId, e.Number })
+                .IsUnique();
+
+            modelBuilder.Entity<ResidenceRoom>()
+                .HasOne(e => e.Residence)
+                .WithMany(r => r.Rooms)
+                .HasForeignKey(e => e.ResidenceId)
+                .OnDelete(DeleteBehavior.Restrict);
 
         }
 
@@ -204,6 +229,8 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceType> ResidenceType { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceState> ResidenceState { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.Residence> Residence { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceRoom> ResidenceRoom { get; set; } = default!;
 
     }
 }
