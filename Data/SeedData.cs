@@ -19,6 +19,7 @@ namespace UnivManagement.Data
             PopulateServiceRequestTypes(db);
             PopulateServiceRequestCatalogItems(db);
             PopulateServiceRequestStatuses(db);
+            PopulateServiceRequestStatusTransitions(db);
             PopulateServiceRequestPriorities(db);
             PopulateFuncionarios(db);
             PopulateServiceRequests(db);
@@ -192,6 +193,37 @@ namespace UnivManagement.Data
             };
 
             db.ServiceRequestStatuses.AddRange(statuses);
+            db.SaveChanges();
+        }
+
+        private static void PopulateServiceRequestStatusTransitions(UniversityDbContext db)
+        {
+            if (db.ServiceRequestStatusTransitions.Any()) return;
+
+            // The natural order of the statuses (table 27 of the report); cancelling a request is handled by the requests
+            var transitions = new List<(string From, string To)> {
+                ("Submitted", "In progress"),
+                ("In progress", "Waiting for information"),
+                ("In progress", "Resolved"),
+                ("In progress", "Rejected"),
+                ("Waiting for information", "In progress"),
+                ("Waiting for information", "Rejected")
+            };
+
+            var statuses = db.ServiceRequestStatuses.ToDictionary(s => s.Name, s => s.ServiceRequestStatusId);
+
+            foreach (var (from, to) in transitions)
+            {
+                if (statuses.ContainsKey(from) && statuses.ContainsKey(to))
+                {
+                    db.ServiceRequestStatusTransitions.Add(new ServiceRequestStatusTransition {
+                        FromStatusId = statuses[from],
+                        ToStatusId = statuses[to]
+                    });
+                }
+            }
+
+            db.SaveChanges();
         }
 
         private static void PopulateServiceRequestPriorities(UniversityDbContext db)
