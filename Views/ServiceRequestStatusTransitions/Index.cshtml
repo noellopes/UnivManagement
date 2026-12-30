@@ -1,9 +1,10 @@
-@model QueryOptions<ServiceRequestStatusTransition>
+@model ServiceRequestStatusTransitionsViewModel
 
 @{
     ViewData["Title"] = "Next statuses";
-    var items = Model.Items;
-    ServiceRequestStatus status = ViewBag.Status;
+    var status = Model.Status;
+    var queryOptions = Model.TransitionsQueryOptions;
+    var items = queryOptions.Items;
     var isAdmin = User.IsInRole("Admin");
 }
 
@@ -14,6 +15,17 @@
             <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
             @ViewBag.SuccessMessage
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model.StatusRemoved != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+            <strong>@Model.StatusRemoved.Name</strong> was removed from the next statuses.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <hr />
+            <a asp-action="Create" asp-route-statusId="@status.ServiceRequestStatusId" asp-route-toStatusId="@Model.StatusRemoved.ServiceRequestStatusId" class="btn btn-sm btn-secondary"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Undo</a>
         </div>
     }
 
@@ -60,7 +72,11 @@
                             <td class="text-end text-nowrap">
                                 @if (isAdmin)
                                 {
-                                    <a asp-action="Delete" asp-route-fromStatusId="@item.FromStatusId" asp-route-toStatusId="@item.ToStatusId" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash-fill"></i></a>
+                                    <form asp-action="Delete" method="post" class="d-inline">
+                                        <input type="hidden" name="fromStatusId" value="@item.FromStatusId" />
+                                        <input type="hidden" name="toStatusId" value="@item.ToStatusId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove"><i class="bi bi-trash-fill"></i></button>
+                                    </form>
                                 }
                             </td>
                         </tr>
@@ -69,7 +85,7 @@
             </table>
         </div>
 
-        <partial name="_Pagination" model="Model" />
+        <partial name="_Pagination" model="queryOptions" />
     }
     else
     {

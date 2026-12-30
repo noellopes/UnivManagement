@@ -20,7 +20,7 @@ namespace UnivManagement.Controllers
         }
 
         // GET: ServiceRequestStatusTransitions?statusId=2
-        public async Task<IActionResult> Index(int? statusId, int page = 1, string? successMessage = null)
+        public async Task<IActionResult> Index(int? statusId, int page = 1, string? successMessage = null, int? statusRemoved = null)
         {
             if (statusId == null)
             {
@@ -45,15 +45,25 @@ namespace UnivManagement.Controllers
                 .ThenBy(t => t.ToStatusId)
                 .AsQueryable();
 
-            var model = await QueryOptions<ServiceRequestStatusTransition>.CreateAsync(query, page);
+            ServiceRequestStatus? removed = null;
+            if (statusRemoved != null)
+            {
+                removed = await _context.ServiceRequestStatuses.FindAsync(statusRemoved);
+            }
 
-            ViewBag.Status = status;
+            var model = new ServiceRequestStatusTransitionsViewModel
+            {
+                Status = status,
+                TransitionsQueryOptions = await QueryOptions<ServiceRequestStatusTransition>.CreateAsync(query, page),
+                StatusRemoved = removed
+            };
+
             return View(model);
         }
 
         // GET: ServiceRequestStatusTransitions/Create?statusId=2
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create(int? statusId)
+        public async Task<IActionResult> Create(int? statusId, int? toStatusId = null)
         {
             if (statusId == null)
             {
@@ -71,9 +81,8 @@ namespace UnivManagement.Controllers
                 return RedirectToAction(nameof(Index), new { statusId });
             }
 
-            var transition = new ServiceRequestStatusTransition { FromStatusId = status.ServiceRequestStatusId };
-            await PrepareCreateViewAsync(status);
-            return View(transition);
+            PrepareCreateView(status, toStatusId);
+            return View(new ServiceRequestStatusTransition { FromStatusId = status.ServiceRequestStatusId, ToStatusId = toStatusId ?? 0 });
         }
 
         // POST: ServiceRequestStatusTransitions/Create
@@ -112,15 +121,18 @@ namespace UnivManagement.Controllers
                 catch (DbUpdateException)
                 {
                     // The composite key does not allow the same pair twice
-                    ModelState.AddModelError(nameof(ServiceRequestStatusTransition.ToStatusId), "This status is already a next status.");
+                    ModelState.AddModelError(string.Empty, "This status is already a next status, or the chosen status does not exist.");
+                    _context.Entry(transition).State = EntityState.Detached;
                 }
             }
 
-            await PrepareCreateViewAsync(status);
+            PrepareCreateView(status, transition.ToStatusId);
             return View(transition);
         }
 
-        // GET: ServiceRequestStatusTransitions/Delete?fromStatusId=2&toStatusId=3
+        // POST: ServiceRequestStatusTransitions/Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? fromStatusId, int? toStatusId)
         {
@@ -129,48 +141,31 @@ namespace UnivManagement.Controllers
                 return NotFound();
             }
 
-            var transition = await _context.ServiceRequestStatusTransitions
-                .Include(t => t.From)
-                .Include(t => t.To)
-                .FirstOrDefaultAsync(t => t.FromStatusId == fromStatusId && t.ToStatusId == toStatusId);
+            var transition = await _context.ServiceRequestStatusTransitions.FindAsync(fromStatusId, toStatusId);
             if (transition == null)
             {
                 return RedirectToAction(nameof(Index),
-                    new { statusId = fromStatusId, successMessage = "The next status was already deleted by another user." });
+                    new { statusId = fromStatusId, successMessage = "The next status was already removed by another user." });
             }
 
-            return View(transition);
+            _context.ServiceRequestStatusTransitions.Remove(transition);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index), new { statusId = fromStatusId, statusRemoved = toStatusId });
         }
 
-        // POST: ServiceRequestStatusTransitions/Delete
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteConfirmed(int fromStatusId, int toStatusId)
+        // The status we come from and the statuses that can still be chosen as next (not itself and not already next)
+        private void PrepareCreateView(ServiceRequestStatus status, int? selectedStatusId = null)
         {
-            var transition = await _context.ServiceRequestStatusTransitions.FindAsync(fromStatusId, toStatusId);
-            if (transition != null)
-            {
-                _context.ServiceRequestStatusTransitions.Remove(transition);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToAction(nameof(Index),
-                new { statusId = fromStatusId, successMessage = "Next status deleted successfully." });
-        }
-
-        // The status we come from and the statuses that can be chosen as next (all except itself)
-        private async Task PrepareCreateViewAsync(ServiceRequestStatus status)
-        {
-            var statuses = await _context.ServiceRequestStatuses
-                .Where(s => s.ServiceRequestStatusId != status.ServiceRequestStatusId)
+            var availableStatuses = _context.ServiceRequestStatuses
+                .Where(s => s.ServiceRequestStatusId != status.ServiceRequestStatusId
+                    && !_context.ServiceRequestStatusTransitions.Any(t => t.FromStatusId == status.ServiceRequestStatusId && t.ToStatusId == s.ServiceRequestStatusId))
                 .OrderBy(s => s.DisplayOrder)
-                .ThenBy(s => s.ServiceRequestStatusId)
-                .ToListAsync();
+                .ThenBy(s => s.ServiceRequestStatusId);
 
             ViewBag.Status = status;
-            ViewData["ToStatusId"] = new SelectList(statuses,
-                nameof(ServiceRequestStatus.ServiceRequestStatusId), nameof(ServiceRequestStatus.Name));
+            ViewData["ToStatusId"] = new SelectList(availableStatuses,
+                nameof(ServiceRequestStatus.ServiceRequestStatusId), nameof(ServiceRequestStatus.Name), selectedStatusId);
         }
     }
 }
