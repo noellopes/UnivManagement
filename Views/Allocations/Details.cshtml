@@ -1,4 +1,4 @@
-﻿@using UnivManagement.Models.AccommodationManagement
+@using UnivManagement.Models.AccommodationManagement
 @model UnivManagement.Models.AccommodationManagement.Allocation
 
 @{
@@ -121,7 +121,7 @@
                                   asp-route-id="@Model.AllocationId"
                                   method="post"
                                   class="d-inline"
-                                  onsubmit="return confirm('Confirm this allocation?');">
+                                  onsubmit="return confirm('Confirm this allocation and create the contract?');">
                                 <button type="submit" class="btn btn-success">
                                     <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
                                     Confirm Allocation

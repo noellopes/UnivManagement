@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -146,7 +146,7 @@ public class AllocationsController : Controller
     }
 
     // POST: ALLOCATIONS/Confirm/5
-    // Confirms a proposal.
+    // Confirms a proposal and creates the contract for the academic year (pending signature).
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.Staff)]
@@ -183,6 +183,43 @@ public class AllocationsController : Controller
             return Failed(allocation.AllocationId, "Your user account is not linked to a staff record (Funcionario).");
         }
 
+        if (!await _context.Contract.AnyAsync(c => c.AllocationId == allocation.AllocationId))
+        {
+            var calendar = await _context.SchoolCalendar
+                .FirstOrDefaultAsync(s => s.AcademicYearId == application.AcademicYearId);
+
+            if (calendar == null)
+            {
+                return Failed(allocation.AllocationId, "There is no school calendar for the academic year of this application.");
+            }
+
+            // The contract runs until 30 June (at most 10 monthly payments).
+            var start = calendar.StartYear.Date > DateTime.Today ? calendar.StartYear.Date : DateTime.Today;
+            var end = new DateTime(calendar.StartYear.Year + 1, 6, 30);
+
+            if (start > end)
+            {
+                return Failed(allocation.AllocationId, "The academic year of this application has already ended.");
+            }
+
+            var settings = await _context.AccommodationSettings.FirstOrDefaultAsync();
+            if (settings == null)
+            {
+                return Failed(allocation.AllocationId, "The accommodation settings (monthly fee) are missing.");
+            }
+
+            _context.Contract.Add(new Contract
+            {
+                AllocationId = allocation.AllocationId,
+                SchoolCalendarId = calendar.SchoolCalendarId,
+                StartDate = start,
+                EndDate = end,
+                MonthlyFee = settings.MonthlyFee,
+                DepositAmount = settings.MonthlyFee,
+                ContractStateId = ContractStateIds.PendingSignature
+            });
+        }
+
         allocation.AllocationStateId = AllocationStateIds.Confirmed;
         allocation.ConfirmedById = funcionario?.FuncionarioId;
         allocation.ConfirmationDate = DateTime.Today;
@@ -197,7 +234,7 @@ public class AllocationsController : Controller
             return Failed(allocation.AllocationId, "The allocation could not be confirmed. Please try again.");
         }
 
-        return RedirectToAction(nameof(Details), new { id = allocation.AllocationId, successMessage = "Allocation confirmed." });
+        return RedirectToAction(nameof(Details), new { id = allocation.AllocationId, successMessage = "Allocation confirmed and contract created." });
     }
 
     // GET: ALLOCATIONS/Edit/5
