@@ -137,6 +137,7 @@ namespace UnivManagement.Data
                 .Property(i => i.Grade)
                 .HasPrecision(4, 2);
 
+            // ApplicationState: name is unique + fixed rows
             modelBuilder.Entity<ApplicationState>()
                 .HasIndex(e => e.Name)
                 .IsUnique();
@@ -166,6 +167,67 @@ namespace UnivManagement.Data
                 .WithMany()
                 .HasForeignKey(e => e.ApplicationStateId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // ResidenceType: name is unique + fixed rows (Female, Male, Mixed)
+            modelBuilder.Entity<ResidenceType>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<ResidenceType>().HasData(
+                new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Female, Name = "Female", GenderCode = "F" },
+                new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Male, Name = "Male", GenderCode = "M" },
+                new ResidenceType { ResidenceTypeId = ResidenceTypeIds.Mixed, Name = "Mixed" });
+
+            // ResidenceState: name is unique + fixed rows (Active, Inactive)
+            modelBuilder.Entity<ResidenceState>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<ResidenceState>().HasData(
+                new ResidenceState { ResidenceStateId = ResidenceStateIds.Active, Name = "Active" },
+                new ResidenceState { ResidenceStateId = ResidenceStateIds.Inactive, Name = "Inactive" });
+
+            // Residence: two residences cannot have the same name
+            modelBuilder.Entity<Residence>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<Residence>()
+                .HasOne(e => e.ResidenceType)
+                .WithMany()
+                .HasForeignKey(e => e.ResidenceTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Residence>()
+                .HasOne(e => e.ResidenceState)
+                .WithMany()
+                .HasForeignKey(e => e.ResidenceStateId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ResidenceRoom: the room number is unique inside a residence
+            modelBuilder.Entity<ResidenceRoom>()
+                .HasIndex(e => new { e.ResidenceId, e.Number })
+                .IsUnique();
+
+            modelBuilder.Entity<ResidenceRoom>()
+                .HasOne(e => e.Residence)
+                .WithMany(r => r.Rooms)
+                .HasForeignKey(e => e.ResidenceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // AllocationState: name is unique + fixed rows
+            modelBuilder.Entity<AllocationState>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<AllocationState>().HasData(
+                new AllocationState { AllocationStateId = AllocationStateIds.Proposed, Name = "Proposed" },
+                new AllocationState { AllocationStateId = AllocationStateIds.Confirmed, Name = "Confirmed" },
+                new AllocationState { AllocationStateId = AllocationStateIds.Active, Name = "Active" },
+                new AllocationState { AllocationStateId = AllocationStateIds.Cancelled, Name = "Cancelled" },
+                new AllocationState { AllocationStateId = AllocationStateIds.Ended, Name = "Ended" });
+
+
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -218,6 +280,12 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.FuncaoDocente> FuncaoDocente { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.ApplicationState> ApplicationState { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationApplication> AccommodationApplication { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceType> ResidenceType { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceState> ResidenceState { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.Residence> Residence { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.ResidenceRoom> ResidenceRoom { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.AllocationState> AllocationState { get; set; } = default!;
+
 
     }
 }
