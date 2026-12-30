@@ -1,0 +1,41 @@
+@model ServiceRequestStatusTransition
+
+@{
+    ViewData["Title"] = "New next status";
+    ServiceRequestStatus status = ViewBag.Status;
+}
+
+<div class="container py-4">
+    <a asp-action="Index" asp-route-statusId="@status.ServiceRequestStatusId" class="link-secondary text-decoration-none">Back to next statuses</a>
+
+    <header class="my-4">
+        <h1 class="display-6">New next status</h1>
+        <p class="text-body-secondary">Choose a status a request can move to from <span class="badge text-bg-@status.Color">@status.Name</span>.</p>
+    </header>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="FromStatusId" />
+
+                <div class="mb-3">
+                    <label asp-for="ToStatusId" class="form-label"></label>
+                    <select asp-for="ToStatusId" class="form-select" asp-items="ViewBag.ToStatusId">
+                        <option value="">Choose a status</option>
+                    </select>
+                    <span asp-validation-for="ToStatusId" class="text-danger small"></span>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Create</button>
+                    <a asp-action="Index" asp-route-statusId="@status.ServiceRequestStatusId" class="btn btn-secondary"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to list</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

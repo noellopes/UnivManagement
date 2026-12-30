@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
 using UnivManagement.Models;
@@ -48,6 +49,89 @@ namespace UnivManagement.Controllers
 
             ViewBag.Status = status;
             return View(model);
+        }
+
+        // GET: ServiceRequestStatusTransitions/Create?statusId=2
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Create(int? statusId)
+        {
+            if (statusId == null)
+            {
+                return NotFound();
+            }
+
+            var status = await _context.ServiceRequestStatuses.FindAsync(statusId);
+            if (status == null)
+            {
+                return View("NotFound");
+            }
+
+            if (status.IsFinal)
+            {
+                return RedirectToAction(nameof(Index), new { statusId });
+            }
+
+            var transition = new ServiceRequestStatusTransition { FromStatusId = status.ServiceRequestStatusId };
+            await PrepareCreateViewAsync(status);
+            return View(transition);
+        }
+
+        // POST: ServiceRequestStatusTransitions/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Create([Bind("FromStatusId,ToStatusId")] ServiceRequestStatusTransition transition)
+        {
+            var status = await _context.ServiceRequestStatuses.FindAsync(transition.FromStatusId);
+            if (status == null)
+            {
+                return View("NotFound");
+            }
+
+            // A request cannot leave a status that closes it
+            if (status.IsFinal)
+            {
+                ModelState.AddModelError(string.Empty, "This status closes the request, so it cannot have next statuses.");
+            }
+
+            // A request cannot move to the status it already has
+            if (transition.ToStatusId == transition.FromStatusId)
+            {
+                ModelState.AddModelError(nameof(ServiceRequestStatusTransition.ToStatusId), "A status cannot be its own next status.");
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.Add(transition);
+                    await _context.SaveChangesAsync();
+                    return RedirectToAction(nameof(Index),
+                        new { statusId = transition.FromStatusId, successMessage = "Next status added successfully." });
+                }
+                catch (DbUpdateException)
+                {
+                    // The composite key does not allow the same pair twice
+                    ModelState.AddModelError(nameof(ServiceRequestStatusTransition.ToStatusId), "This status is already a next status.");
+                }
+            }
+
+            await PrepareCreateViewAsync(status);
+            return View(transition);
+        }
+
+        // The status we come from and the statuses that can be chosen as next (all except itself)
+        private async Task PrepareCreateViewAsync(ServiceRequestStatus status)
+        {
+            var statuses = await _context.ServiceRequestStatuses
+                .Where(s => s.ServiceRequestStatusId != status.ServiceRequestStatusId)
+                .OrderBy(s => s.DisplayOrder)
+                .ThenBy(s => s.ServiceRequestStatusId)
+                .ToListAsync();
+
+            ViewBag.Status = status;
+            ViewData["ToStatusId"] = new SelectList(statuses,
+                nameof(ServiceRequestStatus.ServiceRequestStatusId), nameof(ServiceRequestStatus.Name));
         }
     }
 }
