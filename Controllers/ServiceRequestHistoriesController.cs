@@ -108,11 +108,15 @@ namespace UnivManagement.Controllers {
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = IdentitySeeder.STAFF_ROLES)]
-        public async Task<IActionResult> Create([Bind("ServiceRequestId,Author,Note")] ServiceRequestHistory serviceRequestHistory)
+        public async Task<IActionResult> Create([Bind("ServiceRequestId,Note")] ServiceRequestHistory serviceRequestHistory)
         {
             // The user does not type the action: everything created here is a note
             serviceRequestHistory.Action = "Note added";
             ModelState.Remove(nameof(ServiceRequestHistory.Action));
+
+            // The author is the logged-in user, never what the form sends
+            serviceRequestHistory.Author = await FindAuthorAsync();
+            ModelState.Remove(nameof(ServiceRequestHistory.Author));
 
             if (string.IsNullOrWhiteSpace(serviceRequestHistory.Note))
             {
@@ -147,6 +151,14 @@ namespace UnivManagement.Controllers {
         private bool CanSee(ServiceRequest serviceRequest)
         {
             return IsStaff() || string.Equals(serviceRequest.RequesterEmail, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Who signs what the user does: the employee of the account, or the email if the account has no employee record
+        private async Task<string> FindAuthorAsync()
+        {
+            var email = User.Identity?.Name;
+            var funcionario = await _context.Funcionario.FirstOrDefaultAsync(f => f.Email == email);
+            return funcionario?.Nome ?? email ?? string.Empty;
         }
     }
 }

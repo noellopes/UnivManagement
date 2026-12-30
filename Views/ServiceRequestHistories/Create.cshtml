@@ -32,12 +32,6 @@
                             <input class="form-control" value="@ViewBag.RequestTitle" disabled />
                         </div>
 
-                        <div class="mb-3">
-                            <label asp-for="Author" class="form-label fw-semibold"></label>
-                            <input asp-for="Author" class="form-control" placeholder="Enter your name" autofocus />
-                            <span asp-validation-for="Author" class="text-danger small"></span>
-                        </div>
-
                         <div class="mb-4">
                             <label asp-for="Note" class="form-label fw-semibold"></label>
                             <textarea asp-for="Note" class="form-control" rows="4" placeholder="Write the note"></textarea>

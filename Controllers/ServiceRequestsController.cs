@@ -238,7 +238,7 @@ namespace UnivManagement.Controllers {
         [ValidateAntiForgeryToken]
         [Authorize(Roles = IdentitySeeder.STAFF_ROLES)]
         public async Task<IActionResult> ChangeStatus(int id,
-            [Bind("ServiceRequestId,NewStatusId,FuncionarioId,Note")] ChangeStatusViewModel posted) {
+            [Bind("ServiceRequestId,NewStatusId,Note")] ChangeStatusViewModel posted) {
             if (id != posted.ServiceRequestId) {
                 return NotFound();
             }
@@ -253,13 +253,6 @@ namespace UnivManagement.Controllers {
                 return View(posted);
             }
 
-            // Only active employees, as in the list of the form
-            var funcionario = posted.FuncionarioId == null
-                ? null
-                : await _context.Funcionario.FirstOrDefaultAsync(f => f.FuncionarioId == posted.FuncionarioId && f.Ativo);
-            if (posted.FuncionarioId != null && funcionario == null) {
-                ModelState.AddModelError(nameof(ChangeStatusViewModel.FuncionarioId), "Please choose an employee from the list.");
-            }
             if (newStatus.RequiresNote && string.IsNullOrWhiteSpace(posted.Note)) {
                 ModelState.AddModelError(nameof(ChangeStatusViewModel.Note), $"A note is required to set the status {newStatus.Name}.");
             }
@@ -268,7 +261,7 @@ namespace UnivManagement.Controllers {
                 return View(posted);
             }
 
-            await ChangeStatusAsync(serviceRequest, newStatus, funcionario!.Nome, posted.Note);
+            await ChangeStatusAsync(serviceRequest, newStatus, await FindAuthorAsync(), posted.Note);
 
             return RedirectToAction(
                 nameof(Details),
@@ -344,15 +337,8 @@ namespace UnivManagement.Controllers {
             var newStatus = (await FindNextStatusesAsync(serviceRequest))
                 .FirstOrDefault(s => s.ServiceRequestStatusId == newStatusId);
 
-            var funcionarios = await _context.Funcionario
-                .Where(f => f.Ativo)
-                .OrderBy(f => f.Nome)
-                .ToListAsync();
-
             ViewBag.Request = serviceRequest;
             ViewBag.NewStatus = newStatus;
-            ViewData["Funcionarios"] = new SelectList(funcionarios,
-                nameof(Funcionario.FuncionarioId), nameof(Funcionario.Nome));
 
             return newStatus;
         }
@@ -371,6 +357,14 @@ namespace UnivManagement.Controllers {
 
         private bool CanSee(ServiceRequest serviceRequest) {
             return IsStaff() || string.Equals(serviceRequest.RequesterEmail, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Who signs what the user does: the employee of the account, or the email if the account has no employee record
+        private async Task<string> FindAuthorAsync()
+        {
+            var email = User.Identity?.Name;
+            var funcionario = await _context.Funcionario.FirstOrDefaultAsync(f => f.Email == email);
+            return funcionario?.Nome ?? email ?? string.Empty;
         }
 
         // The requester type of someone who is not staff comes from their account. Staff have none: they choose it

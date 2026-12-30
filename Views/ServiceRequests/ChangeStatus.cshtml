@@ -50,14 +50,6 @@
                             <input type="hidden" asp-for="ServiceRequestId" />
                             <input type="hidden" asp-for="NewStatusId" />
 
-                            <div class="mb-3">
-                                <label asp-for="FuncionarioId" class="form-label fw-semibold"></label>
-                                <select asp-for="FuncionarioId" asp-items="ViewBag.Funcionarios" class="form-select">
-                                    <option value="">Select an employee</option>
-                                </select>
-                                <span asp-validation-for="FuncionarioId" class="text-danger small"></span>
-                            </div>
-
                             <div class="mb-4">
                                 <label asp-for="Note" class="form-label fw-semibold"></label>
                                 <textarea asp-for="Note" class="form-control" rows="4"
