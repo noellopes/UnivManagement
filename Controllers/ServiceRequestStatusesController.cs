@@ -164,6 +164,13 @@ namespace UnivManagement.Controllers
                     return View(serviceRequestStatus);
                 }
 
+                // A status that is used in the next statuses cannot be deleted
+                if (_context.ServiceRequestStatusTransitions.Any(t => t.FromStatusId == id || t.ToStatusId == id))
+                {
+                    ViewBag.ErrorMessage = "This status is used in the next statuses, so it cannot be deleted. Remove those next statuses first.";
+                    return View(serviceRequestStatus);
+                }
+
                 _context.ServiceRequestStatuses.Remove(serviceRequestStatus);
             }
 
