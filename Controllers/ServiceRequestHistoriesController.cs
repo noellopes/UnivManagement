@@ -31,10 +31,17 @@ namespace UnivManagement.Controllers {
                 .Include(h => h.OldStatus)
                 .Include(h => h.NewStatus);
 
+            // Anyone who is not staff only sees the history of the requests they asked for
+            if (!IsStaff())
+            {
+                var email = User.Identity?.Name;
+                histories = histories.Where(h => h.ServiceRequest!.RequesterEmail == email);
+            }
+
             if (requestId != null)
             {
                 var request = await _context.ServiceRequests.FindAsync(requestId);
-                if (request == null)
+                if (request == null || !CanSee(request))
                 {
                     return NotFound();
                 }
@@ -65,7 +72,7 @@ namespace UnivManagement.Controllers {
                 .Include(h => h.NewStatus)
                 .FirstOrDefaultAsync(m => m.ServiceRequestHistoryId == id);
 
-            if (serviceRequestHistory == null)
+            if (serviceRequestHistory == null || !CanSee(serviceRequestHistory.ServiceRequest!))
             {
                 return View("NotFound");
             }
@@ -129,6 +136,17 @@ namespace UnivManagement.Controllers {
 
             ViewBag.RequestTitle = request.Title;
             return View(serviceRequestHistory);
+        }
+
+        // Staff handle every request; anyone else only deals with the ones they asked for
+        private bool IsStaff()
+        {
+            return User.IsInRole(IdentitySeeder.ADMIN_ROLE) || User.IsInRole(IdentitySeeder.EMPLOYEE_ROLE);
+        }
+
+        private bool CanSee(ServiceRequest serviceRequest)
+        {
+            return IsStaff() || string.Equals(serviceRequest.RequesterEmail, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
