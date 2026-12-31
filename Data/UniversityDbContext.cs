@@ -304,6 +304,24 @@ namespace UnivManagement.Data
                 new PaymentState { PaymentStateId = PaymentStateIds.Paid, Name = "Paid" },
                 new PaymentState { PaymentStateId = PaymentStateIds.Overdue, Name = "Overdue" },
                 new PaymentState { PaymentStateId = PaymentStateIds.Cancelled, Name = "Cancelled" });
+
+            // MonthlyPayment: one payment per contract and month
+            modelBuilder.Entity<MonthlyPayment>()
+                .HasIndex(e => new { e.ContractId, e.ReferenceMonth })
+                .IsUnique();
+
+            modelBuilder.Entity<MonthlyPayment>()
+                .HasOne(e => e.Contract)
+                .WithMany()
+                .HasForeignKey(e => e.ContractId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<MonthlyPayment>()
+                .HasOne(e => e.PaymentState)
+                .WithMany()
+                .HasForeignKey(e => e.PaymentStateId)
+                .OnDelete(DeleteBehavior.Restrict);
+
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -366,6 +384,7 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationSettings> AccommodationSettings { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.Contract> Contract { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.PaymentState> PaymentState { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.MonthlyPayment> MonthlyPayment { get; set; } = default!;
 
 
     }
