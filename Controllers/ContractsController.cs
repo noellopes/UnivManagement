@@ -83,7 +83,7 @@ public class ContractsController : Controller
     }
 
     // POST: CONTRACTS/Sign/5
-    // Signing activates the contract and the allocation and records the check-in.
+    // Signing activates the contract and the allocation, records the check-in and creates the first payment.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.All)]
@@ -115,6 +115,10 @@ public class ContractsController : Controller
         allocation.AllocationStateId = AllocationStateIds.Active;
         allocation.CheckInDate = DateTime.Today;
 
+        // First payment: the whole month of entry plus the deposit.
+        var entry = contract.StartDate > DateTime.Today ? contract.StartDate : DateTime.Today;
+        await AddPaymentIfMissingAsync(contract, entry);
+
         try
         {
             await _context.SaveChangesAsync();
@@ -128,7 +132,7 @@ public class ContractsController : Controller
     }
 
     // POST: CONTRACTS/CheckOut/5
-    // Ends the stay (normal or early).
+    // Ends the stay (normal or early). The month in which the student leaves is still paid.
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AccommodationRoles.Staff)]
@@ -153,6 +157,11 @@ public class ContractsController : Controller
         contract.ContractStateId = ContractStateIds.Terminated;
         allocation.AllocationStateId = AllocationStateIds.Ended;
         allocation.CheckOutDate = DateTime.Today;
+
+        if (DateTime.Today >= contract.StartDate && DateTime.Today <= contract.EndDate)
+        {
+            await AddPaymentIfMissingAsync(contract, DateTime.Today);
+        }
 
         try
         {
@@ -234,6 +243,29 @@ public class ContractsController : Controller
     private bool CanAccess(Contract contract)
     {
         return User.IsStaff() || contract.Allocation?.AccommodationApplication?.Student?.Email == User.Identity?.Name;
+    }
+
+    // Adds the payment of the given month, unless it already exists. The first one includes the deposit.
+    private async Task AddPaymentIfMissingAsync(Contract contract, DateTime date)
+    {
+        var month = new DateTime(date.Year, date.Month, 1);
+
+        if (await _context.MonthlyPayment.AnyAsync(p => p.ContractId == contract.ContractId && p.ReferenceMonth == month))
+        {
+            return;
+        }
+
+        var isFirst = !await _context.MonthlyPayment.AnyAsync(p => p.ContractId == contract.ContractId);
+
+        _context.MonthlyPayment.Add(new MonthlyPayment
+        {
+            ContractId = contract.ContractId,
+            ReferenceMonth = month,
+            DueDate = month.AddMonths(1).AddDays(-1),
+            Amount = contract.MonthlyFee,
+            DepositAmount = isFirst ? contract.DepositAmount : 0,
+            PaymentStateId = PaymentStateIds.Pending
+        });
     }
 
     private IActionResult Failed(int contractId, string message)
