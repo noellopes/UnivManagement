@@ -5,17 +5,20 @@ using UnivManagement.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("UniversityConnection") ?? throw new InvalidOperationException("Connection string 'UniversityConnection' not found.");
+var connectionString = builder.Configuration.GetConnectionString("UniversityConnection")
+    ?? throw new InvalidOperationException("Connection string 'UniversityConnection' not found.");
 builder.Services.AddDbContext<UniversityDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-var connectionStringUsers = builder.Configuration.GetConnectionString("UsersConnection") ?? throw new InvalidOperationException("Connection string 'UsersConnection' not found.");
+var connectionStringUsers = builder.Configuration.GetConnectionString("UsersConnection")
+    ?? throw new InvalidOperationException("Connection string 'UsersConnection' not found.");
 builder.Services.AddDbContext<ApplicationUsersDbContext>(options =>
     options.UseSqlServer(connectionStringUsers));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddIdentity<IdentityUser, IdentityRole>(options => {
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+{
     // Sign in
     options.SignIn.RequireConfirmedAccount = false;
 
@@ -42,18 +45,19 @@ builder.Services.AddControllersWithViews();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment()) {
+if (app.Environment.IsDevelopment())
+{
     app.UseMigrationsEndPoint();
-} else {
+}
+else
+{
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
-    using (var servicesScope = app.Services.CreateScope()) {
-        var db = servicesScope.ServiceProvider.GetService<UniversityDbContext>();
-       // SeedData.Populate(db);
-using (var servicesScope = app.Services.CreateScope()) {
+using (var servicesScope = app.Services.CreateScope())
+{
     var serviceProvider = servicesScope.ServiceProvider;
 
     var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -62,10 +66,11 @@ using (var servicesScope = app.Services.CreateScope()) {
     var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
     IdentitySeeder.SeedDefaultAdmin(userManager);
 
-    if (app.Environment.IsDevelopment()) {
+    if (app.Environment.IsDevelopment())
+    {
         IdentitySeeder.SeedUsers(userManager);
 
-        var db = serviceProvider.GetService<UniversityDbContext>();
+        var db = serviceProvider.GetRequiredService<UniversityDbContext>();
         SeedData.Populate(db);
     }
 }

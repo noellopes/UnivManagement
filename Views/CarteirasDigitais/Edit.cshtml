@@ -14,13 +14,11 @@
                     @Html.AntiForgeryToken()
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                     <input type="hidden" asp-for="CarteiraDigitalId" />
+                    <input type="hidden" asp-for="ClienteId" />
 
                     <div class="mb-3">
-                        <label asp-for="ClienteId" class="form-label"></label>
-                        <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
-                            <option value="">-- Seleciona o cliente --</option>
-                        </select>
-                        <span asp-validation-for="ClienteId" class="text-danger"></span>
+                        <label class="form-label">Cliente</label>
+                        <input type="text" class="form-control" value="@(ViewBag.NomeCliente ?? $"ID {Model.ClienteId}")" readonly />
                     </div>
 
                     <div class="mb-3">

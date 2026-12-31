@@ -4,16 +4,57 @@
     ViewData["Title"] = "Nova carteira";
 }
 
+<h2>@ViewData["Title"]</h2>
+
 <form asp-action="Create" method="post">
     @Html.AntiForgeryToken()
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
     <div class="mb-3">
-        <label asp-for="ClienteId" class="form-label"></label>
-        <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
+        <label class="form-label d-block">Tipo de utilizador</label>
+        <div class="btn-group" role="group" aria-label="Tipo de utilizador">
+            <input type="radio" class="btn-check" name="tipoCliente" id="tipoStudent" value="student" checked autocomplete="off">
+            <label class="btn btn-outline-primary" for="tipoStudent">Estudante</label>
+
+            <input type="radio" class="btn-check" name="tipoCliente" id="tipoDocente" value="docente" autocomplete="off">
+            <label class="btn btn-outline-primary" for="tipoDocente">Docente</label>
+
+            <input type="radio" class="btn-check" name="tipoCliente" id="tipoFuncionario" value="funcionario" autocomplete="off">
+            <label class="btn btn-outline-primary" for="tipoFuncionario">Funcionário</label>
+
+            <input type="radio" class="btn-check" name="tipoCliente" id="tipoConvidado" value="convidado" autocomplete="off">
+            <label class="btn btn-outline-primary" for="tipoConvidado">Convidado</label>
+        </div>
+    </div>
+
+    <div id="grupoCliente" class="mb-3">
+        <label asp-for="ClienteId" class="form-label">Cliente</label>
+        <select asp-for="ClienteId" id="ClienteId" class="form-select">
             <option value="">-- Seleciona o cliente --</option>
         </select>
         <span asp-validation-for="ClienteId" class="text-danger"></span>
+    </div>
+
+    <div id="painelNovoConvidado" class="card card-body bg-light border-primary mb-3 d-none">
+        <h6 class="mb-2">Novo Convidado</h6>
+        <div class="row g-2">
+            <div class="col-md-6">
+                <label class="form-label">Nome</label>
+                <input type="text" name="NovoConvidado.Nome" class="form-control" maxlength="200" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">NIF (9 dígitos)</label>
+                <input type="text" name="NovoConvidado.Nif" class="form-control" maxlength="9" inputmode="numeric" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" name="NovoConvidado.Email" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Telefone</label>
+                <input type="tel" name="NovoConvidado.Telefone" class="form-control" />
+            </div>
+        </div>
     </div>
 
     <div class="mb-3">
@@ -36,3 +77,63 @@
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
 </form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        (function () {
+            const select = document.getElementById("ClienteId");
+            const grupoCliente = document.getElementById("grupoCliente");
+            const painelConvidado = document.getElementById("painelNovoConvidado");
+            const radios = document.querySelectorAll('input[name="tipoCliente"]');
+            const urlBase = '@Url.Action("ClientesPorTipo", "CarteirasDigitais")';
+
+            function atualizarModo(tipo) {
+                const ehConvidado = tipo === "convidado";
+                grupoCliente.classList.toggle("d-none", ehConvidado);
+                painelConvidado.classList.toggle("d-none", !ehConvidado);
+                if (ehConvidado) {
+                    select.value = "";
+                    }
+                }
+
+                async function carregarClientes(tipo, selecionadoId = null) {
+                atualizarModo(tipo);
+                        if (tipo === "convidado") return;
+
+                select.innerHTML = '<option value="">A carregar...</option>';
+                try {
+                    const resp = await fetch(`${urlBase}?tipo=${encodeURIComponent(tipo)}`);
+                    if (!resp.ok) throw new Error("Falha ao carregar");
+                    const dados = await resp.json();
+
+                            select.innerHTML = '<option value="">-- Seleciona o cliente --</option>';
+                    for (const item of dados) {
+                        const opt = document.createElement("option");
+                        opt.value = item.id;
+                        opt.textContent = item.texto;
+                        if (selecionadoId && String(item.id) === String(selecionadoId)) {
+                            opt.selected = true;
+                            }
+                            select.appendChild(opt);
+                            }
+                   } catch {
+                    select.innerHTML = '<option value="">Erro ao carregar lista</option>';
+                        }
+                    }
+
+                    radios.forEach(radio => {
+                radio.addEventListener("change", () => {
+                    if (radio.checked) {
+                        carregarClientes(radio.value);
+                            }
+                        });
+                    });
+
+                    const inicial = document.querySelector('input[name="tipoCliente"]:checked')?.value || "student";
+            carregarClientes(inicial, '@Model?.ClienteId');
+                })();
+    </script>
+}

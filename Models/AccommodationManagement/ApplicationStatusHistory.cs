@@ -12,9 +12,9 @@ public class ApplicationStatusHistory
 
     public AccommodationApplication? AccommodationApplication { get; set; }
 
-    [Required(ErrorMessage = "The status is required.")]
-    [Display(Name = "Status")]
-   public ApplicationStatus Status { get; set; }
+    //[Required(ErrorMessage = "The status is required.")]
+    //[Display(Name = "Status")]
+    // public ApplicationStatus Status { get; set; }
 
     [Display(Name = "Changed At")]
     public DateTime ChangedAt { get; set; } = DateTime.Now;
