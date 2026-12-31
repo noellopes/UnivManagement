@@ -1,4 +1,0 @@
-﻿A construção começou em 23:31...
-1>------ Compilação iniciada: Projeto: UnivManagement, Configuração: Debug Any CPU ------
-========== Compilação: 1 bem-sucedida, 0 com falha, 0 atualizada, 0 ignorada ==========
-========== Compilação concluído às 23:31 e levou 01,004 segundos ==========
