@@ -270,6 +270,7 @@ namespace UnivManagement.Data
             // AccommodationSettings: single row (id = 1) with the general settings; 250.00 is a placeholder price
             modelBuilder.Entity<AccommodationSettings>().HasData(
                 new AccommodationSettings { AccommodationSettingsId = 1, MonthlyFee = 250.00m });
+
             // Contract: an allocation has at most one contract
             modelBuilder.Entity<Contract>()
                 .HasIndex(e => e.AllocationId)
@@ -292,6 +293,17 @@ namespace UnivManagement.Data
                 .WithMany()
                 .HasForeignKey(e => e.ContractStateId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // PaymentState: name is unique + fixed rows
+            modelBuilder.Entity<PaymentState>()
+                .HasIndex(e => e.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<PaymentState>().HasData(
+                new PaymentState { PaymentStateId = PaymentStateIds.Pending, Name = "Pending" },
+                new PaymentState { PaymentStateId = PaymentStateIds.Paid, Name = "Paid" },
+                new PaymentState { PaymentStateId = PaymentStateIds.Overdue, Name = "Overdue" },
+                new PaymentState { PaymentStateId = PaymentStateIds.Cancelled, Name = "Cancelled" });
         }
 
         public DbSet<Obra> Obras { get; set; } = default!;
@@ -353,5 +365,8 @@ namespace UnivManagement.Data
         public DbSet<UnivManagement.Models.AccommodationManagement.ContractState> ContractState { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.AccommodationSettings> AccommodationSettings { get; set; } = default!;
         public DbSet<UnivManagement.Models.AccommodationManagement.Contract> Contract { get; set; } = default!;
+        public DbSet<UnivManagement.Models.AccommodationManagement.PaymentState> PaymentState { get; set; } = default!;
+
+
     }
 }
