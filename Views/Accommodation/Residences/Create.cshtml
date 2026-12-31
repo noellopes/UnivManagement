@@ -1,0 +1,102 @@
+@using UnivManagement.Models.AccommodationManagement
+@model UnivManagement.Models.AccommodationManagement.Residence
+
+@{
+    ViewData["Title"] = "Create Residence";
+}
+
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div class="mb-4">
+                <h1 class="h2 mb-1">Create Residence</h1>
+                <p class="text-body-secondary mb-0">
+                    Enter the residence's information below.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-body-tertiary py-3">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+                        Residence Information
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"
+                             role="alert"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="Name" class="form-label fw-semibold"></label>
+
+                            <input asp-for="Name"
+                                       class="form-control"
+                                       placeholder="Enter residence name"
+                                       autofocus />
+
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Address" class="form-label fw-semibold"></label>
+
+                            <input asp-for="Address"
+                                       class="form-control"
+                                       placeholder="Enter residence address" />
+
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="ResidenceTypeId" class="form-label fw-semibold"></label>
+
+                            <select asp-for="ResidenceTypeId"
+                                    class="form-select"
+                                    asp-items="ViewBag.ResidenceTypeId">
+                                <option value="">-- Select a residence type --</option>
+                            </select>
+
+                            <span asp-validation-for="ResidenceTypeId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="ResidenceStateId" class="form-label fw-semibold"></label>
+
+                            <select asp-for="ResidenceStateId"
+                                    class="form-select"
+                                    asp-items="ViewBag.ResidenceStateId">
+                                <option value="">-- Select a state --</option>
+                            </select>
+
+                            <span asp-validation-for="ResidenceStateId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                                Create Residence
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                                Back to List
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

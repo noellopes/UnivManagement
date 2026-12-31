@@ -1,0 +1,131 @@
+@using UnivManagement.Models.AccommodationManagement
+@model UnivManagement.Models.AccommodationManagement.Contract
+
+@{
+    ViewData["Title"] = "Delete Contract";
+}
+
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div class="mb-4">
+                <h1 class="h2 mb-1">Delete Contract</h1>
+                <p class="text-body-secondary mb-0">
+                    Review the contract's information before deleting it.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-body-tertiary py-3">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-file-earmark-ruled me-2" aria-hidden="true"></i>
+                        Contract Information
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-warning"
+                         role="alert"></div>
+
+                    <div class="alert alert-danger d-flex align-items-start gap-2"
+                         role="alert">
+                        <i class="bi bi-exclamation-triangle-fill mt-1"
+                           aria-hidden="true"></i>
+                        <div>
+                            <strong>Warning!</strong>
+                            <p class="mb-0">
+                                Are you sure you want to delete this contract?
+                                This action cannot be undone.
+                            </p>
+                        </div>
+                    </div>
+
+                    <dl class="row mb-4">
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.AllocationId)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @($"#{Model.AllocationId} - {Model.Allocation?.AccommodationApplication?.Student?.NumStudent} {Model.Allocation?.AccommodationApplication?.Student?.Name}")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.SchoolCalendarId)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @($"{Model.SchoolCalendar?.AcademicYear?.StartYear}/{Model.SchoolCalendar?.AcademicYear?.EndYear}")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.StartDate)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @Model.StartDate.ToString("yyyy-MM-dd")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.EndDate)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @Model.EndDate.ToString("yyyy-MM-dd")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.MonthlyFee)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @Model.MonthlyFee.ToString("0.00") &euro;
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.DepositAmount)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @Model.DepositAmount.ToString("0.00") &euro;
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.SignedDate)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            @(Model.SignedDate?.ToString("yyyy-MM-dd") ?? "-")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-2">
+                            @Html.DisplayNameFor(model => model.ContractStateId)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-2">
+                            <span class="badge text-bg-secondary">@Model.ContractState?.Name</span>
+                        </dd>
+
+                    </dl>
+
+                    <hr class="mb-4" />
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="ContractId" />
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                                Delete Contract
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                                Back to List
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,124 @@
+﻿@using UnivManagement.Models.AccommodationManagement
+@model UnivManagement.Models.AccommodationManagement.MonthlyPayment
+
+@{
+    ViewData["Title"] = "Payment Details";
+    var canWrite = User.IsStaff();
+}
+
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            @if (ViewBag.SuccessMessage != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                    @ViewBag.SuccessMessage
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+                </div>
+            }
+
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h1 class="h2 mb-1">Payment Details</h1>
+                    <p class="text-body-secondary mb-0">
+                        View information about this payment.
+                    </p>
+                </div>
+                <span class="badge text-bg-primary">Payment</span>
+            </div>
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-body-tertiary py-3">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-cash-coin me-2" aria-hidden="true"></i>
+                        Payment Information
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.ContractId)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @($"#{Model.ContractId} - {Model.Contract?.Allocation?.AccommodationApplication?.Student?.NumStudent} {Model.Contract?.Allocation?.AccommodationApplication?.Student?.Name}")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.ReferenceMonth)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @Model.ReferenceMonth.ToString("yyyy-MM")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.DueDate)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @Model.DueDate.ToString("yyyy-MM-dd")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.Amount)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @Model.Amount.ToString("0.00") &euro;
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.DepositAmount)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @Model.DepositAmount.ToString("0.00") &euro;
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.PaidDate)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @(Model.PaidDate?.ToString("yyyy-MM-dd") ?? "-")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.PaymentStateId)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            <span class="badge text-bg-secondary">@Model.PaymentState?.Name</span>
+                        </dd>
+
+                    </dl>
+                </div>
+
+                <div class="card-footer bg-body-tertiary p-3">
+                    <div class="d-flex flex-wrap gap-2">
+
+                        @if (Model.PaymentStateId == PaymentStateIds.Pending || Model.PaymentStateId == PaymentStateIds.Overdue)
+                        {
+                            <form asp-action="Pay" asp-route-id="@Model.MonthlyPaymentId" method="post" class="d-inline"
+                                  onsubmit="return confirm('Record this payment?');">
+                                <button type="submit" class="btn btn-success" title="Pay"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Pay</button>
+                            </form>
+                        }
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                            Back to List
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

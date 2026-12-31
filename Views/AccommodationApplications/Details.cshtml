@@ -1,58 +1,147 @@
+﻿@using UnivManagement.Models.AccommodationManagement
 @model UnivManagement.Models.AccommodationManagement.AccommodationApplication
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Application Details";
+    var canWrite = User.IsStaff();
 }
 
-<h1>Details</h1>
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
 
-<div>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.StudentId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.StudentId)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AcademicYearId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AcademicYearId)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SubmittedAt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SubmittedAt)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HasScholarshipPriority)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HasScholarshipPriority)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PriorityCheckedAt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PriorityCheckedAt)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PriorityOverrideReason)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PriorityOverrideReason)
-        </dd>
-    </dl>
-</div>
-<div class="mt-4">
-    <a asp-action="Edit" asp-route-id="@Model?.AccommodationApplicationId" class="btn btn-primary">Edit</a>
-    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+                    @ViewBag.ErrorMessage
+                </div>
+            }
+
+            @if (ViewBag.SuccessMessage != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                    @ViewBag.SuccessMessage
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+                </div>
+            }
+
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h1 class="h2 mb-1">Application Details</h1>
+                    <p class="text-body-secondary mb-0">
+                        View information about this application.
+                    </p>
+                </div>
+                <span class="badge text-bg-primary">Application</span>
+            </div>
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-body-tertiary py-3">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>
+                        Application Information
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.StudentId)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @Model.Student?.NumStudent - @Model.Student?.Name
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.AcademicYearId)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @($"{Model.AcademicYear?.StartYear}/{Model.AcademicYear?.EndYear}")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.SubmissionDate)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @Model.SubmissionDate.ToString("yyyy-MM-dd")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.DistanceToCampus)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @(Model.DistanceToCampus == null ? "-" : Model.DistanceToCampus.Value.ToString("0.00") + " km")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.HasScholarship)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            @(Model.HasScholarship ? "Yes" : "No")
+                        </dd>
+
+                        <dt class="col-sm-4 text-body-secondary mb-3">
+                            @Html.DisplayNameFor(model => model.ApplicationStateId)
+                        </dt>
+                        <dd class="col-sm-8 fw-semibold mb-3">
+                            <span class="badge text-bg-secondary">@Model.ApplicationState?.Name</span>
+                        </dd>
+
+                    </dl>
+                </div>
+
+                <div class="card-footer bg-body-tertiary p-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (Model.ApplicationStateId != ApplicationStateIds.Cancelled)
+                        {
+                            <form asp-action="Cancel"
+                                  asp-route-id="@Model.AccommodationApplicationId"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Do you really want to cancel this application?');">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="bi bi-ban me-1" aria-hidden="true"></i>
+                                    Cancel Application
+                                </button>
+                            </form>
+                        }
+
+                        @if (canWrite)
+                        {
+                            <a asp-action="Edit"
+                               asp-route-id="@Model?.AccommodationApplicationId"
+                               class="btn btn-primary">
+                                <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                                Edit Application
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@Model?.AccommodationApplicationId"
+                               class="btn btn-danger">
+                                <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                                Delete Application
+                            </a>
+                        }
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                            Back to List
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
 </div>
