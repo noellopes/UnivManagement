@@ -51,11 +51,16 @@
                         <i class="bi bi-award me-2 text-primary"></i>Notas e Exames
                     </h5>
                     <p class="card-text text-muted flex-grow-1">
-                        Registar e consultar exames realizados e as respetivas notas finais dos alunos.
+                        Registar e consultar as notas e ver as inscrições em exames.
                     </p>
-                    <a asp-controller="Notas" asp-action="Index" class="btn btn-outline-primary w-100 mt-3">
-                        Gerir Notas e Exames
-                    </a>
+                    <div class="col-12">
+                        <a asp-controller="Notas" asp-action="Index" class="btn btn-outline-primary w-100 mt-3">
+                            Gerir notas
+                        </a>
+                        <a asp-controller="InscAval" asp-action="Index" class="btn btn-outline-primary w-100 mt-3">
+                            Ver inscrições em exames
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
