@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using UnivManagement.Data;
 using UnivManagement.Models.AcademicManagement;
 using UnivManagement.ViewModels;
 
+[Authorize]
 public class InscrCourseController : Controller
 {
     private readonly UniversityDbContext _context;
@@ -15,12 +17,15 @@ public class InscrCourseController : Controller
         _context = context;
     }
 
+
     // GET: INSCRCOURSES
+    [Authorize(Roles = "Admin,Servicos_Academicos,Aluno")]
     public async Task<IActionResult> Index(int page = 1, string? successMessage = null,
             string? warningMessage = null, string? searchNumStudent = null, string? searchName = null,
             int? courseId = null, int? schoolCalendarId = null, InscrCourseState? state = null,
             InscrCourseType? type = null, bool? feePaid = null)    
     {
+
         // 1. Atualizar automaticamente os estados com base nas datas do calendário
         int updatedCount = await AtualizarEstadosPorCalendarioAsync();
         if (updatedCount > 0 && warningMessage == null)
@@ -56,6 +61,13 @@ public class InscrCourseController : Controller
             .Include(i => i.SchoolCalendar)
                 .ThenInclude(sc => sc.AcademicYear)
             .AsQueryable();
+
+        // Filtrar por aluno autenticado
+        if (User.IsInRole(IdentitySeeder.ALUNO_ROLE))
+        {
+            var userEmail = User.Identity?.Name;
+            query = query.Where(i => i.Enrollment.Student.Email == userEmail);
+        }
 
         // Filtros
         if (!string.IsNullOrWhiteSpace(searchNumStudent))
@@ -133,12 +145,15 @@ public class InscrCourseController : Controller
     }
 
     // GET: INSCRCOURSES/Details/5
+    [Authorize(Roles = "Admin,Servicos_Academicos,Aluno")]
     public async Task<IActionResult> Details(int? id, string? successMessage = null, string? warningMessage = null)
     {
         if (id == null)
         {
             return NotFound();
         }
+
+
 
         await AtualizarEstadosPorCalendarioAsync();
 
@@ -158,6 +173,12 @@ public class InscrCourseController : Controller
             return View("NotFound");
         }
 
+        if (User.IsInRole(IdentitySeeder.ALUNO_ROLE) &&
+            inscrCourse.Enrollment.Student.Email != User.Identity?.Name)
+        {
+            return Forbid();
+        }
+
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
@@ -172,6 +193,7 @@ public class InscrCourseController : Controller
     }
 
     // GET: INSCRCOURSES/Create
+    [Authorize(Roles ="Admin,Servicos_Academicos")]
     public async Task<IActionResult> Create(string? studentSearch = null)
     {
         await LoadDropdownsAsync(studentSearch: studentSearch);
@@ -193,6 +215,7 @@ public class InscrCourseController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Create([Bind("InscrCourseId,EnrollmentId,Enrollment,SchoolCalendarId,SchoolCalendar,YearCourse,DateInscr,FeePaid,StateInscrCourse,TypeInscrCourse,InscUCs")] InscrCourse inscrcourse,
         string? studentSearch = null)
     {
@@ -262,6 +285,7 @@ public class InscrCourseController : Controller
     }
 
     // GET: INSCRCOURSES/Edit/5
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -285,6 +309,7 @@ public class InscrCourseController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Edit(int? id, [Bind("InscrCourseId,EnrollmentId,Enrollment,SchoolCalendarId,SchoolCalendar,YearCourse,DateInscr,FeePaid,StateInscrCourse,TypeInscrCourse,InscUCs")] InscrCourse inscrcourse)
     {
         // Verifica se YearCourse veio vazio ou inválido
@@ -361,6 +386,7 @@ public class InscrCourseController : Controller
     }
 
     // GET: INSCRCOURSES/Delete/5
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -395,6 +421,7 @@ public class InscrCourseController : Controller
     // POST: INSCRCOURSES/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var inscrCourse = await _context.InscrCourse
@@ -613,6 +640,7 @@ public class InscrCourseController : Controller
     // Retorna o ano do curso sugerido com base no sumECTS da matrícula como
     // uma especie de API, para ser usado via AJAX no formulário de criação de inscrição
     [HttpGet]
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> GetSuggestedYear(int enrollmentId)
     {
         // valores default caso não exista matrícula ou não seja encontrada

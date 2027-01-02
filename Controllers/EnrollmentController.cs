@@ -1,12 +1,15 @@
 
 using System.Diagnostics.Metrics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using UnivManagement.Data;
 using UnivManagement.Models.AcademicManagement;
 using UnivManagement.ViewModels;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
+[Authorize]
 public class EnrollmentController : Controller
 {
     private readonly UniversityDbContext _context;
@@ -17,10 +20,12 @@ public class EnrollmentController : Controller
     }
 
     // GET: ENROLLMENTS
+    [Authorize(Roles = "Admin, Servicos_Academicos, Professor, Aluno")]
     public async Task<IActionResult> Index(int page = 1, string? successMessage = null, string? warningMessage = null,
         string? numStudent = null, string? studentName = null, int? academicDegreeId = null,
             int? courseId = null, EnrollmentState? state = null)
     {
+
         if (successMessage != null)
         {
             ViewBag.SuccessMessage = successMessage;
@@ -59,6 +64,26 @@ public class EnrollmentController : Controller
             .AsNoTracking()
             .AsQueryable();
 
+        var userEmail = User.Identity?.Name;
+
+        // Aluno vê apenas as suas matrículas
+        if (User.IsInRole(IdentitySeeder.ALUNO_ROLE))
+        {
+            enrollments = enrollments.Where(e => e.Student.Email == userEmail);
+        }
+        // Professor vê apenas matrículas dos cursos em que é diretor
+        else if (User.IsInRole(IdentitySeeder.PROFESSOR_ROLE))
+        {
+            // Ajusta o nome da propriedade (ex.: Director, Coordinator, Teacher, etc.)
+            enrollments = enrollments.Where(e =>
+            e.StudyPlan != null &&
+            e.StudyPlan.Course != null &&
+            e.StudyPlan.Course.Docente != null &&
+            e.StudyPlan.Course.Docente.Email == userEmail);
+        }
+
+
+
         // Aplicar filtros
         if (!string.IsNullOrWhiteSpace(numStudent))
         {
@@ -93,6 +118,7 @@ public class EnrollmentController : Controller
     }
 
     // GET: ENROLLMENTS/Details/5
+    [Authorize(Roles = "Admin,Servicos_Academicos,Professor,Aluno")]
     public async Task<IActionResult> Details(int? id, string? successMessage = null, string?warningMessage = null)
     {
         if (id == null)
@@ -105,8 +131,25 @@ public class EnrollmentController : Controller
             .Include(e => e.Student)
             .Include(e => e.StudyPlan)
                 .ThenInclude(sp => sp.Course)
+                .ThenInclude(c => c.Docente)
             .Include(e => e.InscrCourses)
             .FirstOrDefaultAsync(m => m.EnrollmentId == id);
+
+        var userEmail = User.Identity?.Name;
+
+        // Aluno só vê a própria matrícula
+        if (User.IsInRole(IdentitySeeder.ALUNO_ROLE) &&
+            enrollment.Student.Email != userEmail)
+        {
+            return Forbid();
+        }
+
+        // Professor só vê matrículas de cursos onde é diretor
+        if (User.IsInRole(IdentitySeeder.PROFESSOR_ROLE) &&
+            enrollment.StudyPlan.Course.Docente?.Email != userEmail)
+        {
+            return Forbid();
+        }
 
         if (enrollment == null)
         {
@@ -126,6 +169,7 @@ public class EnrollmentController : Controller
     }
 
     // GET: ENROLLMENTS/Create
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Create(int? academicDegreeId, int? courseId, int? studentId,
         string? studentSearch = null)
     {
@@ -156,6 +200,7 @@ public class EnrollmentController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Create([Bind("EnrollmentId,DateInscr,DateGrad,SumECTS,StateEnrollment,StudentId,Student,StudyPlanId,StudyPlan,InscrCourses")] Enrollment enrollment)
     {
         ModelState.Remove(nameof(Enrollment.Student));
@@ -224,6 +269,7 @@ public class EnrollmentController : Controller
     }
 
     // GET: ENROLLMENTS/Edit/5
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Edit(int? id, int? academicDegreeId, int? courseId,
         string? studentSearch = null)
     {
@@ -268,6 +314,7 @@ public class EnrollmentController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Edit(int? id, [Bind("EnrollmentId,DateInscr,DateGrad,SumECTS,StateEnrollment,StudentId,Student,StudyPlanId,StudyPlan,InscrCourses")] Enrollment enrollment)
     {
         if (id != enrollment.EnrollmentId)
@@ -314,6 +361,7 @@ public class EnrollmentController : Controller
     }
 
     // GET: ENROLLMENTS/Delete/5
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -340,6 +388,7 @@ public class EnrollmentController : Controller
     // POST: ENROLLMENTS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Servicos_Academicos")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var enrollment = await _context.Enrollment
